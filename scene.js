@@ -37,8 +37,30 @@
     return cam;
   }
 
+  // Proper Bitcoin symbol: white capital B with two vertical strokes
+  // running through it and protruding above and below, on orange.
   function btcMarkG(g, x, y, size, color) {
-    g.text("₿", x, y, size, color, "center", "900");
+    var h = size, w = size * 0.72;
+    var top = y - h / 2, left = x - w / 2;
+    var stemW = w * 0.24;
+    // two vertical strokes through the B, sticking out top and bottom
+    g.rect(left + w * 0.3, top - h * 0.14, w * 0.11, h * 1.28, color);
+    g.rect(left + w * 0.56, top - h * 0.14, w * 0.11, h * 1.28, color);
+    // B stem
+    g.rect(left, top, stemW, h, color);
+    // upper and lower bowls of the B
+    g.ellipse(left + stemW + w * 0.2, top + h * 0.25, w * 0.34, h * 0.25, color);
+    g.ellipse(left + stemW + w * 0.23, top + h * 0.73, w * 0.38, h * 0.27, color);
+    g.rect(left, top, w * 0.52, h * 0.14, color);
+    g.rect(left, top + h * 0.43, w * 0.55, h * 0.13, color);
+    g.rect(left, top + h * 0.87, w * 0.56, h * 0.13, color);
+    // hollow the bowls with the orange of the coin
+    g.ellipse(left + stemW + w * 0.2, top + h * 0.25, w * 0.17, h * 0.11, "#f7931a");
+    g.ellipse(left + stemW + w * 0.23, top + h * 0.73, w * 0.2, h * 0.13, "#f7931a");
+  }
+  function btcCoin(g, x, y, r) {
+    g.circle(x, y, r, "#f7931a", "#d97c0e", Math.max(2, r * 0.06));
+    btcMarkG(g, x, y, r * 1.28, "#ffffff");
   }
   function shade(hex, f) {
     var n = parseInt(hex.slice(1), 16);
@@ -250,8 +272,7 @@
         var cc = cam.project(0, -7.35, 7.55);
         if (cc) {
           var r = Math.max(10, cc.scale * 0.95);
-          g.circle(cc.x, cc.y, r, "#f7931a");
-          btcMark(cc.x, cc.y + r * 0.06, r * 1.25, "#ffffff");
+          btcCoin(g, cc.x, cc.y, r);
         }
       });
     })();
@@ -318,8 +339,7 @@
         var u = c.scale;
         g.line(c.x - u * 0.5, c.y - u * 0.3, c.x - u * 1.7, c.y - u * 1.1, "#f3e2b3", Math.max(3, u * 0.16));
         g.line(c.x + u * 0.5, c.y - u * 0.3, c.x + u * 1.7, c.y - u * 1.1, "#f3e2b3", Math.max(3, u * 0.16));
-        g.circle(c.x, c.y + u * 0.25, Math.max(8, u * 0.55), "#f7931a");
-        btcMark(c.x, c.y + u * 0.3, Math.max(11, u * 0.72), "#ffffff");
+        btcCoin(g, c.x, c.y + u * 0.25, Math.max(8, u * 0.55));
       });
     })();
 
@@ -353,31 +373,87 @@
     })();
 
     // ---------- plaza props ----------
-    // Charging bull statue on plinth, center plaza
-    box(-3.4, -0.9, 4.1, 2.5, 0, 0.7, "#4a4f5c", { top: "#5d6372" });
-    box(-3.0, -0.5, 3.7, 2.1, 0.7, 1.05, "#3c414e", { top: "#4c5260" });
-    box(-2.4, 0.1, 1.2, 1.7, 2.5, 4.2, "#b57f22", { top: "#d99b2e" });       // body
-    box(0.9, -0.05, 2.0, 1.85, 2.9, 4.55, "#c98a2d", { top: "#e5a83a" });   // shoulders
-    box(1.9, 0.15, 3.4, 1.65, 2.0, 3.4, "#b57f22", { top: "#d99b2e" });     // head low
-    box(3.2, 0.35, 4.0, 1.45, 1.8, 2.7, "#e8b45a");                          // muzzle
-    [[1.15, 0.1], [1.7, 1.25], [-2.5, 0.1], [-2.0, 1.25]].forEach(function (lp) {
-      box(lp[0], lp[1], lp[0] + 0.55, lp[1] + 0.55, 1.05, 2.9, "#8a5f16");
-    });
-    (function () { // statue horns, eye, tail, steam
-      var c = cam.project(2.6, 0.9, 3.55);
-      if (!c || c.depth > 65) return;
-      push(c.depth - 0.09, function () {
-        var u = c.scale;
-        g.line(c.x - u * 0.2, c.y, c.x - u * 1.5, c.y - u * 0.95, "#f3e2b3", Math.max(3, u * 0.17));
-        g.line(c.x + u * 0.6, c.y + u * 0.25, c.x + u * 1.9, c.y - u * 0.7, "#f3e2b3", Math.max(3, u * 0.17));
-        var eye = cam.project(3.35, 1.25, 3.0);
-        if (eye) g.circle(eye.x, eye.y, Math.max(2.5, u * 0.09), "#ff5a2a");
-        var tb = cam.project(-2.85, 0.9, 4.4), tt = cam.project(-3.7, 0.5, 5.6);
-        if (tb && tt) { g.line(tb.x, tb.y, tt.x, tt.y, "#8a5f16", Math.max(3, u * 0.12)); g.circle(tt.x, tt.y, Math.max(4, u * 0.18), "#5e3f0e"); }
-        var nos = cam.project(4.0, 1.1, 2.1);
-        if (nos) for (var i = 0; i < 3; i++) {
-          var ph = (t * 0.7 + i / 3) % 1;
-          g.circle(nos.x + u * (0.3 + ph * 0.9), nos.y + u * ph * 0.35, Math.max(3, u * (0.1 + ph * 0.22)), "rgba(220,228,240," + (0.32 * (1 - ph)) + ")");
+    // Charging Bull statue: bronze, head lowered, horns curved, tail up,
+    // legs in charge pose, on a cobblestone plinth. Drawn as a detailed
+    // profile sprite so it reads like the real Wall Street statue.
+    box(-3.6, -1.1, 4.3, 2.7, 0, 0.55, "#454b58", { top: "#596070" });
+    box(-3.2, -0.7, 3.9, 2.3, 0.55, 0.9, "#3a404c", { top: "#4c5260" });
+    (function () {
+      var base = cam.project(0.35, 0.8, 0.9);
+      if (!base || base.depth > 70) return;
+      push(base.depth - 0.12, function () {
+        var u = base.scale;               // pixels per world unit
+        var cx = base.x, feet = base.y;
+        var L = 7.4 * u, H = 3.9 * u;      // statue length and height
+        var x0 = cx - L / 2, yTop = feet - H;
+        var bronze = "#8a5f1e", bronzeHi = "#c9973f", bronzeLite = "#e8bc62", bronzeDark = "#5e3f12";
+        // shadow on plinth
+        g.ellipse(cx, feet + u * 0.06, L * 0.46, Math.max(3, u * 0.22), "rgba(0,0,0,0.45)");
+        // tail up and curved over the back, tuft at the end
+        var tailPts = [[x0 + L * 0.06, yTop + H * 0.34], [x0 - L * 0.02, yTop + H * 0.1],
+                       [x0 + L * 0.05, yTop - H * 0.1], [x0 + L * 0.14, yTop - H * 0.16]];
+        for (var ti = 1; ti < tailPts.length; ti++)
+          g.line(tailPts[ti - 1][0], tailPts[ti - 1][1], tailPts[ti][0], tailPts[ti][1], bronzeDark, Math.max(3, u * 0.13));
+        g.circle(x0 + L * 0.15, yTop - H * 0.15, Math.max(4, u * 0.2), bronzeDark);
+        // far legs, darker
+        function leg(hx, hy, kx, ky, fx2, fy2, col, wdt) {
+          g.line(hx, hy, kx, ky, col, wdt);
+          g.line(kx, ky, fx2, fy2, col, wdt * 0.82);
+          g.ellipse(fx2 + wdt * 0.3, fy2, wdt * 0.62, wdt * 0.34, bronzeDark); // hoof
+        }
+        var lw = Math.max(5, u * 0.42);
+        leg(x0 + L * 0.2, yTop + H * 0.62, x0 + L * 0.1, yTop + H * 0.82, x0 + L * 0.05, feet, bronzeDark, lw);
+        leg(x0 + L * 0.74, yTop + H * 0.66, x0 + L * 0.86, yTop + H * 0.84, x0 + L * 0.94, feet, bronzeDark, lw);
+        // muscular body: rump, barrel, shoulder hump, neck sloping down
+        g.poly([
+          [x0 + L * 0.04, yTop + H * 0.3], [x0 + L * 0.16, yTop + H * 0.14],
+          [x0 + L * 0.42, yTop + H * 0.1], [x0 + L * 0.66, yTop + H * 0.13],
+          [x0 + L * 0.8, yTop + H * 0.26], [x0 + L * 0.84, yTop + H * 0.48],
+          [x0 + L * 0.72, yTop + H * 0.68], [x0 + L * 0.45, yTop + H * 0.74],
+          [x0 + L * 0.18, yTop + H * 0.7], [x0 + L * 0.05, yTop + H * 0.52]
+        ], bronze);
+        // polished bronze highlights along the back and shoulder
+        g.poly([
+          [x0 + L * 0.16, yTop + H * 0.15], [x0 + L * 0.42, yTop + H * 0.11],
+          [x0 + L * 0.66, yTop + H * 0.14], [x0 + L * 0.74, yTop + H * 0.3],
+          [x0 + L * 0.5, yTop + H * 0.3], [x0 + L * 0.24, yTop + H * 0.3]
+        ], bronzeHi);
+        g.ellipse(x0 + L * 0.68, yTop + H * 0.36, L * 0.11, H * 0.17, bronzeLite);
+        g.ellipse(x0 + L * 0.2, yTop + H * 0.34, L * 0.09, H * 0.15, bronzeHi);
+        // belly shadow
+        g.poly([
+          [x0 + L * 0.18, yTop + H * 0.66], [x0 + L * 0.72, yTop + H * 0.64],
+          [x0 + L * 0.66, yTop + H * 0.74], [x0 + L * 0.3, yTop + H * 0.74]
+        ], bronzeDark);
+        // near legs in charge pose: front leg pawing forward, back leg driving
+        leg(x0 + L * 0.16, yTop + H * 0.66, x0 + L * 0.24, yTop + H * 0.86, x0 + L * 0.18, feet, bronze, lw * 1.12);
+        leg(x0 + L * 0.78, yTop + H * 0.68, x0 + L * 0.7, yTop + H * 0.88, x0 + L * 0.8, feet, bronze, lw * 1.12);
+        // head lowered, charging east: skull, muzzle, nostrils, eye, ear
+        var hx = x0 + L * 0.9, hy = yTop + H * 0.52;
+        g.poly([
+          [x0 + L * 0.78, yTop + H * 0.3], [hx - L * 0.02, hy - H * 0.14],
+          [hx + L * 0.09, hy - H * 0.02], [hx + L * 0.1, hy + H * 0.16],
+          [hx + L * 0.02, hy + H * 0.26], [x0 + L * 0.8, yTop + H * 0.66]
+        ], bronze);
+        g.ellipse(hx + L * 0.055, hy + H * 0.13, L * 0.055, H * 0.11, bronzeHi); // muzzle
+        g.circle(hx + L * 0.085, hy + H * 0.1, Math.max(2.5, u * 0.09), "#2e1e08"); // nostril
+        g.circle(hx + L * 0.045, hy + H * 0.17, Math.max(2, u * 0.07), "#2e1e08");
+        g.circle(hx - L * 0.01, hy - H * 0.02, Math.max(3, u * 0.1), "#1c1206");    // eye
+        g.line(hx - L * 0.05, hy - H * 0.09, hx + L * 0.03, hy - H * 0.05, bronzeDark, Math.max(3, u * 0.1)); // brow
+        g.ellipse(hx - L * 0.07, hy + H * 0.02, L * 0.035, H * 0.06, bronzeDark);   // ear
+        // big curved horns sweeping out and up, polished tips
+        function horn(sx, sy, mx, my, tx, ty, col, wdt) {
+          g.line(sx, sy, mx, my, col, wdt);
+          g.line(mx, my, tx, ty, col, wdt * 0.72);
+          g.circle(tx, ty, wdt * 0.36, "#f3e2b3");
+        }
+        horn(hx - L * 0.04, hy - H * 0.12, hx + L * 0.02, hy - H * 0.34, hx + L * 0.13, hy - H * 0.42, bronzeLite, Math.max(5, u * 0.3));
+        horn(hx - L * 0.09, hy - H * 0.1, hx - L * 0.16, hy - H * 0.3, hx - L * 0.1, hy - H * 0.44, bronzeHi, Math.max(5, u * 0.27));
+        // steam from nostrils
+        for (var si2 = 0; si2 < 3; si2++) {
+          var ph = (t * 0.7 + si2 / 3) % 1;
+          g.circle(hx + L * 0.12 + ph * L * 0.14, hy + H * 0.14 + ph * H * 0.1,
+                   Math.max(3, u * (0.12 + ph * 0.3)), "rgba(225,232,240," + (0.4 * (1 - ph)) + ")");
         }
       });
     })();
@@ -511,7 +587,7 @@
         g.circle(c.x - u * 0.16, c.y - u * 0.5, Math.max(2, u * 0.05), "#14100c");
         g.circle(c.x + u * 0.16, c.y - u * 0.5, Math.max(2, u * 0.05), "#14100c");
         g.line(c.x - u * 0.3, c.y - u * 0.08, c.x + u * 0.3, c.y - u * 0.08, "#ffd27a", Math.max(3, u * 0.1)); // gold collar
-        g.circle(c.x, c.y + u * 0.08, Math.max(4, u * 0.13), "#f7931a");
+        btcCoin(g, c.x, c.y + u * 0.08, Math.max(4, u * 0.13));
         // flowers
         [[-0.8, 0.85, "#e4577a"], [-0.45, 0.95, "#ffd27a"], [0.55, 0.9, "#e4577a"], [0.85, 0.8, "#ffffff"]].forEach(function (fl) {
           g.circle(c.x + fl[0] * u, c.y + fl[1] * u, Math.max(3, u * 0.11), fl[2]);
@@ -639,7 +715,8 @@
     if (state.heldItem) {
       var hiX = VW / 2 - VH * 0.14, hiY = VH * 0.76;
       g.circle(hiX, hiY, VH * 0.052, "rgba(255,250,235,0.95)", "#8a6a2a", 3);
-      g.text(state.heldItem.emoji, hiX, hiY + VH * 0.004, VH * 0.062, "#14100c", "center", "900");
+      if (state.heldItem.emoji === "₿") btcCoin(g, hiX, hiY, VH * 0.042);
+      else g.text(state.heldItem.emoji, hiX, hiY + VH * 0.004, VH * 0.062, "#14100c", "center", "900");
       g.text(state.heldItem.label, VW / 2, VH * 0.715, Math.max(14, VH * 0.024), "#ffe9b0", "center", "900", "rgba(8,10,18,0.85)");
     }
     // spot action effects: visible feedback for every interaction
@@ -673,8 +750,7 @@
                  Math.max(20, VH * 0.055), "#e6ccff", "center", "900");
         }
       } else if (ek === "paint") {
-        g.circle(ex, VH * 0.42, VH * 0.11, "#f7931a");
-        btcMarkG(g, ex, VH * 0.425, VH * 0.14, "#ffffff");
+        btcCoin(g, ex, VH * 0.42, VH * 0.11);
         g.text("🎨 FRESH PAINT", ex, ey, Math.max(20, VH * 0.04), "#ffd27a", "center", "900", "rgba(40,24,4,0.9)");
       } else if (ek === "chart") {
         var pts2 = [];
@@ -778,8 +854,7 @@
     g.line(cx - hw * 0.85, hy2 + H * 0.1, cx + hw * 0.1, top + H * 0.42, "#ffd27a", Math.max(4, H * 0.024));
     g.line(cx + hw * 0.95, hy2 + H * 0.1, cx + hw * 0.1, top + H * 0.42, "#ffd27a", Math.max(4, H * 0.024));
     var pdR = H * 0.062;
-    g.circle(cx + hw * 0.1, top + H * 0.47, pdR, "#f7931a", "#ffd27a", 3);
-    btcMarkG(g, cx + hw * 0.1, top + H * 0.475, pdR * 1.3, "#ffffff");
+    btcCoin(g, cx + hw * 0.1, top + H * 0.47, pdR);
     // name label
     g.text("BITCOIN BULL", cx, top - H * 0.09, Math.max(13, H * 0.052), "#ffd27a", "center", "900", "rgba(60,35,0,0.85)");
   }
