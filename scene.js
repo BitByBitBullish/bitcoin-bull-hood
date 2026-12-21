@@ -112,12 +112,12 @@
 
     // ---------- ground tiles ----------
     function groundColor(x, y) {
-      if (y > 11.4 && y < 18.2) return ((x + y) % 4 < 2) ? "#23262e" : "#262a33"; // asphalt street
-      if (y >= 10.2 && y <= 11.4) return "#4a4f5c"; // sidewalk
-      if (y >= 18.2) return "#434856"; // far sidewalk
+      if (y > 11.4 && y < 18.2) return ((x + y) % 4 < 2) ? "#1e2027" : "#21242d"; // asphalt street
+      if (y >= 10.2 && y <= 11.4) return "#3d424e"; // sidewalk
+      if (y >= 18.2) return "#383d49"; // far sidewalk
       if (x > 14.8 && x < 22.4 && y > 4.2 && y < 10.2) return "#2e5d3a"; // streetball court
       // cobblestone plaza / alley
-      return ((Math.floor(x / 2) + Math.floor(y / 2)) % 2 === 0) ? "#2c3345" : "#323a4f";
+      return ((Math.floor(x / 2) + Math.floor(y / 2)) % 2 === 0) ? "#272d3b" : "#2b3242";
     }
     for (var gx = -32; gx < 32; gx += 2) {
       for (var gy = -22; gy < 22; gy += 2) {
@@ -193,38 +193,94 @@
             var on = ((Math.round(x * 7) + Math.round(z * 5)) % 3) !== 0;
             push(c.depth - 0.06, function () {
               var w = Math.max(2, c.scale * 0.85), h = Math.max(3, c.scale * 1.15);
-              g.rect(c.x - w / 2, c.y - h / 2, w, h, on ? (lit || "#ffc45c") : "#141c2c", "rgba(0,0,0,0.4)", 1);
+              g.rect(c.x - w / 2 - 1.5, c.y - h / 2 - 1.5, w + 3, h + 3, "#10141f");
+              g.rect(c.x - w / 2, c.y - h / 2, w, h, on ? (lit || "#ffc45c") : "#182234");
+              if (on) g.rect(c.x - w / 2, c.y - h / 2, w * 0.42, h, "rgba(255,240,200,0.5)");
+              g.line(c.x, c.y - h / 2, c.x, c.y + h / 2, "rgba(16,20,31,0.85)", Math.max(1, w * 0.07));
+              g.line(c.x - w / 2, c.y, c.x + w / 2, c.y, "rgba(16,20,31,0.85)", Math.max(1, w * 0.07));
             });
           })(wx, wz);
         }
       }
     }
     // billboard sign at eye level, capped size, only when reasonably near
-    function sign(x, y, z, text, bg, fg, size) {
+    function sign(x, y, z, text, bg, fg, size, big) {
       var c = cam.project(x, y, z);
-      if (!c || c.depth > 52 || c.x < -260 || c.x > VW + 260) return;
-      var px = Math.max(9, Math.min(size || 30, c.scale * 0.62));
+      var maxD = big ? 58 : 27;
+      if (!c || c.depth > maxD || c.x < -180 || c.x > VW + 180) return;
+      if (!big && Math.abs(c.side) > c.depth * 1.05) return;
+      var px = Math.max(9, Math.min(size || 24, c.scale * (big ? 0.58 : 0.46)));
       push(c.depth - 0.08, function () { g.text(text, c.x, c.y, px, fg, "center", "900", bg); });
     }
     function btcMark(x, y, size, color) { btcMarkG(g, x, y, size, color); }
-    // screen-space sprite person at a world point
+    // Screen-space person: rounded, shaded, face, hair, arms, shoes.
     function person(x, y, skin, shirt, pants, hat, bob, label) {
       var base = cam.project(x, y, 0);
-      if (!base || base.depth > 55) return;
+      if (!base || base.depth > 50) return;
       push(base.depth, function () {
-        var u = base.scale; // pixels per world unit
-        var hgt = 1.85 * u, w = 0.62 * u;
+        var u = base.scale;
+        var hgt = 1.88 * u, w = 0.66 * u;
         var cx = base.x, feet = base.y - (bob || 0) * u;
-        g.ellipse(cx, base.y, w * 0.75, Math.max(2, u * 0.09), "rgba(0,0,0,0.4)");
-        g.rect(cx - w * 0.42, feet - hgt * 0.46, w * 0.34, hgt * 0.46, pants);
-        g.rect(cx + w * 0.08, feet - hgt * 0.46, w * 0.34, hgt * 0.46, pants);
-        g.rect(cx - w * 0.55, feet - hgt * 0.82, w * 1.1, hgt * 0.4, shirt);
-        g.circle(cx, feet - hgt * 0.93, w * 0.42, skin);
-        g.circle(cx - w * 0.16, feet - hgt * 0.94, Math.max(1.2, u * 0.035), "#14100c");
-        g.circle(cx + w * 0.16, feet - hgt * 0.94, Math.max(1.2, u * 0.035), "#14100c");
-        if (hat) g.rect(cx - w * 0.55, feet - hgt * 1.06, w * 1.1, hgt * 0.09, hat);
-        if (label && base.depth < 30)
-          g.text(label, cx, feet - hgt * 1.18, Math.max(9, Math.min(17, u * 0.34)), "#ffe9b0", "center", "900", "rgba(8,10,18,0.82)");
+        var hipY = feet - hgt * 0.48, shY = feet - hgt * 0.8, headY = feet - hgt * 0.925;
+        var dark = shade(skin, 0.72), shirtD = shade(shirt, 0.68), pantsD = shade(pants, 0.7);
+        // soft contact shadow
+        g.ellipse(cx, base.y + u * 0.02, w * 0.78, Math.max(2, u * 0.1), "rgba(0,0,0,0.42)");
+        g.ellipse(cx, base.y + u * 0.02, w * 0.5, Math.max(1.5, u * 0.065), "rgba(0,0,0,0.35)");
+        // legs: tapered trousers, shaded inner side, shoes
+        [-1, 1].forEach(function (sd) {
+          var lx = cx + sd * w * 0.2;
+          g.poly([[lx - w * 0.17, hipY], [lx + w * 0.17, hipY],
+                  [lx + sd * w * 0.05 + w * 0.13, feet - hgt * 0.035],
+                  [lx + sd * w * 0.05 - w * 0.13, feet - hgt * 0.035]], sd < 0 ? pants : pantsD);
+          g.ellipse(lx + sd * w * 0.06, feet - hgt * 0.018, w * 0.2, Math.max(2, hgt * 0.022), "#191b20");
+          g.ellipse(lx + sd * w * 0.02, feet - hgt * 0.03, w * 0.13, Math.max(1.5, hgt * 0.013), "#3a3f4a");
+        });
+        // arms behind torso sides, sleeves then forearms and hands
+        [-1, 1].forEach(function (sd) {
+          var sx = cx + sd * w * 0.52, sy = shY + hgt * 0.03;
+          var ex = cx + sd * w * 0.66, ey = hipY + hgt * 0.02;
+          var hx = cx + sd * w * 0.58, hy = hipY + hgt * 0.16;
+          g.line(sx, sy, ex, ey, sd < 0 ? shirt : shirtD, Math.max(3, w * 0.3));
+          g.line(ex, ey, hx, hy, sd < 0 ? skin : dark, Math.max(2.5, w * 0.22));
+          g.circle(hx, hy, Math.max(2, w * 0.13), sd < 0 ? skin : dark);
+        });
+        // torso: rounded shoulders, tapered waist, chest highlight, collar
+        g.poly([[cx - w * 0.54, shY + hgt * 0.05], [cx - w * 0.34, shY - hgt * 0.035],
+                [cx + w * 0.34, shY - hgt * 0.035], [cx + w * 0.54, shY + hgt * 0.05],
+                [cx + w * 0.42, hipY + hgt * 0.03], [cx - w * 0.42, hipY + hgt * 0.03]], shirt);
+        g.poly([[cx - w * 0.54, shY + hgt * 0.05], [cx - w * 0.34, shY - hgt * 0.035],
+                [cx - w * 0.05, shY - hgt * 0.03], [cx - w * 0.08, hipY + hgt * 0.03],
+                [cx - w * 0.42, hipY + hgt * 0.03]], shade(shirt, 1.18));
+        g.poly([[cx + w * 0.2, shY - hgt * 0.02], [cx + w * 0.54, shY + hgt * 0.05],
+                [cx + w * 0.42, hipY + hgt * 0.03], [cx + w * 0.16, hipY + hgt * 0.03]], shirtD);
+        g.ellipse(cx, shY - hgt * 0.015, w * 0.2, hgt * 0.028, shirtD);
+        // neck and head with jaw shading, ears, nose, mouth, brows
+        g.rect(cx - w * 0.11, headY + hgt * 0.045, w * 0.22, hgt * 0.07, dark);
+        g.circle(cx - w * 0.4, headY + hgt * 0.01, Math.max(2, w * 0.1), dark);
+        g.circle(cx + w * 0.4, headY + hgt * 0.01, Math.max(2, w * 0.1), dark);
+        g.ellipse(cx, headY, w * 0.4, hgt * 0.082, skin);
+        g.ellipse(cx - w * 0.13, headY - hgt * 0.02, w * 0.27, hgt * 0.058, shade(skin, 1.14));
+        g.ellipse(cx + w * 0.2, headY + hgt * 0.025, w * 0.2, hgt * 0.05, "rgba(0,0,0,0.14)");
+        if (base.depth < 34) {
+          var er = Math.max(1.3, u * 0.038);
+          g.circle(cx - w * 0.15, headY - hgt * 0.008, er, "#17110b");
+          g.circle(cx + w * 0.15, headY - hgt * 0.008, er, "#17110b");
+          g.line(cx - w * 0.24, headY - hgt * 0.032, cx - w * 0.07, headY - hgt * 0.036, "#241a10", Math.max(1.5, u * 0.028));
+          g.line(cx + w * 0.07, headY - hgt * 0.036, cx + w * 0.24, headY - hgt * 0.032, "#241a10", Math.max(1.5, u * 0.028));
+          g.line(cx, headY + hgt * 0.005, cx - w * 0.045, headY + hgt * 0.032, dark, Math.max(1.2, u * 0.024));
+          g.line(cx - w * 0.11, headY + hgt * 0.052, cx + w * 0.11, headY + hgt * 0.052, "#5e3423", Math.max(1.5, u * 0.03));
+        }
+        // hair cap or hat with brim
+        if (hat) {
+          g.ellipse(cx, headY - hgt * 0.052, w * 0.42, hgt * 0.045, hat);
+          g.ellipse(cx, headY - hgt * 0.038, w * 0.58, hgt * 0.022, shade(hat, 0.8));
+          g.ellipse(cx - w * 0.14, headY - hgt * 0.068, w * 0.24, hgt * 0.026, shade(hat, 1.25));
+        } else {
+          g.ellipse(cx, headY - hgt * 0.048, w * 0.405, hgt * 0.045, "#241a10");
+          g.ellipse(cx - w * 0.15, headY - hgt * 0.062, w * 0.24, hgt * 0.028, "#3a2a18");
+        }
+        if (label && base.depth < 17)
+          g.text(label, cx, feet - hgt * 1.1, Math.max(9, Math.min(15, u * 0.3)), "#ffe9b0", "center", "900", "rgba(8,10,18,0.82)");
       });
     }
 
@@ -277,28 +333,34 @@
       });
     })();
     windows(-11.5, 11.5, -7.55, 2.4, 5.6, "#ffd27a");
-    sign(0, -6.7, 6.42, "BITCOIN STOCK EXCHANGE", "rgba(20,14,4,0.92)", "#ffd27a", 34);
+    box(-1.5, -7.6, 1.5, -7.35, 0.9, 4.6, "#171208"); // grand doorway
+    box(-1.62, -7.62, 1.62, -7.4, 4.6, 4.95, "#d8cdb2");
+    sign(0, -6.7, 6.42, "BITCOIN STOCK EXCHANGE", "rgba(20,14,4,0.92)", "#ffd27a", 34, true);
     sign(0, -6.7, 1.7, "BTC ONLY", "rgba(20,14,4,0.9)", "#f7931a", 24);
 
     // Bodega (west) and Pawn Shop (east)
     box(-25.8, -0.8, -17.7, 3.6, 0, 4.6, "#5d4632", { top: "#75593f" });
-    box(-25.8, 3.6, -17.7, 4.4, 3.1, 3.45, "#1d6b3a"); // awning
+    for (var aw1 = 0; aw1 < 9; aw1++) box(-25.8 + aw1 * 0.9, 3.6, -24.9 + aw1 * 0.9, 4.45, 3.05, 3.4, aw1 % 2 ? "#f2ead8" : "#1d6b3a");
+    box(-22.4, 3.58, -21.0, 3.72, 0, 2.7, "#241a10"); // bodega door
+    box(-22.28, 3.7, -21.12, 3.78, 1.25, 2.45, "#ffe2a0");
     windows(-25.8, -17.7, 3.65, 1.1, 2.6, "#ffe2a0");
-    sign(-21.7, 4.15, 4.15, "BODEGA", "rgba(10,40,20,0.94)", "#c8ffd8", 36);
+    sign(-21.7, 4.15, 4.15, "BODEGA", "rgba(10,40,20,0.94)", "#c8ffd8", 36, true);
     sign(-21.7, 4.15, 2.75, "SATS ACCEPTED", "rgba(10,40,20,0.9)", "#ffe9b0", 20);
     box(17.2, -0.8, 25.3, 3.6, 0, 4.6, "#4a3a52", { top: "#5f4c6b" });
-    box(17.2, 3.6, 25.3, 4.4, 3.1, 3.45, "#8a6a1a");
+    for (var aw2 = 0; aw2 < 9; aw2++) box(17.2 + aw2 * 0.9, 3.6, 18.1 + aw2 * 0.9, 4.45, 3.05, 3.4, aw2 % 2 ? "#f2ead8" : "#8a6a1a");
+    box(20.5, 3.58, 21.9, 3.72, 0, 2.7, "#1c1426"); // pawn door
+    box(20.62, 3.7, 21.78, 3.78, 1.25, 2.45, "#ffd27a");
     windows(17.2, 25.3, 3.65, 1.1, 2.6, "#ffd27a");
-    sign(21.2, 4.15, 4.15, "PAWN SHOP", "rgba(30,16,40,0.94)", "#ffd27a", 36);
+    sign(21.2, 4.15, 4.15, "PAWN SHOP", "rgba(30,16,40,0.94)", "#ffd27a", 36, true);
     sign(21.2, 4.15, 2.75, "SHITCOINS → BTC", "rgba(30,16,40,0.9)", "#f7931a", 20);
 
     // Yonkers Records + tribute corner
     box(-27, 5.6, -19.7, 9.5, 0, 4.2, "#3a2c4a", { top: "#4c3a61" });
     windows(-27, -19.7, 9.55, 1.1, 2.8, "#e6ccff");
-    sign(-23.4, 9.85, 3.85, "YONKERS RECORDS", "rgba(24,10,40,0.94)", "#e6ccff", 30);
-    sign(-20.6, 10.6, 3.3, "DMX WAY", "rgba(8,10,18,0.92)", "#ffffff", 20);
-    sign(-23.4, 10.6, 3.3, "MARY J. BLIGE BLVD", "rgba(8,10,18,0.92)", "#ffd27a", 20);
-    sign(-26.2, 10.6, 3.3, "THE LOX CORNER", "rgba(8,10,18,0.92)", "#c8ffd8", 20);
+    sign(-23.4, 9.85, 3.85, "YONKERS RECORDS", "rgba(24,10,40,0.94)", "#e6ccff", 30, true);
+    sign(-20.4, 10.6, 3.55, "DMX WAY", "rgba(8,10,18,0.92)", "#ffffff", 17);
+    sign(-23.4, 10.6, 2.95, "MARY J. BLIGE BLVD", "rgba(8,10,18,0.92)", "#ffd27a", 17);
+    sign(-26.4, 10.6, 3.55, "THE LOX CORNER", "rgba(8,10,18,0.92)", "#c8ffd8", 17);
     [-20.6, -23.4, -26.2].forEach(function (px) { box(px - 0.09, 10.5, px + 0.09, 10.68, 0, 3.15, "#3c414e"); });
     // boombox
     box(-22.6, 9.9, -21.4, 10.35, 0, 0.85, "#22262f", { top: "#333947" });
@@ -331,7 +393,7 @@
     })();
     sign(-21.5, -9.4, 3.05, "NUMBER GO UP", "rgba(6,30,14,0.92)", "#39d353", 28);
     box(13.2, -10.8, 22.8, -9.1, 0, 3.4, "#463a28", { top: "#5c4c34" });
-    sign(18, -9.0, 2.7, "BITCOIN BULL HOOD", "rgba(40,24,4,0.94)", "#ffd27a", 30);
+    sign(18, -9.0, 2.7, "BITCOIN BULL HOOD", "rgba(40,24,4,0.94)", "#ffd27a", 30, true);
     (function () { // mural horns
       var c = cam.project(18, -9.0, 1.5);
       if (!c || c.depth > 60) return;
@@ -346,7 +408,7 @@
     // Yankee Stadium (east back): bowl, light towers
     box(17.8, -18.3, 29.3, -12.2, 0, 5.6, "#2e3a4a", { top: "#3f5066" });
     windows(17.8, 29.3, -12.15, 1.6, 4.6, "#cfe4ff");
-    sign(23.5, -11.9, 5.15, "YANKEE STADIUM", "rgba(8,18,40,0.94)", "#ffffff", 30);
+    sign(23.5, -11.9, 5.15, "YANKEE STADIUM", "rgba(8,18,40,0.94)", "#ffffff", 30, true);
     [[18.6, -17.6], [28.5, -17.6], [18.6, -12.9], [28.5, -12.9]].forEach(function (tp) {
       box(tp[0] - 0.14, tp[1] - 0.14, tp[0] + 0.14, tp[1] + 0.14, 0, 9.5, "#22262f");
       (function (x, y) {
@@ -384,7 +446,7 @@
       push(base.depth - 0.12, function () {
         var u = base.scale;               // pixels per world unit
         var cx = base.x, feet = base.y;
-        var L = 7.4 * u, H = 3.9 * u;      // statue length and height
+        var L = 8.9 * u, H = 4.75 * u;      // statue length and height
         var x0 = cx - L / 2, yTop = feet - H;
         var bronze = "#8a5f1e", bronzeHi = "#c9973f", bronzeLite = "#e8bc62", bronzeDark = "#5e3f12";
         // shadow on plinth
@@ -397,11 +459,15 @@
         g.circle(x0 + L * 0.15, yTop - H * 0.15, Math.max(4, u * 0.2), bronzeDark);
         // far legs, darker
         function leg(hx, hy, kx, ky, fx2, fy2, col, wdt) {
-          g.line(hx, hy, kx, ky, col, wdt);
-          g.line(kx, ky, fx2, fy2, col, wdt * 0.82);
-          g.ellipse(fx2 + wdt * 0.3, fy2, wdt * 0.62, wdt * 0.34, bronzeDark); // hoof
+          g.poly([[hx - wdt * 0.62, hy - wdt * 0.3], [hx + wdt * 0.62, hy - wdt * 0.3],
+                  [kx + wdt * 0.4, ky], [kx - wdt * 0.4, ky]], col);
+          g.poly([[kx - wdt * 0.4, ky], [kx + wdt * 0.4, ky],
+                  [fx2 + wdt * 0.3, fy2 - wdt * 0.25], [fx2 - wdt * 0.3, fy2 - wdt * 0.25]], col);
+          g.ellipse(kx, ky, wdt * 0.42, wdt * 0.36, col);
+          g.ellipse(fx2 + wdt * 0.28, fy2 - wdt * 0.12, wdt * 0.58, wdt * 0.3, bronzeDark); // hoof
+          g.ellipse(fx2 + wdt * 0.1, fy2 - wdt * 0.24, wdt * 0.3, wdt * 0.14, bronzeHi);
         }
-        var lw = Math.max(5, u * 0.42);
+        var lw = Math.max(7, u * 0.58);
         leg(x0 + L * 0.2, yTop + H * 0.62, x0 + L * 0.1, yTop + H * 0.82, x0 + L * 0.05, feet, bronzeDark, lw);
         leg(x0 + L * 0.74, yTop + H * 0.66, x0 + L * 0.86, yTop + H * 0.84, x0 + L * 0.94, feet, bronzeDark, lw);
         // muscular body: rump, barrel, shoulder hump, neck sloping down
@@ -412,6 +478,11 @@
           [x0 + L * 0.72, yTop + H * 0.68], [x0 + L * 0.45, yTop + H * 0.74],
           [x0 + L * 0.18, yTop + H * 0.7], [x0 + L * 0.05, yTop + H * 0.52]
         ], bronze);
+        // rounded barrel, rump and shoulder masses over the silhouette
+        g.ellipse(x0 + L * 0.42, yTop + H * 0.42, L * 0.3, H * 0.3, bronze);
+        g.ellipse(x0 + L * 0.17, yTop + H * 0.4, L * 0.15, H * 0.27, bronze);
+        g.ellipse(x0 + L * 0.68, yTop + H * 0.4, L * 0.16, H * 0.29, bronze);
+        g.ellipse(x0 + L * 0.42, yTop + H * 0.3, L * 0.27, H * 0.2, bronzeHi);
         // polished bronze highlights along the back and shoulder
         g.poly([
           [x0 + L * 0.16, yTop + H * 0.15], [x0 + L * 0.42, yTop + H * 0.11],
@@ -513,26 +584,89 @@
     person(-14.8, 6.9, "#8a5a3b", "#4a4a52", "#26262e", "#333333", Math.abs(Math.sin(t * 2.2)) * 0.05);
     person(-12.2, 6.9, "#c98a5e", "#5c3a1e", "#26262e", null, Math.abs(Math.cos(t * 2.2)) * 0.05);
 
-    // Carts: pizza, Italian ices, water, bananas
-    function cart(x, y, body, signText, signBg, signFg, emoji) {
-      box(x - 1.4, y - 0.85, x + 1.4, y + 0.85, 0.35, 1.55, body, { top: shade(body, 1.25) });
-      box(x - 1.55, y - 1.0, x + 1.55, y + 1.0, 2.35, 2.6, shade(body, 0.8));
-      [[-1.1, -0.7], [1.1, -0.7], [-1.1, 0.7], [1.1, 0.7]].forEach(function (wp) {
-        box(x + wp[0] - 0.16, y + wp[1] - 0.16, x + wp[0] + 0.16, y + wp[1] + 0.16, 0, 0.4, "#14161c");
+    // Carts: striped canopy, counter, wheels, goods on display. No emoji.
+    function cart(x, y, body, signText, signBg, signFg, kind) {
+      // shadow, body with panel shading, counter top
+      var sh = cam.project(x, y + 0.4, 0.02);
+      if (sh) push(sh.depth + 0.15, function () {
+        g.ellipse(sh.x, sh.y, Math.max(8, sh.scale * 1.7), Math.max(3, sh.scale * 0.3), "rgba(0,0,0,0.4)");
       });
-      sign(x, y + 1.05, 2.95, signText, signBg, signFg, 22);
-      var c = cam.project(x, y + 0.9, 1.85);
-      if (c && c.depth < 45) push(c.depth - 0.07, function () {
-        g.text(emoji, c.x, c.y, Math.max(14, Math.min(44, c.scale * 0.8)), "#ffffff", "center", "900");
+      box(x - 1.35, y - 0.8, x + 1.35, y + 0.8, 0.42, 1.5, body, { top: shade(body, 1.3) });
+      box(x - 1.48, y - 0.92, x + 1.48, y + 0.92, 1.5, 1.62, "#e8e2d2", { top: "#fffaf0" });
+      // canopy poles and striped awning
+      [[-1.35, 0.8], [1.35, 0.8]].forEach(function (pp) {
+        box(x + pp[0] - 0.05, y + pp[1] - 0.05, x + pp[0] + 0.05, y + pp[1] + 0.05, 1.5, 2.72, "#2c2c34");
+      });
+      for (var ai = 0; ai < 6; ai++) {
+        var ax1 = x - 1.62 + ai * 0.54;
+        box(ax1, y - 1.02, ax1 + 0.54, y + 1.02, 2.72, 2.86, ai % 2 ? "#f2ead8" : body,
+            { top: ai % 2 ? "#fffaf0" : shade(body, 1.25) });
+      }
+      // scalloped valance on the front edge
+      var vc = cam.project(x, y + 1.04, 2.62);
+      if (vc && vc.depth < 42) push(vc.depth - 0.07, function () {
+        for (var vi = 0; vi < 9; vi++) {
+          var vp = cam.project(x - 1.44 + vi * 0.36, y + 1.04, 2.62);
+          if (vp) g.circle(vp.x, vp.y, Math.max(3, vp.scale * 0.17), vi % 2 ? "#f2ead8" : shade(body, 1.15));
+        }
+      });
+      // big spoked wheels
+      [[-1.05, 0.86], [1.05, 0.86]].forEach(function (wp) {
+        var wc = cam.project(x + wp[0], y + wp[1], 0.42);
+        if (!wc || wc.depth > 45) return;
+        push(wc.depth - 0.06, function () {
+          var r = Math.max(5, wc.scale * 0.42);
+          g.circle(wc.x, wc.y, r, "#191b20");
+          g.circle(wc.x, wc.y, r * 0.72, "#4a4f5c");
+          g.circle(wc.x, wc.y, r * 0.22, "#c9ccd4");
+          for (var sp2 = 0; sp2 < 4; sp2++) {
+            var a = sp2 * Math.PI / 4 + 0.4;
+            g.line(wc.x - Math.cos(a) * r * 0.68, wc.y - Math.sin(a) * r * 0.68,
+                   wc.x + Math.cos(a) * r * 0.68, wc.y + Math.sin(a) * r * 0.68, "#8a8f9a", Math.max(1.5, r * 0.09));
+          }
+        });
+      });
+      sign(x, y + 1.1, 3.25, signText, signBg, signFg, 21);
+      // goods on the counter, drawn, not emoji
+      var gc = cam.project(x, y + 0.95, 1.95);
+      if (gc && gc.depth < 40) push(gc.depth - 0.08, function () {
+        var u = gc.scale;
+        if (kind === "pizza") {
+          g.circle(gc.x, gc.y, Math.max(8, u * 0.42), "#e8b45a", "#b57a2e", Math.max(2, u * 0.07));
+          [[-0.18, -0.1], [0.16, -0.16], [0.02, 0.14], [-0.2, 0.16], [0.22, 0.1]].forEach(function (pp) {
+            g.circle(gc.x + pp[0] * u, gc.y + pp[1] * u, Math.max(2.5, u * 0.09), "#a33b2e");
+          });
+        } else if (kind === "ice") {
+          [["#e4577a", -0.42], ["#ffd27a", 0], ["#7ad0e8", 0.42]].forEach(function (cup) {
+            var cx2 = gc.x + cup[1] * u;
+            g.poly([[cx2 - u * 0.17, gc.y - u * 0.08], [cx2 + u * 0.17, gc.y - u * 0.08],
+                    [cx2 + u * 0.1, gc.y + u * 0.34], [cx2 - u * 0.1, gc.y + u * 0.34]], "#f2ead8");
+            g.ellipse(cx2, gc.y - u * 0.16, u * 0.19, u * 0.14, cup[0]);
+            g.line(cx2 + u * 0.08, gc.y - u * 0.2, cx2 + u * 0.24, gc.y - u * 0.46, "#e4577a", Math.max(2, u * 0.045));
+          });
+        } else if (kind === "water") {
+          for (var bi2 = -2; bi2 <= 2; bi2++) {
+            var bx2 = gc.x + bi2 * u * 0.3;
+            g.rect(bx2 - u * 0.1, gc.y - u * 0.22, u * 0.2, u * 0.52, "#7ad0e8");
+            g.rect(bx2 - u * 0.055, gc.y - u * 0.36, u * 0.11, u * 0.16, "#2e5a9a");
+            g.rect(bx2 - u * 0.1, gc.y + u * 0.02, u * 0.2, u * 0.14, "#f2ead8");
+          }
+        } else if (kind === "banana") {
+          for (var ni = -2; ni <= 2; ni++) {
+            var nx = gc.x + ni * u * 0.3;
+            g.line(nx - u * 0.16, gc.y - u * 0.3, nx + u * 0.05, gc.y + u * 0.05, "#ffd83a", Math.max(3, u * 0.11));
+            g.line(nx + u * 0.05, gc.y + u * 0.05, nx + u * 0.2, gc.y - u * 0.28, "#f2c41e", Math.max(3, u * 0.11));
+          }
+        }
       });
     }
-    cart(-8.5, 8.2, "#a33b2e", "PIZZA • 5,000 SATS", "rgba(50,12,8,0.92)", "#ffd27a", "🍕");
+    cart(-8.5, 8.2, "#a33b2e", "PIZZA • 5,000 SATS", "rgba(50,12,8,0.92)", "#ffd27a", "pizza");
     person(-8.5, 9.9, "#c98a5e", "#e8e2d2", "#333333", "#a33b2e", 0);
-    cart(6.5, 8.4, "#2e7a8a", "ITALIAN ICES", "rgba(8,36,44,0.92)", "#c8f4ff", "🍧");
+    cart(6.5, 8.4, "#2e7a8a", "ITALIAN ICES", "rgba(8,36,44,0.92)", "#c8f4ff", "ice");
     person(6.5, 10.1, "#8a5a3b", "#ffd27a", "#333333", null, 0);
-    cart(-3.5, 8.6, "#2e5a9a", "WATER • BTC ONLY", "rgba(8,24,52,0.92)", "#c8e4ff", "💧");
+    cart(-3.5, 8.6, "#2e5a9a", "WATER • BTC ONLY", "rgba(8,24,52,0.92)", "#c8e4ff", "water");
     person(-3.5, 10.3, "#6b4226", "#f7931a", "#26262e", "#14100c", 0, "WATER!");
-    cart(11.5, 4.85, "#c9a227", "BANANAS", "rgba(52,40,4,0.92)", "#ffe98a", "🍌");
+    cart(11.5, 4.85, "#c9a227", "BANANAS", "rgba(52,40,4,0.92)", "#ffe98a", "banana");
     person(12.2, 6.4, "#8a5a3b", "#39d353", "#26262e", null, 0);
 
     // Subway entrance
@@ -616,7 +750,7 @@
         var c = cam.project(x, y, 4.45);
         if (!c || c.depth > 60) return;
         push(c.depth - 0.05, function () {
-          g.circle(c.x, c.y, Math.max(9, c.scale * 0.55), "rgba(255,205,110,0.22)");
+          g.circle(c.x, c.y, Math.max(8, c.scale * 0.42), "rgba(255,205,110,0.15)");
           g.circle(c.x, c.y, Math.max(4, c.scale * 0.2), "#ffe2a0");
         });
       })(lp[0], lp[1]);
@@ -631,7 +765,7 @@
     if (state.jamie) {
       var jb = Math.abs(Math.sin(t * 7)) * 0.09;
       person(state.jamie.x, state.jamie.y, "#c98a5e", "#5c5c66", "#2c2c34", "#7a1f1f", jb, "JAMIE MINER");
-      sign(state.jamie.x, state.jamie.y, 2.95, "LOOSIES FOR SHITCOINS?", "rgba(40,10,10,0.9)", "#ffb3a0", 17);
+      sign(state.jamie.x, state.jamie.y, 2.95, "LOOSIES FOR MEME COINS!", "rgba(40,10,10,0.9)", "#ffb3a0", 17);
     }
 
     // Guide marker
@@ -654,6 +788,14 @@
     // ---------- draw world far to near ----------
     items.sort(function (a, b) { return b.d - a.d; });
     items.forEach(function (it) { it.fn(); });
+
+    // depth fog at the horizon and a soft vignette for night depth
+    g.rect(0, cam.horizon - VH * 0.04, VW, VH * 0.08, "rgba(96,124,168,0.07)");
+    g.rect(0, cam.horizon - VH * 0.014, VW, VH * 0.03, "rgba(120,148,190,0.06)");
+    g.rect(0, 0, VW, VH * 0.045, "rgba(0,0,0,0.28)");
+    g.rect(0, VH * 0.955, VW, VH * 0.045, "rgba(0,0,0,0.32)");
+    g.rect(0, 0, VW * 0.035, VH, "rgba(0,0,0,0.22)");
+    g.rect(VW * 0.965, 0, VW * 0.035, VH, "rgba(0,0,0,0.22)");
 
     // basketball: resting, rolling, or flying with a real arc
     var ball = state.ball || { x: 18.6, y: 7.2, z: 0.32, held: false };
@@ -785,78 +927,161 @@
   }
 
   // Rob's gold Bitcoin Bull, back three-quarter view, bottom center.
+  // Rounded shaded forms: muscular back, delts, tapered arms, curved horns,
+  // ears, cheek and muzzle turned to camera-right, chain and pendant.
   function drawPlayerBull(g, state, cam, t) {
     var p = state.player || {};
     var VW = cam.VW, VH = cam.VH;
     var moving = !!p.moving;
-    var bob = moving ? Math.abs(Math.sin(t * 9)) * VH * 0.012 : Math.sin(t * 2) * VH * 0.003;
-    var sway = moving ? Math.sin(t * 9) * VH * 0.008 : 0;
+    var bob = moving ? Math.abs(Math.sin(t * 9)) * VH * 0.013 : Math.sin(t * 2) * VH * 0.003;
+    var sway = moving ? Math.sin(t * 9) * VH * 0.007 : 0;
     var cx = VW / 2 + sway;
-    var feet = VH * 0.985;
-    var H = VH * (VW < 640 ? 0.38 : 0.44); // bull height on screen
+    var feet = VH * 0.99;
+    var H = VH * (VW < 640 ? 0.4 : 0.46);
     var top = feet - H - bob;
-    var w = H * 0.52;
-    // shadow
-    g.ellipse(cx, feet - H * 0.015, w * 0.72, H * 0.045, "rgba(0,0,0,0.45)");
-    // tail swinging
-    var tailSwing = Math.sin(t * (moving ? 7 : 2.4)) * w * 0.22;
-    g.line(cx, top + H * 0.52, cx + tailSwing, feet - H * 0.16, "#8a5f16", Math.max(4, H * 0.022));
-    g.circle(cx + tailSwing, feet - H * 0.13, H * 0.045, "#5e3f0e");
-    // legs with walk cycle, hoof boots
+    var w = H * 0.5;
+    var gold = "#c98a2d", goldHi = "#e5a83a", goldLite = "#f2c063", goldDark = "#9a6418", goldDeep = "#7a4a10";
+    function ell(x, y, rx, ry, c) { g.ellipse(x, y, Math.max(1, rx), Math.max(1, ry), c); }
+    function limb(x1, y1, x2, y2, x3, y3, w1, w2, c) {
+      // two-segment tapered limb with round joints
+      g.line(x1, y1, x2, y2, c, w1);
+      g.line(x2, y2, x3, y3, c, w2);
+      g.circle(x2, y2, w2 * 0.52, c);
+    }
+    // soft shadow, layered
+    ell(cx, feet - H * 0.012, w * 0.85, H * 0.05, "rgba(0,0,0,0.34)");
+    ell(cx, feet - H * 0.012, w * 0.6, H * 0.036, "rgba(0,0,0,0.4)");
+    // tail from the belt, swinging, tuft
+    var tailSwing = Math.sin(t * (moving ? 7 : 2.4)) * w * 0.26;
+    var tailBase = [cx - w * 0.1, top + H * 0.64];
+    var tailMid = [cx - w * 0.16 + tailSwing * 0.5, top + H * 0.8];
+    var tailTip = [cx - w * 0.12 + tailSwing, feet - H * 0.14];
+    g.line(tailBase[0], tailBase[1], tailMid[0], tailMid[1], goldDark, Math.max(4, H * 0.024));
+    g.line(tailMid[0], tailMid[1], tailTip[0], tailTip[1], goldDark, Math.max(3.5, H * 0.019));
+    ell(tailTip[0], tailTip[1], H * 0.032, H * 0.05, goldDeep);
+    ell(tailTip[0] - H * 0.01, tailTip[1] - H * 0.018, H * 0.018, H * 0.03, goldDark);
+    // legs: muscular thighs, calves, hoof boots with highlight
     var step = moving ? Math.sin(t * 9) : 0;
-    [[-0.3, step], [0.3, -step]].forEach(function (leg) {
-      var lx = cx + leg[0] * w, lift = Math.max(0, leg[1]) * H * 0.05;
-      var swingX = leg[1] * w * 0.14;
-      g.poly([
-        [lx - w * 0.17, top + H * 0.62], [lx + w * 0.17, top + H * 0.62],
-        [lx + swingX + w * 0.14, feet - lift - H * 0.07], [lx + swingX - w * 0.14, feet - lift - H * 0.07]
-      ], "#a8741f");
-      g.rect(lx + swingX - w * 0.19, feet - lift - H * 0.075, w * 0.38, H * 0.075, "#3a2c18");
+    [[-1, step], [1, -step]].forEach(function (leg) {
+      var sd = leg[0], ph = leg[1];
+      var hipX = cx + sd * w * 0.3, hipY = top + H * 0.66;
+      var lift = Math.max(0, ph) * H * 0.055;
+      var kneeX = cx + sd * w * 0.34 + ph * w * 0.1, kneeY = top + H * 0.82 - lift * 0.5;
+      var ankX = cx + sd * w * 0.36 + ph * w * 0.18, ankY = feet - lift - H * 0.075;
+      limb(hipX, hipY, kneeX, kneeY, ankX, ankY, H * 0.105, H * 0.07, sd < 0 ? gold : goldDark);
+      ell(hipX - sd * w * 0.05, hipY + H * 0.05, w * 0.17, H * 0.075, sd < 0 ? goldHi : gold);
+      // hoof boot: rounded toe, sole, shine
+      ell(ankX + sd * w * 0.03, feet - lift - H * 0.032, w * 0.21, H * 0.04, "#33261a");
+      ell(ankX + sd * w * 0.03, feet - lift - H * 0.055, w * 0.18, H * 0.032, "#4a3826");
+      ell(ankX - w * 0.05, feet - lift - H * 0.062, w * 0.08, H * 0.014, "#7a5c3a");
+      g.rect(ankX - w * 0.16, feet - lift - H * 0.012, w * 0.36, H * 0.014, "#1c140c");
     });
-    // gold body, wide shoulders tapering to waist, loincloth belt
+    // torso back: traps, lats, spine shading, rounded silhouette
+    var shY = top + H * 0.3, waistY = top + H * 0.64;
     g.poly([
-      [cx - w * 0.62, top + H * 0.3], [cx + w * 0.62, top + H * 0.3],
-      [cx + w * 0.44, top + H * 0.66], [cx - w * 0.44, top + H * 0.66]
-    ], "#c98a2d");
-    g.poly([
-      [cx - w * 0.62, top + H * 0.3], [cx, top + H * 0.24], [cx, top + H * 0.66], [cx - w * 0.44, top + H * 0.66]
-    ], "#d99b2e");
-    g.rect(cx - w * 0.47, top + H * 0.6, w * 0.94, H * 0.09, "#5e3f0e");
-    g.poly([
-      [cx - w * 0.3, top + H * 0.69], [cx + w * 0.3, top + H * 0.69],
-      [cx + w * 0.2, top + H * 0.84], [cx - w * 0.2, top + H * 0.84]
-    ], "#7a4a16");
-    // arms with wrist bands
+      [cx - w * 0.66, shY + H * 0.06], [cx - w * 0.42, shY - H * 0.045],
+      [cx + w * 0.42, shY - H * 0.045], [cx + w * 0.66, shY + H * 0.06],
+      [cx + w * 0.47, waistY], [cx - w * 0.47, waistY]
+    ], gold);
+    ell(cx, shY + H * 0.1, w * 0.58, H * 0.13, gold);
+    ell(cx - w * 0.24, shY + H * 0.12, w * 0.34, H * 0.15, goldHi);   // left lat light
+    ell(cx + w * 0.3, shY + H * 0.14, w * 0.3, H * 0.16, goldDark);   // right lat shade
+    ell(cx - w * 0.3, shY + H * 0.02, w * 0.26, H * 0.07, goldLite);  // trap highlight
+    g.line(cx, shY + H * 0.02, cx, waistY - H * 0.03, "rgba(122,74,16,0.55)", Math.max(3, H * 0.014)); // spine
+    // shoulder delts
+    ell(cx - w * 0.62, shY + H * 0.055, w * 0.24, H * 0.085, goldHi);
+    ell(cx + w * 0.62, shY + H * 0.055, w * 0.24, H * 0.085, goldDark);
+    ell(cx - w * 0.68, shY + H * 0.025, w * 0.13, H * 0.04, goldLite);
+    // arms: biceps, forearms, wrist bands, fists
     [[-1, -step], [1, step]].forEach(function (arm) {
-      var sx = cx + arm[0] * w * 0.6, sy = top + H * 0.34;
-      var hx = cx + arm[0] * w * 0.78 + arm[1] * w * 0.1, hy = top + H * 0.62;
-      g.line(sx, sy, hx, hy, "#b57f22", Math.max(7, H * 0.075));
-      g.line(cx + arm[0] * w * 0.72 + arm[1] * w * 0.07, top + H * 0.54, hx, hy, "#ffd27a", Math.max(5, H * 0.045));
-      g.circle(hx, hy, H * 0.045, "#a8741f");
+      var sd = arm[0], ph = arm[1];
+      var sx = cx + sd * w * 0.64, sy = shY + H * 0.07;
+      var ex = cx + sd * w * 0.82 + ph * w * 0.06, ey = top + H * 0.52;
+      var hx = cx + sd * w * 0.76 + ph * w * 0.14, hy = top + H * 0.68;
+      limb(sx, sy, ex, ey, hx, hy, H * 0.095, H * 0.066, sd < 0 ? gold : goldDark);
+      ell(sx + sd * w * 0.06, sy + H * 0.07, w * 0.17, H * 0.075, sd < 0 ? goldLite : gold); // bicep
+      // wrist band with stripe
+      g.line(ex + (hx - ex) * 0.62, ey + (hy - ey) * 0.62, ex + (hx - ex) * 0.86, ey + (hy - ey) * 0.86,
+             "#7a1f1f", Math.max(6, H * 0.052));
+      g.line(ex + (hx - ex) * 0.7, ey + (hy - ey) * 0.7, ex + (hx - ex) * 0.78, ey + (hy - ey) * 0.78,
+             "#ffd27a", Math.max(3, H * 0.02));
+      ell(hx, hy, H * 0.042, H * 0.048, sd < 0 ? goldHi : gold); // fist
+      ell(hx - H * 0.014, hy - H * 0.016, H * 0.02, H * 0.02, goldLite);
     });
-    // head: gold, ears, big horns, brows, one orange eye (three-quarter turn)
-    var hy2 = top + H * 0.16, hw = w * 0.46;
-    g.ellipse(cx - hw * 1.02, hy2 + H * 0.03, hw * 0.34, H * 0.035, "#b57f22");
-    g.ellipse(cx + hw * 1.02, hy2 + H * 0.03, hw * 0.34, H * 0.035, "#b57f22");
-    g.line(cx - hw * 0.55, hy2 - H * 0.05, cx - hw * 1.75, hy2 - H * 0.2, "#f3e2b3", Math.max(6, H * 0.045));
-    g.line(cx + hw * 0.55, hy2 - H * 0.05, cx + hw * 1.75, hy2 - H * 0.2, "#f3e2b3", Math.max(6, H * 0.045));
-    g.line(cx - hw * 1.75, hy2 - H * 0.2, cx - hw * 1.95, hy2 - H * 0.33, "#fff6d8", Math.max(5, H * 0.034));
-    g.line(cx + hw * 1.75, hy2 - H * 0.2, cx + hw * 1.95, hy2 - H * 0.33, "#fff6d8", Math.max(5, H * 0.034));
-    g.ellipse(cx, hy2, hw, H * 0.135, "#d99b2e");
-    g.ellipse(cx - hw * 0.3, hy2 - H * 0.03, hw * 0.62, H * 0.1, "#e5a83a");
-    // muzzle turned slightly toward camera-right, nostrils, orange eye, brow
-    g.ellipse(cx + hw * 0.34, hy2 + H * 0.085, hw * 0.52, H * 0.062, "#e8b45a");
-    g.circle(cx + hw * 0.18, hy2 + H * 0.085, Math.max(2.5, H * 0.012), "#4a2c10");
-    g.circle(cx + hw * 0.52, hy2 + H * 0.085, Math.max(2.5, H * 0.012), "#4a2c10");
-    g.line(cx + hw * 0.08, hy2 - H * 0.045, cx + hw * 0.52, hy2 - H * 0.02, "#4a2c10", Math.max(4, H * 0.02));
-    g.circle(cx + hw * 0.34, hy2 + H * 0.005, Math.max(3.5, H * 0.02), "#ff5a2a");
-    // gold chain around neck with Bitcoin pendant on chest
-    g.line(cx - hw * 0.85, hy2 + H * 0.1, cx + hw * 0.1, top + H * 0.42, "#ffd27a", Math.max(4, H * 0.024));
-    g.line(cx + hw * 0.95, hy2 + H * 0.1, cx + hw * 0.1, top + H * 0.42, "#ffd27a", Math.max(4, H * 0.024));
-    var pdR = H * 0.062;
-    btcCoin(g, cx + hw * 0.1, top + H * 0.47, pdR);
-    // name label
-    g.text("BITCOIN BULL", cx, top - H * 0.09, Math.max(13, H * 0.052), "#ffd27a", "center", "900", "rgba(60,35,0,0.85)");
+    // belt with buckle and loincloth flap with fringe
+    g.poly([[cx - w * 0.49, waistY - H * 0.015], [cx + w * 0.49, waistY - H * 0.015],
+            [cx + w * 0.46, waistY + H * 0.065], [cx - w * 0.46, waistY + H * 0.065]], "#5e3f0e");
+    g.poly([[cx - w * 0.49, waistY - H * 0.015], [cx - w * 0.1, waistY - H * 0.015],
+            [cx - w * 0.1, waistY + H * 0.065], [cx - w * 0.46, waistY + H * 0.065]], "#7a5518");
+    ell(cx, waistY + H * 0.025, w * 0.13, H * 0.032, "#ffd27a");
+    ell(cx, waistY + H * 0.025, w * 0.085, H * 0.02, "#b57f22");
+    g.poly([[cx - w * 0.34, waistY + H * 0.065], [cx + w * 0.34, waistY + H * 0.065],
+            [cx + w * 0.24, waistY + H * 0.21], [cx, waistY + H * 0.245], [cx - w * 0.24, waistY + H * 0.21]], "#7a4a16");
+    g.poly([[cx - w * 0.34, waistY + H * 0.065], [cx - w * 0.05, waistY + H * 0.065],
+            [cx - w * 0.08, waistY + H * 0.225], [cx - w * 0.24, waistY + H * 0.21]], "#96601f");
+    for (var fri = -3; fri <= 3; fri++)
+      g.line(cx + fri * w * 0.085, waistY + H * 0.205, cx + fri * w * 0.095, waistY + H * 0.255,
+             "#5e3f0e", Math.max(2.5, H * 0.012));
+    // neck and head, back three-quarter: back of skull, cheek, muzzle to the right
+    var hy2 = top + H * 0.17, hw = w * 0.5;
+    g.poly([[cx - hw * 0.55, hy2 + H * 0.07], [cx + hw * 0.55, hy2 + H * 0.07],
+            [cx + w * 0.34, shY + H * 0.02], [cx - w * 0.34, shY + H * 0.02]], goldDark); // thick neck
+    // ears under the horns
+    [[-1, goldHi], [1, goldDark]].forEach(function (ear) {
+      var ex2 = cx + ear[0] * hw * 1.08, ey2 = hy2 + H * 0.035;
+      ell(ex2, ey2, hw * 0.36, H * 0.04, ear[1]);
+      ell(ex2 + ear[0] * hw * 0.08, ey2, hw * 0.2, H * 0.024, "#8a5a2e");
+    });
+    // big curved horns: segmented, tapering, ivory gradient to polished tips
+    [[-1], [1]].forEach(function (hs) {
+      var sd = hs[0];
+      var pts = [
+        [cx + sd * hw * 0.5, hy2 - H * 0.055],
+        [cx + sd * hw * 1.15, hy2 - H * 0.1],
+        [cx + sd * hw * 1.7, hy2 - H * 0.19],
+        [cx + sd * hw * 1.98, hy2 - H * 0.32]
+      ];
+      var cols = ["#d8c49a", "#ecd9ae", "#fff3d0"];
+      for (var hi = 1; hi < pts.length; hi++)
+        g.line(pts[hi - 1][0], pts[hi - 1][1], pts[hi][0], pts[hi][1], cols[hi - 1],
+               Math.max(6, H * (0.078 - hi * 0.016)));
+      g.circle(pts[3][0], pts[3][1], Math.max(3, H * 0.016), "#fffaf0");
+      ell(cx + sd * hw * 0.52, hy2 - H * 0.05, hw * 0.2, H * 0.032, goldDeep); // horn base
+    });
+    // skull: layered gold, forehead light, back shade
+    ell(cx, hy2, hw, H * 0.14, gold);
+    ell(cx - hw * 0.28, hy2 - H * 0.035, hw * 0.66, H * 0.105, goldHi);
+    ell(cx - hw * 0.42, hy2 - H * 0.06, hw * 0.4, H * 0.06, goldLite);
+    ell(cx + hw * 0.48, hy2 + H * 0.045, hw * 0.52, H * 0.1, goldDark);
+    // tuft of hair between horns
+    ell(cx - hw * 0.1, hy2 - H * 0.115, hw * 0.34, H * 0.04, goldDeep);
+    ell(cx + hw * 0.16, hy2 - H * 0.1, hw * 0.26, H * 0.034, "#96601f");
+    // cheek, muzzle turned right, nostrils, mouth, orange eye, heavy brow
+    ell(cx + hw * 0.42, hy2 + H * 0.055, hw * 0.5, H * 0.09, goldHi);
+    ell(cx + hw * 0.62, hy2 + H * 0.1, hw * 0.44, H * 0.062, "#eec27a");
+    ell(cx + hw * 0.5, hy2 + H * 0.078, hw * 0.3, H * 0.036, "#f7d894");
+    ell(cx + hw * 0.48, hy2 + H * 0.105, Math.max(2.5, H * 0.013), Math.max(2, H * 0.01), "#4a2c10");
+    ell(cx + hw * 0.8, hy2 + H * 0.1, Math.max(2.5, H * 0.014), Math.max(2, H * 0.011), "#4a2c10");
+    g.line(cx + hw * 0.42, hy2 + H * 0.145, cx + hw * 0.82, hy2 + H * 0.138, "#7a4a16", Math.max(2.5, H * 0.011));
+    g.line(cx + hw * 0.18, hy2 - H * 0.038, cx + hw * 0.62, hy2 - H * 0.012, "#4a2c10", Math.max(4.5, H * 0.022));
+    g.circle(cx + hw * 0.44, hy2 + H * 0.012, Math.max(4, H * 0.023), "#ff5a2a");
+    g.circle(cx + hw * 0.44, hy2 + H * 0.012, Math.max(2, H * 0.011), "#7a1f08");
+    g.circle(cx + hw * 0.47, hy2 + H * 0.004, Math.max(1.2, H * 0.006), "#ffe2c8");
+    // gold chain over the shoulder, proper Bitcoin pendant at the chest side
+    var chainPts = [];
+    for (var ci2 = 0; ci2 <= 10; ci2++) {
+      var ca = ci2 / 10;
+      chainPts.push([cx - hw * 0.8 + ca * hw * 1.75,
+                     hy2 + H * 0.1 + Math.sin(ca * Math.PI) * H * 0.17]);
+    }
+    for (var cj2 = 1; cj2 < chainPts.length; cj2++)
+      g.line(chainPts[cj2 - 1][0], chainPts[cj2 - 1][1], chainPts[cj2][0], chainPts[cj2][1],
+             cj2 % 2 ? "#ffd27a" : "#e8a83a", Math.max(3.5, H * 0.02));
+    var pdX = cx + hw * 0.08, pdY = hy2 + H * 0.335, pdR = H * 0.066;
+    g.circle(pdX, pdY + pdR * 0.12, pdR, "rgba(0,0,0,0.3)");
+    btcCoin(g, pdX, pdY, pdR);
+    ell(pdX - pdR * 0.35, pdY - pdR * 0.45, pdR * 0.34, pdR * 0.2, "rgba(255,255,255,0.35)");
+    // name label, small and clear of the horns
   }
 
   var PLACES = [

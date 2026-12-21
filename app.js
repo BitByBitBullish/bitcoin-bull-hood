@@ -196,7 +196,7 @@
     var j = jamiePos((performance.now() - start) / 1000);
     var jd = Math.hypot(player.x - j.x, player.y - j.y);
     if (jd < 3.4 && jd - 3.4 < bs)
-      return { name: "Jamie Miner", say: "Jamie Miner: loosies for shitcoins? Bitcoin Bull says no deal. Nobody buys.", x: j.x, y: j.y };
+      return { name: "Jamie Miner", say: "Jamie Miner: Loosies for meme coins only! I do not want your Bitcoin, it is too real. Meme coins, Bull, meme coins!", x: j.x, y: j.y };
     return best;
   }
   function blocked(x, y) {
@@ -343,9 +343,9 @@
   });
   var loosieBtn = document.getElementById("buy-loosie");
   var loosieLines = [
-    "Jamie Miner: A loosie for crypto?! Bull, you are a saint. 500 sats, sending now. I love crypto, I am just a bum with diamond hands and empty pockets.",
-    "Jamie Miner: Another one? You keep me alive, Bull. Nobody else buys my shitcoins, but you buy my loosies with real sats. God bless Bitcoin.",
-    "Jamie Miner: 500 sats received. When my coin pumps I will buy the whole hood pizza. Until then, thank you, Bull, thank you."
+    "Jamie Miner: BITCOIN?! Bull, no! I said meme coins! I wanted a shitcoin that might pump, not real money that actually works. Ugh. Fine, I will take it, I am a bum, but I am upset about it.",
+    "Jamie Miner: Bitcoin AGAIN? You are killing my business model, Bull. Meme coins have dreams. Bitcoin just sits there being valuable. Whatever, hand it over, rent is due under the bridge.",
+    "Jamie Miner: Real sats again. Disgusting. I wanted a meme coin with a dog on it. But a bum cannot be picky, so thanks, I guess. I am still mad."
   ];
   var loosieCount = 0;
   function buyLoosie() {
@@ -356,7 +356,7 @@
       say("Walking to Jamie Miner. He is pacing the south sidewalk with loosies.", player.x, player.y);
       return false;
     }
-    if (sats < 500) { say("Not enough game sats for a loosie. Jamie is heartbroken.", player.x, player.y); return false; }
+    if (sats < 500) { say("Not enough game sats for a loosie. Jamie says a meme coin would have been fine, which is exactly his problem.", player.x, player.y); return false; }
     sats -= 500; loosieCount++;
     markVisited("Jamie Miner");
     showItem("🚬", "LOOSIE IN HAND");
@@ -365,11 +365,11 @@
     // Sequence: bull smokes the loosie, then gives Jamie career advice.
     smokingUntil = performance.now() + 4200;
     setTimeout(function () {
-      say("Bitcoin Bull: Thanks for the loosie, Jamie. Now go find a real job.", player.x, player.y);
+      say("Bitcoin Bull: There is your Bitcoin, Jamie. Smoke break is over. Now go find a real job.", player.x, player.y);
     }, 4300);
     setTimeout(function () {
       var jj = jamiePos((performance.now() - start) / 1000);
-      say("Jamie Miner: A real job? Bull, I am an entrepreneur. Loosies and shitcoins is my business model. But thanks for the sats, king.", jj.x, jj.y);
+      say("Jamie Miner: A real job?! First you pay me in Bitcoin like a normal person, now career advice? I wanted meme coins and freedom, Bull. Freedom!", jj.x, jj.y);
     }, 8600);
     return true;
   }
