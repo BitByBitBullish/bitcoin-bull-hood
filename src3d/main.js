@@ -41,6 +41,16 @@ scene.add(bull.root);
 // warm fill light that travels with Rob's bull so the gold always reads gold
 const bullLight = new THREE.PointLight(0xffc46b, 26, 11, 1.7);
 scene.add(bullLight);
+// Mouse hover / tap destination ring: point where you want to go.
+const hoverRing = new THREE.Mesh(
+  new THREE.RingGeometry(0.42, 0.58, 40),
+  new THREE.MeshBasicMaterial({ color: 0xffa726, transparent: true, opacity: 0.95, side: THREE.DoubleSide, depthWrite: false })
+);
+hoverRing.rotation.x = -Math.PI / 2;
+hoverRing.position.y = 0.045;
+hoverRing.visible = false;
+scene.add(hoverRing);
+let hoverUntil = 0, walkMarkerUntil = 0;
 
 // ---------- state ----------
 const player = { pos: new THREE.Vector3(0, 0, 10.6), heading: Math.PI, speed: 0, moving: false, vel: new THREE.Vector3() };
@@ -70,6 +80,8 @@ const speechText = document.getElementById("speech-text");
 const speechNext = document.getElementById("speech-next");
 const dialogueQueue = [];
 let dialogueOpen = false;
+let choicesOpen = false;
+let actionCam = null;
 function renderDialogue() {
   const item = dialogueQueue[0];
   if (!item) {
@@ -98,7 +110,15 @@ function say(text) {
     else speechNext.textContent = "Next";
   });
 }
-function dialogueBusy() { return dialogueOpen || dialogueQueue.length > 0; }
+function dialogueBusy() { return dialogueOpen || choicesOpen || dialogueQueue.length > 0; }
+function clearStaleDialogue() {
+  // Movement is locked while talk is open, so stale talk cannot follow Rob.
+  // This is only a safety clear for scripted rides and teleports.
+  if (!dialogueQueue.length && !choicesOpen) {
+    dialogueOpen = false;
+    speechEl.classList.remove("show");
+  }
+}
 function updateHud() {
   hud.textContent = `${Object.keys(visited).length}/18 spots · 🍌${bananas} · ${Math.round(sats / 1000)}k sats`;
 }
@@ -289,14 +309,59 @@ function angleLerp(a, b, t) {
   return a + d * t;
 }
 function jamiePos() { return jamieState.pos.clone(); }
+function frameAction(face, label = "") {
+  // Best clear view of the exact activity: bull and the person, counter,
+  // hoop, dice or statue are both in frame from a raised three-quarter
+  // side angle. Never a flat back view with the bull blocking the action,
+  // and never framed from behind a building.
+  const faceV = face.clone();
+  const sep = Math.hypot(player.pos.x - faceV.x, player.pos.z - faceV.z);
+  const target = player.pos.clone().multiplyScalar(0.38).add(faceV.clone().multiplyScalar(0.62));
+  target.y = label === "Basketball" || label === "Streetball" ? 1.9 : 1.45;
+  const backYaw = Math.atan2(player.pos.x - faceV.x, player.pos.z - faceV.z);
+  // Wide three-quarter side angle, and pick the side whose whole camera
+  // line is clear of lamp poles, signs, carts and buildings.
+  const candidates = [0.72, 0.95, 1.18, 1.42].flatMap(o => [backYaw + o, backYaw - o]);
+  const camProbe = (yaw) => {
+    const d = Math.max(6.6, Math.min(9.6, 5.9 + sep * 0.72));
+    return {
+      x: target.x + Math.sin(yaw) * d,
+      z: target.z + Math.cos(yaw) * d,
+      d
+    };
+  };
+  const blockScore = (yaw) => {
+    const p = camProbe(yaw);
+    let score = 0;
+    for (let k = 1; k < 14; k++) {
+      const x = p.x + (target.x - p.x) * k / 14;
+      const z = p.z + (target.z - p.z) * k / 14;
+      for (const sol of solids)
+        if (Math.hypot(x - sol.x, z - sol.z) < sol.r * 0.72) score++;
+    }
+    if (p.x < -28 || p.x > 28 || p.z < -13 || p.z > 20) score += 8;
+    return score;
+  };
+  let yaw = candidates[0], bestScore = 1e9;
+  for (const cand of candidates) {
+    const score = blockScore(cand) + Math.abs(Math.abs(cand - backYaw) - 0.95) * 2;
+    if (score < bestScore) { bestScore = score; yaw = cand; }
+  }
+  const dist = camProbe(yaw).d;
+  actionCam = { target, yaw, pitch: 0.31, dist, label };
+  camYaw = yaw; camPitch = 0.31; camDist = dist;
+}
 function frameCamera(stance, face, dist = 6.1) {
+  // Kept for compatibility. Real activity framing happens on arrival in
+  // frameAction, not when walking starts.
   camYaw = Math.atan2(stance.x - face.x, stance.z - face.z);
   camPitch = 0.24; camDist = dist;
 }
 function goDo(stance, face, fn, label, followJamie = false) {
+  if (dialogueBusy()) return;
+  actionCam = null;
   setWalkTarget(stance);
   pending = { stance: walkTarget.clone(), face: face.clone(), fn, label, followJamie };
-  frameCamera(walkTarget, face, label === "DMX Pitbull Tribute" ? 4.5 : 6.1);
 }
 function stepPending() {
   if (!pending) return;
@@ -308,8 +373,10 @@ function stepPending() {
   }
   const d = player.pos.distanceTo(pending.stance);
   if (d < 0.55 || (!walkTarget && d < 2.2)) {
-    const { fn, face } = pending; pending = null; walkTarget = null;
+    const { fn, face, label } = pending; pending = null; walkTarget = null; walkPath = [];
+    player.vel.set(0, 0, 0);
     facePoint(face.x, face.z);
+    frameAction(face, label);
     fn();
   }
 }
@@ -318,7 +385,7 @@ function stepPending() {
 const V = (x, z) => new THREE.Vector3(x, 0, z);
 function buyVendor(spot, price, kind, line, stance, face) {
   if (player.pos.distanceTo(face) > 4.6) return goDo(stance, face, () => buyVendor(spot, price, kind, line, stance, face), spot);
-  facePoint(face.x, face.z);
+  facePoint(face.x, face.z); frameAction(face, spot);
   if (sats < price) { say("Not enough game sats. Pawn a shitcoin or win Cee-lo bananas."); return; }
   sats -= price; markVisited(spot); showHeld(itemMesh(kind));
   say(`${line} Paid ${price.toLocaleString()} game sats. Wallet: ${sats.toLocaleString()} sats.`);
@@ -333,7 +400,7 @@ function buyLoosie() {
   const j = jamiePos((performance.now() - start) / 1000);
   if (player.pos.distanceTo(j) > 3.4)
     return goDo(V(j.x, j.z - 1.7), j, buyLoosie, "Jamie Miner", true);
-  facePoint(j.x, j.z);
+  facePoint(j.x, j.z); frameAction(j, "Jamie Miner");
   if (sats < 500) { say("Not enough game sats for a loosie. Jamie says a meme coin would have been fine, which is exactly his problem."); return; }
   sats -= 500; loosieCount++; markVisited("Jamie Miner"); updateHud();
   (async () => {
@@ -357,6 +424,7 @@ const MINER_CATALOG = [
 ];
 let minerIdx = 0;
 async function buyMiner() {
+  facePoint(-21.5, 0.5); frameAction(V(-21.5, 0.5), "Bitcoin Mining Store");
   const [name, price, blurb] = MINER_CATALOG[minerIdx % MINER_CATALOG.length];
   minerIdx++;
   if (sats < price) {
@@ -448,9 +516,10 @@ const SPOTS = [
       say("You climb the fire escape and look over the whole hood. King of Wall Street view."); } }
 ];
 function spotAction(spot) {
+  if (dialogueBusy()) return;
   if (player.pos.distanceTo(spot.stance) > 1.4 && !spot.ball && !spot.dice)
     return goDo(spot.stance, spot.face, () => { markVisited(spot.name); spot.fn(); }, spot.name);
-  facePoint(spot.face.x, spot.face.z);
+  facePoint(spot.face.x, spot.face.z); frameAction(spot.face, spot.name);
   markVisited(spot.name);
   spot.fn();
 }
@@ -526,6 +595,7 @@ function nearestCandidate() {
   return { label: best.label, fn: () => spotAction(best) };
 }
 function guideNext() {
+  if (dialogueBusy()) return;
   let best = null, bd = 1e9;
   for (const s of SPOTS) {
     if (visited[s.name]) continue;
@@ -563,6 +633,7 @@ function pickUpBall() {
     return;
   }
   ball.held = true; markVisited("Streetball");
+  facePoint(HOOP.x, HOOP.z); frameAction(HOOP, "Basketball");
   setWalkTarget(SHOOT_SPOT);
   say("Ball picked up. Walking to the shooting spot, facing the hoop. Hold Shoot, release in the green.");
 }
@@ -657,7 +728,7 @@ function showDice(d) {
 function rollDice(power = GREEN_MID) {
   if (rolling) return;
   if (bananas < 10) { bananas = 100; updateHud(); say("Broke? The hood spots you 100 bananas. Roll again, Bull."); return; }
-  rolling = true; markVisited("Cee-lo Dice");
+  rolling = true; markVisited("Cee-lo Dice"); facePoint(-10, 2.5); frameAction(V(-10, 2.5), "Cee-lo Dice");
   say("Gangster: Bull is in. 10 bananas in the pot, cash on the floor. Shoot your shot.");
   let spins = 0;
   const iv = setInterval(() => {
@@ -687,7 +758,7 @@ function rollDice(power = GREEN_MID) {
 // ---------- warm hands at the miner heaters ----------
 let warmUntil = 0;
 async function warmHands() {
-  facePoint(-19.6, 0.5);
+  facePoint(-19.6, 0.5); frameAction(V(-19.6, 0.5), "Miner Heaters");
   warmUntil = performance.now() + 6000;
   markVisited("Bitcoin Mining Store");
   for (let i = 0; i < 3; i++)
@@ -708,7 +779,7 @@ async function bodegaBuy(name, price, kind, akLine, bullLine) {
   await say(`${bullLine} Paid ${price.toLocaleString()} game sats. Wallet: ${sats.toLocaleString()} sats.`);
 }
 async function bodegaMenu() {
-  facePoint(-19, -11.2);
+  facePoint(-19, -11.2); frameAction(V(-19, -11.2), "Bodega");
   await say("AK: Yo, Bitcoin Bull. Welcome to my bodega. Chopped cheese on the grill going viral, bacon egg and cheese any time, Coronas and Heinekens frozen in the fridge. What you want?");
   showChoices("🥪 Food off the grill", () => {
     showChoices("🧀 Chopped Cheese (3,000 sats)", () => bodegaBuy("Chopped cheese", 3000, "sandwich",
@@ -735,6 +806,7 @@ const choiceA = document.getElementById("choice-a");
 const choiceB = document.getElementById("choice-b");
 let choiceFns = [null, null];
 async function showChoices(aLabel, aFn, bLabel, bFn, speaker = "Jamie Miner", prompt = "What do you say, Bull?") {
+  choicesOpen = true;
   while (dialogueQueue.length) await new Promise(r => setTimeout(r, 120));
   speechEl.appendChild(choicesEl);
   speechSpeaker.textContent = speaker;
@@ -746,6 +818,9 @@ async function showChoices(aLabel, aFn, bLabel, bFn, speaker = "Jamie Miner", pr
 }
 function hideChoices() {
   choicesEl.style.display = "none"; choiceFns = [null, null];
+  // Keep movement locked briefly so the chosen action can open its talk
+  // before Rob can walk away and leave stale dialogue behind.
+  setTimeout(() => { if (!dialogueQueue.length) { choicesOpen = false; clearStaleDialogue(); } }, 900);
   if (!dialogueQueue.length) speechEl.classList.remove("show");
 }
 choiceA.addEventListener("click", () => { const f = choiceFns[0]; hideChoices(); if (f) f(); });
@@ -785,7 +860,7 @@ async function startJamiePitch(force = false) {
   if (!force && performance.now() < jamieState.cooldownUntil) return;
   jamieState.mode = "talk";
   const j = jamieState.pos;
-  facePoint(j.x, j.z);
+  facePoint(j.x, j.z); frameAction(j, "Jamie Miner");
   refs.jamie.rotation.y = Math.atan2(player.pos.x - j.x, player.pos.z - j.z);
   const pitch = JAMIE_PITCHES[jamieState.pitchIdx % JAMIE_PITCHES.length];
   jamieState.pitchIdx++;
@@ -946,7 +1021,8 @@ function startCharge(kind) {
   if (kind === "shoot" && !ball.held) return;
   chargeKind = kind; charging = true; chargeStart = performance.now();
   walkTarget = null; pending = null;
-  if (kind === "shoot") facePoint(HOOP.x, HOOP.z); else facePoint(-10, 2.5);
+  if (kind === "shoot") { facePoint(HOOP.x, HOOP.z); frameAction(HOOP, "Basketball"); }
+  else { facePoint(-10, 2.5); frameAction(V(-10, 2.5), "Cee-lo Dice"); }
   powerMeter.style.display = "block";
   powerMeter.querySelector(".power-label").textContent =
     kind === "dice" ? "Hold Roll, release in the green" : "Hold Shoot, release in the green";
@@ -969,6 +1045,8 @@ function dismissHelp() {
 }
 setTimeout(dismissHelp, 9000);
 window.addEventListener("keydown", (e) => {
+  if (dialogueBusy() && e.key !== "Enter") { keys[e.key.toLowerCase()] = false; return; }
+  if (dialogueBusy() && e.key === "Enter") { speechNext.click(); return; }
   keys[e.key.toLowerCase()] = true; dismissHelp();
   if (e.key === " ") { e.preventDefault(); if (!e.repeat) { const c = nearestCandidate(); if (c && c.hold) startCharge(c.hold); } }
   if (e.key.toLowerCase() === "e" && !e.repeat) { const c = nearestCandidate(); if (c && !c.hold) c.fn(); }
@@ -991,22 +1069,22 @@ function joySet(e) {
   joy.x = dx; joy.y = dy;
   joyKnob.style.transform = `translate(calc(-50% + ${dx * 34}px), calc(-50% + ${dy * 34}px))`;
 }
-joyEl.addEventListener("pointerdown", (e) => { e.preventDefault(); joy.active = true; joyEl.setPointerCapture(e.pointerId); joySet(e); dismissHelp(); });
+joyEl.addEventListener("pointerdown", (e) => { e.preventDefault(); if (dialogueBusy()) return; joy.active = true; joyEl.setPointerCapture(e.pointerId); joySet(e); dismissHelp(); });
 joyEl.addEventListener("pointermove", (e) => { if (joy.active) joySet(e); });
 const joyOff = () => { joy.active = false; joy.x = 0; joy.y = 0; joyKnob.style.transform = "translate(-50%,-50%)"; };
 joyEl.addEventListener("pointerup", joyOff);
 joyEl.addEventListener("pointercancel", joyOff);
 let currentCandidate = null;
 mainBtn.addEventListener("pointerdown", (e) => {
-  e.preventDefault(); dismissHelp();
+  e.preventDefault(); if (dialogueBusy()) return; dismissHelp();
   if (currentCandidate && currentCandidate.hold) startCharge(currentCandidate.hold);
 });
 mainBtn.addEventListener("pointerup", (e) => {
-  e.preventDefault();
+  e.preventDefault(); if (dialogueBusy() && !charging) return;
   if (charging) releaseCharge();
   else if (currentCandidate) currentCandidate.fn();
 });
-document.getElementById("guide").addEventListener("click", guideNext);
+document.getElementById("guide").addEventListener("click", () => { if (!dialogueBusy()) guideNext(); });
 document.getElementById("fullscreen").addEventListener("click", () => {
   const stage = document.getElementById("stage");
   if (document.fullscreenElement) document.exitFullscreen();
@@ -1019,21 +1097,46 @@ canvas.addEventListener("pointerdown", (e) => {
   drag = { x: e.clientX, y: e.clientY, moved: 0, t: performance.now() };
   canvas.setPointerCapture(e.pointerId);
 });
+function groundHit(e) {
+  const r = canvas.getBoundingClientRect();
+  const ndc = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  raycaster.setFromCamera(ndc, camera);
+  const hit = new THREE.Vector3();
+  if (!raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit)) return null;
+  hit.x = Math.max(-27, Math.min(27, hit.x));
+  hit.z = Math.max(-12.4, Math.min(19.4, hit.z));
+  return hit;
+}
 canvas.addEventListener("pointermove", (e) => {
+  // Mouse point-to-walk: hover ring shows exactly where a click will send him.
+  if (!drag && e.pointerType === "mouse" && !dialogueBusy()) {
+    const hit = groundHit(e);
+    if (hit) {
+      const dest = nearestFree(hit.x, hit.z);
+      hoverRing.position.set(dest.x, 0.045, dest.z);
+      hoverRing.visible = true;
+      hoverUntil = performance.now() + 250;
+      canvas.style.cursor = "pointer";
+    }
+  }
   if (!drag) return;
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   drag.moved += Math.abs(dx) + Math.abs(dy);
-  if (drag.moved > 6) {
+  // Drag look only after a deliberate drag, so normal point-and-click
+  // walking is never stolen by camera movement.
+  if (drag.moved > 18) {
+    actionCam = null;
     camYaw -= dx * 0.0055;
     camPitch = Math.max(0.08, Math.min(0.95, camPitch + dy * 0.004));
     dismissHelp();
   }
   drag.x = e.clientX; drag.y = e.clientY;
 });
+canvas.addEventListener("pointerleave", () => { hoverRing.visible = false; });
 canvas.addEventListener("pointerup", (e) => {
-  const wasDrag = drag && drag.moved > 8;
+  const wasDrag = drag && drag.moved > 18;
   drag = null;
-  if (wasDrag || performance.now() < suppressClickUntil) return;
+  if (wasDrag || performance.now() < suppressClickUntil || dialogueBusy()) return;
   dismissHelp();
   const r = canvas.getBoundingClientRect();
   const ndc = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
@@ -1068,7 +1171,9 @@ canvas.addEventListener("pointerup", (e) => {
         if (sats >= 1000) { sats -= 1000; updateHud(); say("Window washer: Squeegee squeak, squeak. Clean windows, Bull. Thank you for the sats."); }
         else say("Not enough game sats for the window washer."); }, "Window Washer"); return; }
     if (hit.z > 14.5) { goDo(V(hit.x, 13.2), V(hit.x, 17), () => hailRobotaxi(), "Robotaxi"); return; }
-    pending = null; setWalkTarget(V(hit.x, hit.z));
+    pending = null; actionCam = null; setWalkTarget(V(hit.x, hit.z));
+    hoverRing.position.set(walkTarget.x, 0.045, walkTarget.z);
+    hoverRing.visible = true; walkMarkerUntil = performance.now() + 4000;
   }
 });
 canvas.addEventListener("wheel", (e) => {
@@ -1100,8 +1205,7 @@ async function playShellGame() {
   if (shellBusy) return;
   if (sats < 1000) { await say("Shell man: Thousand sats to play, Bull. Wallet is light, come back heavier."); return; }
   shellBusy = true; shellRound++;
-  facePoint(6.5, 9.8);
-  camYaw = Math.atan2(6.5 - 6.5, 7.4 - 9.8); camPitch = 0.42; camDist = 5.2;
+  facePoint(6.5, 9.8); frameAction(V(6.5, 9.8), "Shell Game");
   const jamieRuns = shellRound % 3 === 0;
   const SG = refs.shellGame;
   if (jamieRuns) {
@@ -1245,12 +1349,18 @@ function frame(now) {
   if (joy.active && Math.hypot(joy.x, joy.y) > 0.18) { ix += joy.x; iz += -joy.y; }
   if (keys["q"]) ix -= 1;
   if (keys["e"] && keys["w"]) ix += 1;
-  if (keys["a"] || keys["arrowleft"]) camYaw += dt * 2.1;
-  if (keys["d"] || keys["arrowright"]) camYaw -= dt * 2.1;
+  if (keys["a"] || keys["arrowleft"]) { actionCam = null; camYaw += dt * 2.1; }
+  if (keys["d"] || keys["arrowright"]) { actionCam = null; camYaw -= dt * 2.1; }
+  const scriptedRide = jamieState.mode === "ride" || !!subwayRide || performance.now() < roboRideUntil;
+  if (dialogueBusy() && !scriptedRide) {
+    // Forced talk: finish Next/Done here before moving anywhere.
+    ix = 0; iz = 0; joy.x = 0; joy.y = 0;
+    if (!pending) { walkTarget = null; walkPath = []; }
+  }
   // smooth acceleration toward desired velocity, wall-slide collisions
   const desired = new THREE.Vector3();
   if (ix || iz) {
-    walkTarget = null; walkPath = []; pending = null;
+    walkTarget = null; walkPath = []; pending = null; actionCam = null;
     const fwd = new THREE.Vector3(-Math.sin(camYaw), 0, -Math.cos(camYaw));
     const right = new THREE.Vector3(-fwd.z, 0, fwd.x);
     desired.copy(fwd).multiplyScalar(iz).addScaledVector(right, ix);
@@ -1303,7 +1413,7 @@ function frame(now) {
   } else { stuckTimer = 0; lastProgressPos = null; }
   stepPending();
   if (ball.held && walkTarget && walkTarget.distanceTo(SHOOT_SPOT) < 0.1 && player.pos.distanceTo(SHOOT_SPOT) < 0.6)
-    facePoint(HOOP.x, HOOP.z);
+    { facePoint(HOOP.x, HOOP.z); if (!actionCam) frameAction(HOOP, "Basketball"); }
 
   // bull pose + walk animation
   bull.root.position.copy(player.pos);
@@ -1467,25 +1577,39 @@ function frame(now) {
   } else mainBtn.style.display = "none";
   if (charging) powerFill.style.width = Math.min(100, (now - chargeStart) / 14) + "%";
 
-  // camera behind the bull, drag to orbit, auto-follow heading gently
-  if (player.moving && !drag) camYaw = angleLerp(camYaw, player.heading + Math.PI, 1 - Math.exp(-2.2 * dt));
+  // camera behind the bull while walking; locked clear action view at activities
+  if (player.moving && !drag && !actionCam) camYaw = angleLerp(camYaw, player.heading + Math.PI, 1 - Math.exp(-2.2 * dt));
+  if (actionCam && !player.moving) {
+    camYaw = angleLerp(camYaw, actionCam.yaw, 1 - Math.exp(-5 * dt));
+    camPitch += (actionCam.pitch - camPitch) * Math.min(1, dt * 5);
+    camDist += (actionCam.dist - camDist) * Math.min(1, dt * 5);
+  }
   const climb = now < climbUntil ? 4.6 : 0;
-  const camTarget = player.pos.clone().add(new THREE.Vector3(0, 2.1 + climb * 0.5, 0));
+  const camTarget = actionCam && !player.moving
+    ? actionCam.target.clone()
+    : player.pos.clone().add(new THREE.Vector3(0, 2.1 + climb * 0.5, 0));
   if (tourLook && jamieState.mode === "ride") camTarget.lerp(tourLook, 0.38);
   // pull the camera in rather than letting a statue/sign fill the screen
   let effDist = camDist;
+  const camAnchor = actionCam && !player.moving ? actionCam.target : player.pos;
   const camAt = (d) => new THREE.Vector3(
-    player.pos.x + Math.sin(camYaw) * Math.cos(camPitch) * d,
-    Math.max(1.35, 1.2 + Math.sin(camPitch) * d + climb),
-    player.pos.z + Math.cos(camYaw) * Math.cos(camPitch) * d);
+    camAnchor.x + Math.sin(camYaw) * Math.cos(camPitch) * d,
+    Math.max(1.35, camTarget.y + Math.sin(camPitch) * d + climb),
+    camAnchor.z + Math.cos(camYaw) * Math.cos(camPitch) * d);
   let camPos = camAt(effDist);
-  while (effDist > 3.1 && solids.some(s => {
+  while (!actionCam && effDist > 3.1 && solids.some(s => {
     const dx = camPos.x - s.x, dz = camPos.z - s.z, rr = s.r * 0.82;
     return dx * dx + dz * dz < rr * rr;
   })) { effDist -= 0.45; camPos = camAt(effDist); }
   camera.position.lerp(camPos, 1 - Math.exp(-6.5 * dt));
   camera.lookAt(camTarget);
 
+  if (hoverRing.visible) {
+    const pulse = 1 + Math.sin(now / 160) * 0.14;
+    hoverRing.scale.setScalar(pulse);
+    if (now > hoverUntil && now > walkMarkerUntil) hoverRing.visible = false;
+    if (walkTarget && player.pos.distanceTo(walkTarget) < 0.7) hoverRing.visible = false;
+  }
   renderer.render(scene, camera);
 }
 updateHud();
@@ -1509,9 +1633,59 @@ window.__hood = {
     renderer.render(scene, camera);
   },
   action: (name) => { const s = SPOTS.find(s => s.name === name); if (s) spotAction(s); },
-  buyLoosie, pickUpBall, shootBall, rollDice, guideNext, startJamiePitch, startJamieRide, jamieState,
+  buyLoosie, pickUpBall, shootBall, rollDice, guideNext, startJamiePitch, startJamieRide, jamieState, dialogueBusy, frameAction, say,
   setTimeScale: (v) => { timeScale = v; }, setNoRender: (v) => { qaNoRender = v; },
   walkTo: (x, z) => setWalkTarget(new THREE.Vector3(x, 0, z)),
   pathInfo: () => ({ path: walkPath.length, target: walkTarget ? walkTarget.toArray() : null, speed: player.speed }),
   setBall: (x, z) => { refs.ball.position.set(x, 0.32, z); ball.held = false; ball.flying = false; ball.vel.set(0, 0, 0); }
 };
+
+// Screenshot scenarios: ?qa=basketball|buying|jamie|bodega|mining|ceelo|statue|phone
+(function qaScenario() {
+  const qa = new URLSearchParams(location.search).get("qa");
+  if (!qa) return;
+  dismissHelp();
+  const place = (x, z, face, label) => {
+    player.pos.set(x, 0, z); walkTarget = null; walkPath = []; pending = null;
+    facePoint(face.x, face.z); frameAction(face, label);
+    camYaw = actionCam.yaw; camPitch = actionCam.pitch; camDist = actionCam.dist;
+    camera.position.set(
+      actionCam.target.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist,
+      actionCam.target.y + Math.sin(camPitch) * camDist,
+      actionCam.target.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist);
+    camera.lookAt(actionCam.target);
+  };
+  setTimeout(() => {
+    if (qa === "basketball") {
+      refs.ball.position.set(SHOOT_SPOT.x, 0.32, SHOOT_SPOT.z);
+      place(SHOOT_SPOT.x, SHOOT_SPOT.z, HOOP, "Basketball");
+      ball.held = true; markVisited("Streetball");
+      say("Ball picked up. Facing the hoop. Hold Shoot, release in the green.");
+    } else if (qa === "buying") {
+      place(-11.1, 7.6, V(-11.1, 10.6), "Pizza Slices");
+      buyVendor("Pizza Slices", 5000, "pizza", "Pizza man: One slice, 5,000 sats. Best slice in the hood, hot and ready.", V(-11.1, 7.6), V(-11.1, 10.6));
+    } else if (qa === "jamie") {
+      jamieState.pos.set(3.2, 0, 10.6); refs.jamie.position.copy(jamieState.pos);
+      jamieState.cooldownUntil = 0;
+      place(1.2, 10.6, jamieState.pos, "Jamie Miner");
+      startJamiePitch(true);
+    } else if (qa === "bodega") {
+      place(-19, -8.6, V(-19, -11.2), "Bodega");
+      bodegaMenu();
+    } else if (qa === "mining") {
+      place(-15.4, 0.5, V(-21.5, 0.5), "Bitcoin Mining Store");
+      buyMiner();
+    } else if (qa === "ceelo") {
+      place(-10, 5.1, V(-10, 2.5), "Cee-lo Dice");
+      say("Gangster: Yo Bull, jump in. Cash on the floor, dice against the wall. Hold Roll, release in the green. 4-5-6 takes the pot.");
+    } else if (qa === "statue") {
+      place(1.8, 6.2, V(0, 1.5), "Charging Bull");
+      say("You rub the charging bull horns and pose for a photo. Flash! Lucky bull, number go up.");
+    } else if (qa === "phone") {
+      player.pos.set(0, 0, 10.6); player.heading = Math.PI;
+      actionCam = null; camYaw = 0; camPitch = 0.27; camDist = 6.1;
+      hoverRing.position.set(3, 0.045, 7); hoverRing.visible = true;
+      hoverUntil = performance.now() + 60000; walkMarkerUntil = hoverUntil;
+    }
+  }, 450);
+})();
