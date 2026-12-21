@@ -70,20 +70,34 @@
   }
   function bullAvatar(g, v, x, y, t, moving) {
     var bob = moving ? Math.abs(Math.sin(t * 10)) * 0.14 : Math.sin(t * 2) * 0.04;
-    person(g, v, x, y, "#c98a2d", "#8a5a17", "#3a2c18", null, bob);
+    // Rob's gold Bitcoin Bull, bigger and unmistakable: gold body, big horns,
+    // ears, orange eyes, wide muzzle, gold chain with Bitcoin pendant.
+    person(g, v, x, y, "#d99b2e", "#b57f22", "#5e3f0e", null, bob);
     var hd = v.p(x, y, bob + 2.75);
-    // horns
-    g.line(hd[0] - 12, hd[1], hd[0] - 34, hd[1] - 20, "#f3e2b3", 7);
-    g.line(hd[0] + 12, hd[1], hd[0] + 34, hd[1] - 20, "#f3e2b3", 7);
-    g.line(hd[0] - 34, hd[1] - 20, hd[0] - 38, hd[1] - 34, "#fff6d8", 5);
-    g.line(hd[0] + 34, hd[1] - 20, hd[0] + 38, hd[1] - 34, "#fff6d8", 5);
-    // muzzle + pendant
-    var mz = v.p(x, y + 0.5, bob + 2.0);
-    g.ellipse(mz[0], mz[1], 15, 10, "#e8b45a");
-    g.circle(mz[0] - 6, mz[1], 2.4, "#4a2c10"); g.circle(mz[0] + 6, mz[1], 2.4, "#4a2c10");
-    var pd = v.p(x, y + 0.42, bob + 1.45);
-    g.circle(pd[0], pd[1], 11, "#f7931a"); bitcoinMark(g, pd[0], pd[1] + 1, 14, "#ffffff");
-    sign(g, v, x, y, bob + 3.85, "BITCOIN BULL", "rgba(60,35,0,0.85)", "#ffd27a", 13);
+    // ears
+    g.ellipse(hd[0] - 30, hd[1] + 14, 13, 8, "#b57f22");
+    g.ellipse(hd[0] + 30, hd[1] + 14, 13, 8, "#b57f22");
+    // big horns
+    g.line(hd[0] - 14, hd[1] - 4, hd[0] - 48, hd[1] - 30, "#f3e2b3", 10);
+    g.line(hd[0] + 14, hd[1] - 4, hd[0] + 48, hd[1] - 30, "#f3e2b3", 10);
+    g.line(hd[0] - 48, hd[1] - 30, hd[0] - 54, hd[1] - 52, "#fff6d8", 7);
+    g.line(hd[0] + 48, hd[1] - 30, hd[0] + 54, hd[1] - 52, "#fff6d8", 7);
+    // orange eyes with heavy brows
+    var ey = v.p(x, y + 0.46, bob + 2.42);
+    g.line(ey[0] - 18, ey[1] - 9, ey[0] - 4, ey[1] - 5, "#4a2c10", 5);
+    g.line(ey[0] + 18, ey[1] - 9, ey[0] + 4, ey[1] - 5, "#4a2c10", 5);
+    g.circle(ey[0] - 11, ey[1], 4.2, "#ff5a2a"); g.circle(ey[0] + 11, ey[1], 4.2, "#ff5a2a");
+    // wide muzzle and nostrils
+    var mz = v.p(x, y + 0.5, bob + 1.98);
+    g.ellipse(mz[0], mz[1], 21, 13, "#e8b45a");
+    g.circle(mz[0] - 8, mz[1], 3.2, "#4a2c10"); g.circle(mz[0] + 8, mz[1], 3.2, "#4a2c10");
+    // gold chain and big Bitcoin pendant on the chest
+    var ch = v.p(x, y + 0.42, bob + 1.72);
+    g.line(ch[0] - 20, ch[1] - 16, ch[0], ch[1] + 8, "#ffd27a", 5);
+    g.line(ch[0] + 20, ch[1] - 16, ch[0], ch[1] + 8, "#ffd27a", 5);
+    var pd = v.p(x, y + 0.42, bob + 1.32);
+    g.circle(pd[0], pd[1], 15, "#f7931a"); bitcoinMark(g, pd[0], pd[1] + 1, 18, "#ffffff");
+    sign(g, v, x, y, bob + 4.05, "BITCOIN BULL", "rgba(60,35,0,0.85)", "#ffd27a", 14);
   }
   function chargingBull(g, v, x, y, t) {
     var c0 = v.p(x, y, 0);
