@@ -122,20 +122,20 @@ function lamp(x, z) {
 export function chargingBull() {
   const g = new THREE.Group();
   const bronze = (c) => mat(c, 0.32, 0.85);
-  const B = 0x8a5a24, BD = 0x5f3c14, BL = 0xc98d3e;
-  const plinth = cyl(2.5, 2.8, 0.55, 0x3a3f4a, 0, 0.27, 0, 28, 0.9, 0.05); g.add(plinth);
+  const B = 0x6e451c, BD = 0x3f2a10, BL = 0xb57e34;
+  // real statue stands directly on cobblestones, no plinth
   const bodyM = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 20), bronze(B));
   bodyM.scale.set(1.05, 1.0, 2.05); bodyM.position.set(0, 2.15, -0.25); bodyM.castShadow = true; g.add(bodyM);
   const hump = new THREE.Mesh(new THREE.SphereGeometry(0.95, 24, 18), bronze(BL));
   hump.scale.set(1.0, 0.95, 1.15); hump.position.set(0, 2.75, 0.85); hump.castShadow = true; g.add(hump);
   const rump = new THREE.Mesh(new THREE.SphereGeometry(0.92, 24, 18), bronze(B));
-  rump.scale.set(1.02, 1.0, 1.0); rump.position.set(0, 2.3, -1.75); rump.castShadow = true; g.add(rump);
+  rump.scale.set(1.18, 1.12, 1.05); rump.position.set(0, 2.45, -1.75); rump.castShadow = true; g.add(rump);
   // head lowered, charging
-  const head = new THREE.Group(); head.position.set(0, 1.55, 1.95); head.rotation.x = 0.5; g.add(head);
+  const head = new THREE.Group(); head.position.set(0, 1.3, 2.05); head.rotation.x = 0.55; g.add(head);
   const skull = new THREE.Mesh(new THREE.SphereGeometry(0.72, 24, 18), bronze(B));
   skull.scale.set(0.95, 0.9, 1.15); skull.castShadow = true; head.add(skull);
   const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.5, 20, 14), bronze(BD));
-  muzzle.scale.set(0.95, 0.8, 1.0); muzzle.position.set(0, -0.28, 0.72); muzzle.castShadow = true; head.add(muzzle);
+  muzzle.scale.set(1.05, 0.85, 1.0); muzzle.position.set(0, -0.3, 0.75); muzzle.castShadow = true; head.add(muzzle);
   for (const s of [-1, 1]) {
     head.add(sph(0.09, 0x2a1a08, s * 0.24, -0.3, 1.14));
     head.add(sph(0.09, 0x1c1005, s * 0.5, 0.22, 0.52));            // eye
@@ -144,7 +144,7 @@ export function chargingBull() {
     const pts = [];
     for (let i = 0; i <= 16; i++) {
       const t = i / 16;
-      pts.push(new THREE.Vector3(s * (0.55 + Math.sin(t * 1.9) * 1.15), 0.45 + t * t * 1.25, -0.1 + Math.sin(t * Math.PI) * 0.25));
+      pts.push(new THREE.Vector3(s * (0.55 + Math.sin(t * 1.7) * 1.2), 0.4 + t * t * 1.7, -0.1 + Math.sin(t * Math.PI) * 0.2));
     }
     const curve = new THREE.CatmullRomCurve3(pts);
     const hornGeo = new THREE.TubeGeometry(curve, 32, 1, 10, false);
@@ -160,26 +160,30 @@ export function chargingBull() {
   }
   // legs in charge pose
   const legPose = [
-    { x: -0.62, z: 1.05, rz: 0.5 }, { x: 0.62, z: 0.75, rz: -0.35 },
-    { x: -0.66, z: -1.7, rz: -0.45 }, { x: 0.66, z: -1.95, rz: 0.55 }
+    { x: -0.85, z: 1.25, rz: 0.62 }, { x: 0.8, z: 0.7, rz: -0.3 },
+    { x: -0.78, z: -1.65, rz: -0.5 }, { x: 0.78, z: -2.0, rz: 0.6 }
   ];
   for (const L of legPose) {
     const leg = new THREE.Group(); leg.position.set(L.x, 1.85, L.z); leg.rotation.x = L.rz;
     const upper = cyl(0.3, 0.2, 1.15, B, 0, -0.55, 0, 14, 0.32, 0.85); upper.material = bronze(B); leg.add(upper);
     const lower = cyl(0.17, 0.13, 1.0, BD, 0, -1.45, 0.12, 12, 0.32, 0.85); lower.material = bronze(BD); leg.add(lower);
-    leg.add(box(0.34, 0.22, 0.52, 0x3a2410, 0, -1.95, 0.22));
+    const hoof = sph(0.3, 0x2a1a08, 0, -1.92, 0.24, 1.1, 0.75, 1.35); hoof.material = bronze(BD); leg.add(hoof);
     g.add(leg);
   }
   // tail up curved with tuft
-  const tailPts = [];
-  for (let i = 0; i <= 12; i++) {
-    const t = i / 12;
-    tailPts.push(new THREE.Vector3(Math.sin(t * 2.4) * 0.35, 2.7 + Math.sin(t * Math.PI * 0.85) * 1.5 - t * 0.7, -2.55 - Math.sin(t * Math.PI) * 0.55));
-  }
+  const tailPts = [
+    new THREE.Vector3(0, 3.1, -2.6), new THREE.Vector3(0.12, 3.95, -2.85),
+    new THREE.Vector3(0.55, 4.45, -2.5), new THREE.Vector3(1.05, 4.4, -1.9),
+    new THREE.Vector3(1.25, 4.05, -1.45)
+  ];
   const tailCurve = new THREE.CatmullRomCurve3(tailPts);
-  const tail = new THREE.Mesh(new THREE.TubeGeometry(tailCurve, 24, 0.09, 8), bronze(BD));
+  const tail = new THREE.Mesh(new THREE.TubeGeometry(tailCurve, 28, 0.17, 10), bronze(BD));
   tail.castShadow = true; g.add(tail);
-  g.add(sph(0.24, 0x3a2410, tailPts[12].x, tailPts[12].y - 0.25, tailPts[12].z, 0.8, 1.5, 0.8));
+  // famous anatomy, tasteful bronze, polished by tourist hands
+  for (const sx of [-0.34, 0.34]) {
+    const ball = sph(0.42, BL, sx, 1.15, -2.35, 0.95, 1.2, 0.95);
+    ball.material = bronze(BL); g.add(ball);
+  }
   return g;
 }
 
@@ -336,21 +340,18 @@ export function buildWorld(scene) {
     for (let i = 0; i < 7; i++) g.add(cyl(0.11, 0.11, 0.05, 0xa02818, -0.6 + Math.cos(i * 2.4) * 0.36, 1.62, 0.1 + Math.sin(i * 2.4) * 0.36, 12, 0.8, 0));
     g.add(box(0.9, 0.12, 0.9, 0xd8c9a8, 0.75, 1.53, 0, 0.9, 0));
   }), 0xf2ead8);
-  refs.water = vendorCart(-3.5, 10.5, Math.PI, cart(0x2266aa, "#2266aa", "#f2ead8", "WATER • BTC ONLY", "#0c2c4d", (g) => {
-    for (let i = 0; i < 6; i++) {
-      g.add(cyl(0.11, 0.13, 0.52, 0x9fd4ff, -0.9 + i * 0.36, 1.74, 0.15, 10, 0.25, 0.05));
-      g.add(cyl(0.06, 0.06, 0.1, 0x2266aa, -0.9 + i * 0.36, 2.05, 0.15, 8, 0.5, 0));
-    }
-  }), 0xf7931a);
-  refs.ices = vendorCart(6.5, 9.5, Math.PI, cart(0x1a8a9a, "#1a8a9a", "#f2ead8", "ITALIAN ICES", "#0c3d44", (g) => {
-    const cols = [0xff5a8a, 0xffd23e, 0x3ec6ff];
-    cols.forEach((col, i) => {
-      g.add(cyl(0.2, 0.13, 0.42, 0xf2ead8, -0.7 + i * 0.7, 1.68, 0.15, 12, 0.7, 0));
-      g.add(sph(0.21, col, -0.7 + i * 0.7, 1.95, 0.15, 1, 0.75, 1, 0.5, 0));
-      const straw = cyl(0.03, 0.03, 0.55, 0xff2a6a, -0.62 + i * 0.7, 2.12, 0.15, 6, 0.6, 0);
-      straw.rotation.z = -0.4; g.add(straw);
-    });
-  }), 0xffe28a);
+  // Italian ices live in the pizza shop freezer case, not a separate cart
+  const freezer = new THREE.Group(); freezer.position.set(-6.1, 0, 9.5); freezer.rotation.y = Math.PI; scene.add(freezer);
+  freezer.add(box(2.0, 1.25, 1.0, 0xe8eef2, 0, 0.63, 0, 0.35, 0.25));
+  freezer.add(box(1.85, 0.5, 0.08, 0x9fd4ff, 0, 0.95, 0.52, 0.15, 0.1));
+  [0xff5a8a, 0xffd23e, 0x3ec6ff, 0x7dff9a].forEach((col, i) => {
+    freezer.add(cyl(0.17, 0.11, 0.36, 0xf2ead8, -0.66 + i * 0.44, 1.44, 0.1, 12, 0.7, 0));
+    freezer.add(sph(0.18, col, -0.66 + i * 0.44, 1.68, 0.1, 1, 0.75, 1, 0.5, 0));
+  });
+  const iceSign = sign("ITALIAN ICES", 2.3, "#0c3d44", "#bfefff", "AT THE PIZZA SHOP");
+  iceSign.position.set(0, 2.35, 0.3); freezer.add(iceSign);
+  solid(-6.1, 9.5, 1.25);
+  refs.icesFreezer = freezer;
   refs.banana = vendorCart(12.5, 6.5, Math.PI + 0.5, cart(0xc9a227, "#c9a227", "#3a2c08", "BANANAS • 500 SATS", "#3a2c08", (g) => {
     for (let b = 0; b < 4; b++) for (let i = 0; i < 3; i++) {
       const ban = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.085, 8, 14, 2.0), mat(0xffd23e, 0.55, 0));
@@ -361,14 +362,30 @@ export function buildWorld(scene) {
 
   // ---- Cee-lo table ----
   const ceelo = new THREE.Group(); ceelo.position.set(-10, 0, 2.5); scene.add(ceelo);
-  ceelo.add(box(2.6, 0.16, 1.7, 0x14532d, 0, 0.95, 0, 0.9, 0));
-  ceelo.add(box(2.3, 0.85, 1.4, 0x3a2410, 0, 0.45, 0, 0.9, 0));
-  const clSign = sign("CEE-LO", 2.4, "#0c2c18", "#7dff9a", "4-5-6 WINS");
-  clSign.position.set(0, 2.15, 0); ceelo.add(clSign);
-  ceelo.add(cyl(0.05, 0.05, 1.3, 0x555555, -1.1, 1.55, 0, 8, 0.4, 0.7));
-  ceelo.add(cyl(0.05, 0.05, 1.3, 0x555555, 1.1, 1.55, 0, 8, 0.4, 0.7));
-  const banker = person(0x222222, 0x111111, 0x8a5a34, 0x39d353);
-  banker.position.set(-10, 0, 0.9); banker.rotation.y = 0; scene.add(banker);
+  const clSign = sign("CEE-LO", 2.6, "#0d2b18", "#7dff9a", "4-5-6 WINS - CASH ON THE FLOOR");
+  clSign.position.set(0, 2.9, -1.7); ceelo.add(clSign);
+  for (let i = 0; i < 9; i++) {
+    const a = i * 2.4, r = 0.35 + (i % 3) * 0.32;
+    const bill = box(0.55, 0.03, 0.28, i % 2 ? 0x3f7a3a : 0x9fc48a, Math.cos(a) * r, 0.04 + i * 0.012, Math.sin(a) * r, 0.9, 0);
+    bill.rotation.y = a; ceelo.add(bill);
+  }
+  ceelo.add(cyl(0.42, 0.42, 0.16, 0x2e5c2e, 0, 0.1, 0, 16, 0.8, 0));
+  refs.gangsters = [];
+  const fits = [[0x1c1c22,0x2a2f3a,0x6e4526],[0xb03a2a,0x1c2a4a,0x8a5a34],[0xf2ead8,0x222222,0x5a3a22],[0x2266aa,0x14161c,0x8a5a34],[0x3a3f4a,0x2a2f3a,0x6e4526]];
+  fits.forEach(([shirt, pants, skin], i) => {
+    const a = (i / 5) * Math.PI * 2 + 0.5;
+    const gx = Math.cos(a) * 1.95, gz = Math.sin(a) * 1.95;
+    const guy = person(shirt, pants, skin, i % 2 ? 0xb03a2a : 0x14161c);
+    guy.position.set(gx, i < 2 ? -0.42 : 0, gz);
+    guy.rotation.y = Math.atan2(-gx, -gz);
+    if (i < 2) guy.rotation.x = 0.38;
+    const chain = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.035, 8, 18), mat(0xd79a35, 0.3, 0.8));
+    chain.position.set(0, 1.42, 0.16); chain.rotation.x = 0.5; guy.add(chain);
+    guy.add(box(0.16, 0.42, 0.12, 0x2a1c10, 0.34, 0.82, 0.05, 0.8, 0.1));
+    const grip = box(0.1, 0.24, 0.09, 0x14161c, 0.34, 1.08, 0.05, 0.5, 0.5); grip.rotation.z = 0.35; guy.add(grip);
+    ceelo.add(guy);
+    refs.gangsters.push({ guy, phase: i * 1.7, crouch: i < 2 });
+  });
   refs.diceMeshes = [];
   const diceTex = (n) => canvasTex(128, 128, (c, W, H) => {
     c.fillStyle = "#f6f2e8"; c.fillRect(0, 0, W, H); c.fillStyle = "#14100c";
@@ -381,7 +398,7 @@ export function buildWorld(scene) {
   for (let i = 0; i < 3; i++) {
     const d = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.3),
       new THREE.MeshStandardMaterial({ map: refs.diceTex[i + 3], roughness: 0.5 }));
-    d.position.set(-10.55 + i * 0.55, 1.19, 2.5); d.castShadow = true;
+    d.position.set(-10.55 + i * 0.55, 0.16, 3.3); d.castShadow = true;
     scene.add(d); refs.diceMeshes.push(d);
   }
   solid(-10, 2.5, 1.6); refs.ceelo = ceelo;
@@ -585,6 +602,101 @@ export function buildWorld(scene) {
   jamieSign.position.set(0, 2.45, 0.1); jamie.add(jamieSign);
   jamie.add(cyl(0.035, 0.035, 0.9, 0x8a6a3a, 0, 1.95, 0.05, 6, 0.8, 0));
   scene.add(jamie); refs.jamie = jamie;
+
+  // ---- Yankee Stadium cooler water sellers (no cart, coolers like real game day) ----
+  refs.coolerSellers = [];
+  for (const [cx, cz, ry, shirt] of [[20.6,-5.6,2.6,0x2266aa],[23.8,-3.4,2.9,0xf2ead8]]) {
+    const g = new THREE.Group(); g.position.set(cx, 0, cz); g.rotation.y = ry; scene.add(g);
+    g.add(box(1.15, 0.72, 0.75, 0x2266aa, 0, 0.36, 0.55, 0.55, 0.05));       // cooler
+    g.add(box(1.0, 0.1, 0.62, 0xdff2ff, 0, 0.74, 0.55, 0.3, 0));              // ice inside
+    const lidPivot = new THREE.Group(); lidPivot.position.set(0, 0.79, 0.16); g.add(lidPivot);
+    lidPivot.add(box(1.22, 0.14, 0.82, 0xf2ead8, 0, 0.05, 0.39, 0.6, 0.02));  // flip-up lid
+    (refs.coolerLids = refs.coolerLids || []).push(lidPivot);
+    for (let i = 0; i < 5; i++) {
+      g.add(cyl(0.09, 0.11, 0.44, 0x9fd4ff, -0.42 + i * 0.21, 1.08, 0.55, 10, 0.25, 0.05));
+      g.add(cyl(0.05, 0.05, 0.08, 0x2266aa, -0.42 + i * 0.21, 1.34, 0.55, 8, 0.5, 0));
+    }
+    const seller = person(shirt, 0x1c2a4a, 0x8a5a34, 0x0c1c3d);
+    seller.position.set(0, 0, -0.45); g.add(seller);
+    const cs = sign("WATER! ICE COLD!", 2.6, "#0c2c4d", "#bfe2ff", "FROM THE COOLER");
+    cs.position.set(0, 2.35, 0.2); g.add(cs);
+    g.add(cyl(0.04, 0.04, 1.1, 0x555555, 0, 1.65, 0.2, 6, 0.4, 0.7));
+    solid(cx, cz, 1.0);
+    refs.coolerSellers.push(g);
+  }
+
+  // ---- squeegee window washers working the stopped cars ----
+  refs.washers = [];
+  for (const [wx, wz, shirt] of [[-7.5,15.4,0xe4572e],[8.5,15.2,0x39d353]]) {
+    const g = new THREE.Group(); g.position.set(wx, 0, wz); g.rotation.y = Math.PI; scene.add(g);
+    const guy = person(shirt, 0x2a2f3a, 0x6e4526, 0x222222); g.add(guy);
+    g.add(cyl(0.34, 0.27, 0.55, 0x2266aa, 0.62, 0.28, 0.25, 14, 0.6, 0.05));  // bucket
+    g.add(cyl(0.31, 0.31, 0.06, 0x9fd4ff, 0.62, 0.56, 0.25, 14, 0.25, 0));    // soapy water
+    const squeegee = new THREE.Group(); squeegee.position.set(0.42, 1.25, 0.35); squeegee.rotation.z = -0.7;
+    const handle = cyl(0.03, 0.03, 0.85, 0x8a6a3a, 0, 0.3, 0, 6, 0.8, 0); squeegee.add(handle);
+    squeegee.add(box(0.55, 0.09, 0.05, 0x222222, 0, 0.76, 0, 0.7, 0.1));
+    g.add(squeegee);
+    const ws = sign("WINDOW WASH?", 2.2, "#2c1408", "#ffb35c");
+    ws.position.set(0, 2.4, 0); g.add(ws);
+    refs.washers.push({ group: g, squeegee, x: wx, z: wz });
+  }
+
+  // ---- Tesla robotaxis: sleek EV, no driver, ROBOTAXI sign ----
+  refs.robotaxis = [];
+  for (const lane of [0, 1]) {
+    const car = new THREE.Group();
+    const paint = lane ? 0x14161c : 0xf2f4f8;
+    const bodyLow = box(4.5, 0.62, 1.95, paint, 0, 0.62, 0, 0.22, 0.35); car.add(bodyLow);
+    const nose = sph(0.95, paint, 2.05, 0.62, 0, 0.75, 0.42, 1.0, 0.22, 0.35); car.add(nose);
+    const tail = sph(0.95, paint, -2.05, 0.66, 0, 0.7, 0.45, 1.0, 0.22, 0.35); car.add(tail);
+    const cabin = sph(1.25, 0x101824, -0.15, 1.12, 0, 1.25, 0.62, 0.78, 0.12, 0.5); car.add(cabin);
+    car.add(box(0.95, 0.3, 0.42, 0x14100c, -0.15, 1.98, 0, 0.5, 0.2));
+    const rs = sign("ROBOTAXI", 1.05, "#14100c", "#7dff9a");
+    rs.position.set(-0.15, 1.98, 0.24); car.add(rs);
+    const rs2 = sign("ROBOTAXI", 1.05, "#14100c", "#7dff9a");
+    rs2.position.set(-0.15, 1.98, -0.24); rs2.rotation.y = Math.PI; car.add(rs2);
+    for (const [wx, wz] of [[-1.5,0.95],[1.5,0.95],[-1.5,-0.95],[1.5,-0.95]]) {
+      const wheel = cyl(0.44, 0.44, 0.28, 0x101216, wx, 0.44, wz, 20, 0.7, 0.2);
+      wheel.rotation.x = Math.PI / 2; car.add(wheel);
+      const hub = cyl(0.2, 0.2, 0.3, 0xc8ccd4, wx, 0.44, wz, 14, 0.3, 0.8);
+      hub.rotation.x = Math.PI / 2; car.add(hub);
+    }
+    const lightBar = box(0.08, 0.1, 1.5, 0xdfeaff, 2.62, 0.72, 0, 0.3, 0.2);
+    lightBar.material = new THREE.MeshBasicMaterial({ color: 0xeaf2ff }); car.add(lightBar);
+    const tailBar = box(0.08, 0.1, 1.5, 0xff2a2a, -2.62, 0.78, 0, 0.3, 0.2);
+    tailBar.material = new THREE.MeshBasicMaterial({ color: 0xff3a3a }); car.add(tailBar);
+    scene.add(car);
+    refs.robotaxis.push({ car, lane, offset: lane * 38 });
+  }
+
+  // ---- Charging Bull tourists: front line, back line, one under the back ----
+  refs.tourists = [];
+  const touristFits = [[0xff5a8a,0x2266aa,0xf2c9a0],[0x39d353,0x222222,0x8a5a34],[0xffd23e,0xb03a2a,0x6e4526],[0x3ec6ff,0xf2ead8,0xf2c9a0],
+    [0xf2ead8,0x1c2a4a,0xa8734a],[0xb03a2a,0x222222,0xf2c9a0],[0x2266aa,0x3a3f4a,0x8a5a34],[0xff8a3a,0x14532d,0x6e4526]];
+  touristFits.forEach(([shirt, pants, skin], i) => {
+    const front = i < 4, k = i % 4;
+    const guy = person(shirt, pants, skin, i % 3 ? 0xf2ead8 : null);
+    const bx = front ? -1.6 + k * 0.4 : 1.8 - k * 0.35;
+    const bz = front ? 5.4 + k * 1.15 : -4.6 - k * 1.15;
+    guy.position.set(bx, 0, bz);
+    guy.rotation.y = front ? Math.PI : 0;
+    // phone held up for the photo
+    guy.add(box(0.2, 0.34, 0.05, 0x14161c, 0.3, 1.55, 0.42, 0.4, 0.4));
+    const flash = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 }));
+    flash.position.set(0.3, 1.62, 0.5); guy.add(flash);
+    scene.add(guy);
+    refs.tourists.push({ guy, flash, bx, bz, front, phase: i * 1.31 });
+  });
+  // one tourist underneath the back, holding the statue balls for the photo
+  const under = person(0x7a4ae4, 0x222222, 0xf2c9a0, 0xffd23e);
+  under.position.set(0.55, -0.25, -2.55); under.rotation.y = 0; under.rotation.x = -0.3;
+  under.add(box(0.2, 0.34, 0.05, 0x14161c, -0.35, 1.5, 0.3, 0.4, 0.4));
+  const underFlash = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 }));
+  underFlash.position.set(-0.35, 1.58, 0.38); under.add(underFlash);
+  scene.add(under);
+  refs.tourists.push({ guy: under, flash: underFlash, bx: 0.55, bz: -2.55, front: false, phase: 9 });
 
   return refs;
 }

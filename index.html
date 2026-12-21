@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'">
 <title>Bitcoin Bull Hood — an Ooga Booga Land independent land</title>
 <meta name="description" content="A Wall Street alley hood: charging bull statue, Bitcoin Stock Exchange, bodega, pawn shop, miner heaters, pizza for sats, and Yankee Stadium. Bitcoin only.">
 <link rel="stylesheet" href="./style.css">
@@ -13,18 +13,26 @@
 <main id="stage">
     <canvas id="hood" width="1280" height="800" aria-label="Bitcoin Bull Hood, an explorable Wall Street alley world"></canvas>
     <div id="hud" aria-live="polite"></div>
-    <div id="help">Tap street to walk · drag to look around</div>
-    <div id="speech" aria-live="polite"></div>
+    <div id="help"><strong>Tap the street to walk there</strong><span>Tap a shop, hoop, car or person and your bull goes and does it. Drag to look around. No arrows needed.</span></div>
+    <div id="speech" aria-live="polite">
+      <div id="speech-speaker"></div>
+      <div id="speech-text"></div>
+      <button id="speech-next" type="button">Next</button>
+    </div>
     <div id="choices"><button id="choice-a"></button><button id="choice-b"></button></div>
+    <div id="boombox-screen" aria-label="Yonkers Records storefront TV">
+      <div id="boombox-title">📺 YONKERS RECORDS — storefront TV</div>
+      <iframe id="boombox-frame" title="Official music video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <div id="boombox-songs">
+        <button data-song="ThlhSnRk21E">DMX</button>
+        <button data-song="znlFu_lemsU">Mary J. Blige</button>
+        <button data-song="CuBvSE_CGKw">The LOX</button>
+        <button id="boombox-close">Close ✕</button>
+      </div>
+    </div>
     <p id="status" class="sr-only" role="status" aria-live="polite"></p>
     <div class="controls">
-      <div class="pad" aria-label="Walk controls">
-        <span></span><button data-dir="up" aria-label="Walk forward">▲</button><span></span>
-        <button data-dir="left" aria-label="Turn left">◀</button>
-        <span class="pad-dot" aria-hidden="true"></span>
-        <button data-dir="right" aria-label="Turn right">▶</button>
-        <span></span><button data-dir="down" aria-label="Walk back">▼</button><span></span>
-      </div>
+      <div id="joystick" aria-label="Joystick"><div id="joystick-knob"></div></div>
       <div class="action-wrap">
         <div id="power-meter" aria-hidden="true">
           <div class="power-label">Hold Shoot, release in the green</div>

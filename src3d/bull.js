@@ -43,16 +43,42 @@ function tube(points, radiusFn, colorFn, rings = 24, segs = 10) {
   return m;
 }
 export function bitcoinTexture(size = 256, face = "#f7931a", glyph = "#ffffff") {
+  // Accurate Bitcoin logo drawn as vector paths: orange #F7931A circle,
+  // white B, two vertical strokes extending above and below, slight tilt.
   const cv = document.createElement("canvas"); cv.width = cv.height = size;
   const c = cv.getContext("2d");
   c.fillStyle = face; c.beginPath(); c.arc(size / 2, size / 2, size / 2, 0, 7); c.fill();
-  c.fillStyle = glyph; c.strokeStyle = glyph;
-  const s = size / 100;
-  c.lineWidth = 6.5 * s;
-  for (const dx of [-7, 3]) { c.beginPath(); c.moveTo(size / 2 + dx * s, 14 * s); c.lineTo(size / 2 + dx * s, 86 * s); c.stroke(); }
-  c.font = `900 ${62 * s}px Arial, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle";
-  c.fillText("B", size / 2 + 2 * s, size / 2 + 3 * s);
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const u = size / 100;
+  c.save();
+  c.translate(size / 2, size / 2);
+  c.rotate(14 * Math.PI / 180);
+  c.fillStyle = glyph;
+  // two vertical strokes, extending past the B top and bottom
+  c.fillRect(-13 * u, -36 * u, 6.2 * u, 72 * u);
+  c.fillRect(-1.5 * u, -36 * u, 6.2 * u, 72 * u);
+  // B body: stem plus two bowls, counter holes punched with face color
+  c.beginPath();
+  c.moveTo(-20 * u, -29 * u);
+  c.lineTo(4 * u, -29 * u);
+  c.bezierCurveTo(17 * u, -29 * u, 23 * u, -21 * u, 23 * u, -13 * u);
+  c.bezierCurveTo(23 * u, -6 * u, 18 * u, -1.5 * u, 12 * u, 0);
+  c.bezierCurveTo(20 * u, 1.5 * u, 26 * u, 7 * u, 26 * u, 15 * u);
+  c.bezierCurveTo(26 * u, 24 * u, 18 * u, 29 * u, 5 * u, 29 * u);
+  c.lineTo(-20 * u, 29 * u);
+  c.closePath(); c.fill();
+  c.fillStyle = face;
+  c.beginPath();
+  c.moveTo(-8 * u, -18.5 * u); c.lineTo(3 * u, -18.5 * u);
+  c.bezierCurveTo(9 * u, -18.5 * u, 12 * u, -15.5 * u, 12 * u, -12.5 * u);
+  c.bezierCurveTo(12 * u, -9.5 * u, 9 * u, -6.5 * u, 3 * u, -6.5 * u);
+  c.lineTo(-8 * u, -6.5 * u); c.closePath(); c.fill();
+  c.beginPath();
+  c.moveTo(-8 * u, 5 * u); c.lineTo(5 * u, 5 * u);
+  c.bezierCurveTo(11.5 * u, 5 * u, 15 * u, 8.5 * u, 15 * u, 12.5 * u);
+  c.bezierCurveTo(15 * u, 16.5 * u, 11.5 * u, 19.5 * u, 5 * u, 19.5 * u);
+  c.lineTo(-8 * u, 19.5 * u); c.closePath(); c.fill();
+  c.restore();
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   return t;
 }
 function coinPendant() {
