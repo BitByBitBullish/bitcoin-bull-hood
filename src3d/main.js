@@ -17,12 +17,12 @@ renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.12;
+renderer.toneMappingExposure = 1.28;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(58, 1, 0.1, 260);
-camera.position.set(0, 3.6, 20.5); camera.lookAt(0, 2.1, 12.6);
+camera.position.set(0, 2.9, 17.3); camera.lookAt(0, 2.0, 10.6);
 
-scene.add(new THREE.HemisphereLight(0x8fb4ff, 0x3a2c18, 0.95));
+scene.add(new THREE.HemisphereLight(0x9fc0ff, 0x4a3418, 1.3));
 const moonLight = new THREE.DirectionalLight(0xdfe8ff, 1.5);
 moonLight.position.set(28, 42, -20);
 moonLight.castShadow = true;
@@ -31,17 +31,21 @@ moonLight.shadow.camera.left = -38; moonLight.shadow.camera.right = 38;
 moonLight.shadow.camera.top = 38; moonLight.shadow.camera.bottom = -38;
 moonLight.shadow.camera.far = 120; moonLight.shadow.bias = -0.0006;
 scene.add(moonLight);
-const warm = new THREE.DirectionalLight(0xffb35c, 0.55);
+const warm = new THREE.DirectionalLight(0xffb35c, 0.95);
 warm.position.set(-18, 14, 26); scene.add(warm);
 
 const refs = buildWorld(scene);
 const bull = buildBull();
+bull.root.scale.setScalar(1.14);
 scene.add(bull.root);
+// warm fill light that travels with Rob's bull so the gold always reads gold
+const bullLight = new THREE.PointLight(0xffc46b, 26, 11, 1.7);
+scene.add(bullLight);
 
 // ---------- state ----------
-const player = { pos: new THREE.Vector3(0, 0, 12.6), heading: Math.PI, speed: 0, moving: false, vel: new THREE.Vector3() };
+const player = { pos: new THREE.Vector3(0, 0, 10.6), heading: Math.PI, speed: 0, moving: false, vel: new THREE.Vector3() };
 let timeScale = 1, qaNoRender = false;
-let camYaw = 0, camPitch = 0.3, camDist = 8.4;
+let camYaw = 0, camPitch = 0.27, camDist = 6.1;
 let walkTarget = null, pending = null, walkPath = [], stuckTimer = 0, lastProgressPos = null;
 const keys = {};
 let bananas = 100, sats = 100000, shitcoins = 3, loosieCount = 0;
@@ -153,6 +157,21 @@ function itemMesh(kind) {
     ban.rotation.z = 2.2; g.add(ban);
   } else if (kind === "snack") {
     const s = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.3, 0.16), mat(0xe8d9b0, 0.85, 0)); g.add(s);
+  } else if (kind === "sandwich") {
+    const roll = new THREE.Mesh(new THREE.CapsuleGeometry(0.14, 0.4, 6, 12), mat(0xe8c98a, 0.8, 0));
+    roll.rotation.z = Math.PI / 2; g.add(roll);
+    const filling = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.09, 0.24), mat(0x8a5a34, 0.8, 0));
+    filling.position.y = -0.04; g.add(filling);
+    const cheese = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.04, 0.28), mat(0xffd23e, 0.6, 0));
+    cheese.position.y = 0.03; g.add(cheese);
+  } else if (kind === "beer" || kind === "beerGreen") {
+    const glass = kind === "beerGreen" ? 0x1d7a3a : 0xf2e6b8;
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 0.52, 14), mat(glass, 0.15, 0.05));
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.09, 0.24, 12), mat(glass, 0.15, 0.05));
+    neck.position.y = 0.36; g.add(b, neck);
+    const frost = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.13, 0.3, 14),
+      new THREE.MeshStandardMaterial({ color: 0xeaf6ff, transparent: true, opacity: 0.55, roughness: 0.9 }));
+    frost.position.y = -0.08; g.add(frost);
   } else if (kind === "coin") {
     const c = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.07, 24), mat(COL.ORANGE, 0.35, 0.5));
     c.rotation.x = Math.PI / 2; g.add(c);
@@ -270,14 +289,14 @@ function angleLerp(a, b, t) {
   return a + d * t;
 }
 function jamiePos() { return jamieState.pos.clone(); }
-function frameCamera(stance, face, dist = 5.6) {
+function frameCamera(stance, face, dist = 6.1) {
   camYaw = Math.atan2(stance.x - face.x, stance.z - face.z);
-  camPitch = 0.3; camDist = dist;
+  camPitch = 0.24; camDist = dist;
 }
 function goDo(stance, face, fn, label, followJamie = false) {
   setWalkTarget(stance);
   pending = { stance: walkTarget.clone(), face: face.clone(), fn, label, followJamie };
-  frameCamera(walkTarget, face, label === "DMX Pitbull Tribute" ? 4.6 : 5.6);
+  frameCamera(walkTarget, face, label === "DMX Pitbull Tribute" ? 4.5 : 6.1);
 }
 function stepPending() {
   if (!pending) return;
@@ -330,8 +349,53 @@ function buyLoosie() {
 function fakePrice() {
   return "$" + (97000 + Math.round(Math.sin(performance.now() / 90000) * 4200 + Math.random() * 600)).toLocaleString();
 }
+const MINER_CATALOG = [
+  ["Antminer S21 XP", 45000, "the big boy, 270 terahash of pure heat"],
+  ["Avalon Q heater miner", 30000, "hashes and heats the house, quiet as a fridge"],
+  ["Bitaxe home miner", 8000, "little lottery miner for the desk"],
+  ["Hashboard + fan parts kit", 12000, "spare board, fans and cables, back hashing tonight"]
+];
+let minerIdx = 0;
+async function buyMiner() {
+  const [name, price, blurb] = MINER_CATALOG[minerIdx % MINER_CATALOG.length];
+  minerIdx++;
+  if (sats < price) {
+    await say(`Mining man: ${name} is ${price.toLocaleString()} game sats, Bull. Wallet is light. Pawn a shitcoin, win some Cee-lo, come back.`);
+    return;
+  }
+  sats -= price; markVisited("Bitcoin Mining Store"); updateHud();
+  showHeld(itemMesh("coin"));
+  burst(player.pos.clone().setY(2.3), 0xf7931a, 18, 2);
+  await say(`Mining man: ${name}, ${blurb}. Paid in Bitcoin, ${price.toLocaleString()} game sats. No cards, no shitcoins, Bitcoin only in this store.`);
+  await say(`Bitcoin Bull: Loaded up. Wallet: ${sats.toLocaleString()} sats. Heaters out front are free to warm your hands, courtesy of the hash.`);
+}
+let subwayRide = null;
+async function rideSubway(fromEast) {
+  if (subwayRide) return;
+  const from = fromEast ? new THREE.Vector3(24.5, 0, 15.8) : new THREE.Vector3(-20, 0, 15.8);
+  const to = fromEast ? new THREE.Vector3(-20, 0, 15.8) : new THREE.Vector3(24.5, 0, 15.8);
+  await say(fromEast
+    ? "Conductor: East side station. BTC train to the west side, all aboard, mind the gap."
+    : "Conductor: West side station. BTC train to the east side, all aboard, mind the gap.");
+  refs.train.visible = true;
+  refs.train.position.copy(from); refs.train.rotation.y = fromEast ? Math.PI : 0;
+  subwayRide = { from, to, t: 0, dur: 7 };
+  walkTarget = null; walkPath = []; pending = null;
+  ding(660, 600);
+  await say("The train rumbles through the tunnel under the hood. Stations flash by: Charging Bull, Cee-lo Corner, Streetball Court. Next stop, the other side.");
+  // wait for the ride to finish (frame loop moves train + bull)
+  while (subwayRide) await new Promise(r => setTimeout(r, 200));
+  refs.train.visible = false;
+  player.pos.set(to.x + (fromEast ? 2.6 : -2.6), 0, 12.6);
+  player.heading = fromEast ? -Math.PI / 2 : Math.PI / 2;
+  camYaw = player.heading + Math.PI; camDist = 6.1; camPitch = 0.27;
+  markVisited("Subway");
+  await say(fromEast
+    ? "Conductor: West side, last stop. Yonkers corner, pizza shop and the mining store this way. Stack sats, Bull."
+    : "Conductor: East side, last stop. Streetball court, Yankee Stadium and the cooler waters this way. Stack sats, Bull.");
+}
 const SPOTS = [
-  { name: "Charging Bull", face: V(0, 1.5), stance: V(0, 6.4), r: 7.5, label: "✋ Rub Horns + Photo Pose",
+  { name: "Charging Bull", face: V(0, 1.5), stance: V(1.8, 6.2), r: 12.5, label: "✋ Rub Horns + Photo Pose",
     fn: () => { ding(1320, 260); burst(V(0, 3.2), 0xffffff, 18, 1.2);
       say("You rub the charging bull horns and pose for a photo. Flash! Lucky bull, number go up."); } },
   { name: "Bitcoin Stock Exchange", face: V(0, -13), stance: V(0, -9.2), r: 7, label: "🔔 Ring Bell + Check Price",
@@ -339,8 +403,8 @@ const SPOTS = [
       say(`You ring the exchange bell. DING DING DING! Bitcoin game price ${fakePrice()}. Bulls are charging.`); } },
   { name: "Trading Desk Cave", face: V(11.5, -12.2), stance: V(11.5, -8.9), r: 5.5, label: "📈 Check the Chart",
     fn: () => say("Trading desk cave chart says number go up. Diamond hands, no panic selling in this cave.") },
-  { name: "Bodega", face: V(-19, -11.5), stance: V(-19, -8.2), r: 6, label: "🛒 Buy a Snack (1,500 sats)",
-    fn: () => buyVendor("Bodega", 1500, "snack", "Bodega man: One snack, 1,500 game sats. Coffee is on the house for the Bitcoin Bull.", V(-19, -8.2), V(-19, -11.5)) },
+  { name: "Bodega", face: V(-19, -11.2), stance: V(-19, -8.6), r: 6, label: "🥪 AK's Bodega Menu",
+    fn: () => bodegaMenu() },
   { name: "Pawn Shop", face: V(19, -11.5), stance: V(19, -8.2), r: 6, label: "💩 Pawn a Shitcoin for Bitcoin",
     fn: () => {
       if (shitcoins < 1) { say("Pawn man: You are out of shitcoins, Bull. Clean wallet, clean life."); return; }
@@ -348,18 +412,17 @@ const SPOTS = [
       burst(player.pos.clone().setY(2.3), 0xf7931a, 18, 2);
       say(`Pawn man: One shitcoin dumped, 25,000 game sats paid. ${shitcoins} shitcoins left in your bag. Wallet: ${sats.toLocaleString()} sats.`);
     } },
-  { name: "Pizza Slices", face: V(-9, 9.5), stance: V(-9, 6.9), r: 5.5, label: "🍕 Buy Pizza Slice (5,000 sats)",
-    fn: () => buyVendor("Pizza Slices", 5000, "pizza", "Pizza man: One slice, 5,000 sats. Best slice in the hood, hot and ready.", V(-9, 6.9), V(-9, 9.5)) },
-  { name: "Italian Ices", face: V(-6.1, 9.5), stance: V(-6.1, 6.9), r: 5.5, label: "🍧 Buy Italian Ice at Pizza Shop (2,000 sats)",
-    fn: () => buyVendor("Italian Ices", 2000, "ice", "Pizza man: Italian ice from the freezer case, 2,000 sats. Rainbow, brain freeze free.", V(-6.1, 6.9), V(-6.1, 9.5)) },
+  { name: "Pizza Slices", face: V(-11.1, 10.6), stance: V(-11.1, 7.6), r: 5.5, label: "🍕 Buy Pizza Slice (5,000 sats)",
+    fn: () => buyVendor("Pizza Slices", 5000, "pizza", "Pizza man: One slice, 5,000 sats. Best slice in the hood, hot and ready.", V(-11.1, 7.6), V(-11.1, 10.6)) },
+  { name: "Italian Ices", face: V(-7.9, 10.6), stance: V(-7.9, 7.6), r: 5.5, label: "🍧 Buy Italian Ice at Pizza Shop (2,000 sats)",
+    fn: () => buyVendor("Italian Ices", 2000, "ice", "Pizza man: Italian ice from the freezer case inside the pizza shop, 2,000 sats. Rainbow, brain freeze free.", V(-7.9, 7.6), V(-7.9, 10.6)) },
   { name: "Banana Seller", face: V(12.5, 6.5), stance: V(12.5, 3.9), r: 5.5, label: "🍌 Buy Banana (500 sats)",
     fn: () => buyVendor("Banana Seller", 500, "banana", "Banana man: One banana, 500 sats. Potassium for the bull.", V(12.5, 3.9), V(12.5, 6.5)) },
-  { name: "Miner Heaters", face: V(-23, -7), stance: V(-23, -4.2), r: 6, label: "🔥 Warm Hands at Miners",
-    fn: () => say("You warm your hands at the miner heaters. Hashrate hums, sats stack, winter loses.") },
+  { name: "Bitcoin Mining Store", face: V(-21.5, 0.5), stance: V(-15.4, 0.5), r: 7.5, label: "⛏ Buy a Miner with Bitcoin",
+    fn: () => buyMiner() },
   { name: "Water Seller", face: V(20.6, -5.6), stance: V(19.2, -4.2), r: 5.5, label: "💧 Buy Cooler Water (1,000 sats)", fn: () => buyVendor("Water Seller", 1000, "water", "Cooler man: Ice cold water, straight from the cooler. Yankee Stadium style, flip the lid, grab a bottle.", V(19.2, -4.2), V(20.6, -5.6)) },
-  { name: "Subway", face: V(-20, 11), stance: V(-17.6, 9.2), r: 6, label: "🚇 Ride the BTC Train",
-    fn: () => { trainUntil = performance.now() + 5200; ding(660, 600);
-      say("You board the BTC train. Next stop, east side. Mind the gap, stack sats."); } },
+  { name: "Subway", face: V(-20, 11), stance: V(-17.6, 9.2), r: 6, label: "🚇 Ride Subway to East Side",
+    fn: () => rideSubway(false) },
   { name: "Streetball", face: V(19.5, 3.5), stance: SHOOT_SPOT, r: 8, label: "🏀 Pick Up Ball", ball: true,
     fn: () => pickUpBall() },
   { name: "Cee-lo Dice", face: V(-10, 2.5), stance: V(-10, 5.1), r: 5.5, label: "🎲 Hold Roll Cee-lo", dice: true,
@@ -377,7 +440,7 @@ const SPOTS = [
       openBoombox("ThlhSnRk21E");
       say("Storefront TV on. DMX, Mary J. Blige, The LOX. Pick a song on the screen, Bull dances outside. Close returns to the hood.");
     } },
-  { name: "DMX Pitbull Tribute", face: V(-15.8, 14.8), stance: V(-15.8, 17.2), r: 5.5, label: "🐕 Pet the Pitbull",
+  { name: "DMX Pitbull Tribute", face: V(-15.8, 14.8), stance: V(-13.6, 12.6), r: 5.5, label: "🐕 Pet the Pitbull",
     fn: () => { burst(V(-15.8, 2.1), 0xff5a8a, 16, 1.8);
       say("You pet the pitbull statue and fix his gold chain. DMX, rest in peace. Loyal forever."); } },
   { name: "Fire Escape", face: V(-26.5, -3), stance: V(-23.6, -3), r: 6, label: "🪜 Climb the Fire Escape",
@@ -391,12 +454,26 @@ function spotAction(spot) {
   markVisited(spot.name);
   spot.fn();
 }
-let roboRideUntil = 0;
+let roboRideUntil = 0, roboStage = 0, roboStopUntil = 0;
 function hailRobotaxi() {
   if (performance.now() < roboRideUntil) return;
-  roboRideUntil = performance.now() + 14000;
-  say("Robotaxi pulls up. No driver, just a screen that says welcome, Bitcoin Bull. Smooth, quiet, nobody pitching you anything.", 5600);
-  setTimeout(() => say("Robotaxi: Destination reached. Thank you for riding. No tip needed, no loosies, no broker pitch."), 12500);
+  roboRideUntil = performance.now() + 24000;
+  roboStage = 1;
+  say("Robotaxi pulls up. No driver, just a screen that says welcome, Bitcoin Bull. Smooth, quiet, nobody pitching you anything.");
+}
+async function jamieRedLight() {
+  roboStage = 2;
+  jamieState.mode = "talk";
+  jamieState.pos.set(player.pos.x + 2.1, 0, player.pos.z - 0.6);
+  refs.jamie.position.copy(jamieState.pos);
+  refs.jamie.rotation.y = Math.atan2(player.pos.x - jamieState.pos.x, player.pos.z - jamieState.pos.z);
+  await say("Jamie Miner: Bull! Red light special! Window wash? Squeegee, bucket, crystal clear windshield, one dollar. I can see you in there, Bull.");
+  await say("Bitcoin Bull: Jamie. Here is one dollar in meme coins. Leave me alone, you are so annoying. Go think of something related to Fred instead.");
+  await say("Jamie Miner: Meme coins?! One whole dollar of meme coins... Fred. Fred. Hmm. I got ideas brewing already, Bull. You will see.");
+  await say("The light turns green. The robotaxi rolls on, windshield exactly as dirty as before. Worth every meme coin.");
+  jamieCooldown(60000);
+  roboStage = 3;
+  roboRideUntil = performance.now() + 5000;
 }
 function nearestCandidate() {
   if (ball.held) return { label: "🏀 Hold Shoot", hold: "shoot", fn: () => {} };
@@ -412,6 +489,12 @@ function nearestCandidate() {
         say("Window washer: Squeegee squeak, squeak. Clean windows, Bull. God bless, thank you for the sats.");
       } };
   }
+  if (Math.hypot(player.pos.x - 6.5, player.pos.z - 9.8) < 3.6 && !shellBusy)
+    return { label: "🐚 Play Shell Game (1,000 sats)", fn: () => goDo(V(6.5, 7.4), V(6.5, 9.8), () => playShellGame(), "Shell Game") };
+  if (Math.hypot(player.pos.x + 17.9, player.pos.z - 0.5) < 2.0)
+    return { label: "🔥 Warm Hands at Miner Heaters", fn: () => warmHands() };
+  if (Math.hypot(player.pos.x - 24.5, player.pos.z - 12.5) < 5.5)
+    return { label: "🚇 Ride Subway to West Side", fn: () => rideSubway(true) };
   if (Math.hypot(player.pos.x, player.pos.z + 3.4) < 3.6)
     return { label: "📸 Pose Holding Bull Balls", fn: () => goDo(V(0.55, -3.3), V(0, 0), async () => {
       burst(player.pos.clone().setY(2), 0xffffff, 22, 3);
@@ -419,8 +502,6 @@ function nearestCandidate() {
       await say("Bitcoin Bull: Tourists fly across the world for this. Stack sats, rub for luck, pose for the picture.");
       markVisited("Charging Bull");
     }, "Charging Bull") };
-  if (player.pos.z > 11.5 && Math.abs(player.pos.x) < 9 && performance.now() > roboRideUntil)
-    return { label: "🤖 Hail Robotaxi", fn: hailRobotaxi };
   let best = null, bd = 1e9;
   for (const s of SPOTS) {
     const d = player.pos.distanceTo(s.face);
@@ -430,7 +511,16 @@ function nearestCandidate() {
   const jd = player.pos.distanceTo(j);
   if (jd < 4.2 && jd < bd)
     return { label: "🪰 Jamie Miner is pestering you", fn: () => startJamiePitch(true) };
-  if (!best) return null;
+  if (roboStage === 3 && performance.now() >= roboRideUntil) {
+    roboStage = 0;
+    player.pos.set(2, 0, 13.2);
+    say("Robotaxi: Destination reached. Thank you for riding. No tip needed, no loosies, no broker pitch.");
+  }
+  if (!best) {
+    if (player.pos.z > 11.5 && Math.abs(player.pos.x) < 9 && performance.now() > roboRideUntil)
+      return { label: "🤖 Hail Robotaxi", fn: hailRobotaxi };
+    return null;
+  }
   if (best.dice && player.pos.distanceTo(best.face) < 4.4)
     return { label: "🎲 Hold Roll Cee-lo (10 bananas)", hold: "dice", fn: () => spotAction(best) };
   return { label: best.label, fn: () => spotAction(best) };
@@ -594,16 +684,61 @@ function rollDice(power = GREEN_MID) {
 }
 
 
+// ---------- warm hands at the miner heaters ----------
+let warmUntil = 0;
+async function warmHands() {
+  facePoint(-19.6, 0.5);
+  warmUntil = performance.now() + 6000;
+  markVisited("Bitcoin Mining Store");
+  for (let i = 0; i < 3; i++)
+    setTimeout(() => burst(new THREE.Vector3(-18.4, 1.5, 0.5), 0xffc46b, 8, 1.4), i * 900);
+  await say("Bitcoin Bull: It is chilly out here. Hands out, right over the miner heaters. Ahh, that hot hash air.");
+  await say("The fans hum, warm air rolls over your hands, steam curls off your knuckles. Hashrate hums, sats stack, winter loses.");
+}
+
+// ---------- AK's bodega menu ----------
+let eatUntil = 0;
+async function bodegaBuy(name, price, kind, akLine, bullLine) {
+  if (sats < price) { await say(`AK: ${name} is ${price.toLocaleString()} game sats, Bull. Come back when the wallet is heavier, I got you.`); return; }
+  sats -= price; markVisited("Bodega"); updateHud();
+  showHeld(itemMesh(kind), 7000);
+  eatUntil = performance.now() + 5200;
+  burst(player.pos.clone().setY(2.2), 0xffd27a, 12, 1.6);
+  await say(akLine);
+  await say(`${bullLine} Paid ${price.toLocaleString()} game sats. Wallet: ${sats.toLocaleString()} sats.`);
+}
+async function bodegaMenu() {
+  facePoint(-19, -11.2);
+  await say("AK: Yo, Bitcoin Bull. Welcome to my bodega. Chopped cheese on the grill going viral, bacon egg and cheese any time, Coronas and Heinekens frozen in the fridge. What you want?");
+  showChoices("🥪 Food off the grill", () => {
+    showChoices("🧀 Chopped Cheese (3,000 sats)", () => bodegaBuy("Chopped cheese", 3000, "sandwich",
+        "AK: Chopped cheese, chopped right on the grill, cheese melting, hero roll toasted. This the viral one, Bull.",
+        "Bitcoin Bull takes a bite. YUM. That chopped cheese is worth every sat."),
+      "🍳 Bacon Egg + Cheese (2,500 sats)", () => bodegaBuy("Bacon egg and cheese", 2500, "sandwich",
+        "AK: Bacon egg and cheese, salt pepper ketchup, on a roll. Classic Yonkers breakfast, any hour.",
+        "Bitcoin Bull takes a bite. YUM. Bacon egg and cheese never misses."),
+      "AK", "Grill is hot, Bull. Pick one.");
+  }, "🍺 Frozen beer", () => {
+    showChoices("🍺 Frozen Corona (2,000 sats)", () => bodegaBuy("Frozen Corona", 2000, "beer",
+        "AK: Corona out the freezer, ice crystals in the neck. Careful, brain freeze is real.",
+        "Bitcoin Bull takes a sip. GLUG. Frozen Corona, ice cold."),
+      "🍺 Frozen Heineken (2,000 sats)", () => bodegaBuy("Frozen Heineken", 2000, "beerGreen",
+        "AK: Heineken frozen solid green, frost on the bottle. Straight from the coldest fridge in Yonkers.",
+        "Bitcoin Bull takes a sip. GLUG. Frozen Heineken hits different."),
+      "AK", "Fridge is freezing, Bull. Pick one.");
+  }, "AK", "What you want, Bull?");
+}
+
 // ---------- Jamie Miner, persistent pest ----------
 const choicesEl = document.getElementById("choices");
 const choiceA = document.getElementById("choice-a");
 const choiceB = document.getElementById("choice-b");
 let choiceFns = [null, null];
-async function showChoices(aLabel, aFn, bLabel, bFn) {
+async function showChoices(aLabel, aFn, bLabel, bFn, speaker = "Jamie Miner", prompt = "What do you say, Bull?") {
   while (dialogueQueue.length) await new Promise(r => setTimeout(r, 120));
   speechEl.appendChild(choicesEl);
-  speechSpeaker.textContent = "Jamie Miner";
-  speechText.textContent = "What do you say, Bull?";
+  speechSpeaker.textContent = speaker;
+  speechText.textContent = prompt;
   speechNext.style.display = "none";
   speechEl.classList.add("show");
   choiceA.textContent = aLabel; choiceB.textContent = bLabel;
@@ -615,6 +750,14 @@ function hideChoices() {
 }
 choiceA.addEventListener("click", () => { const f = choiceFns[0]; hideChoices(); if (f) f(); });
 choiceB.addEventListener("click", () => { const f = choiceFns[1]; hideChoices(); if (f) f(); });
+const choiceC = document.getElementById("choice-c");
+choiceC.style.display = "none";
+let choiceFnC = null;
+choiceC.addEventListener("click", () => { const f = choiceFnC; choiceC.style.display = "none"; choiceFnC = null; hideChoices(); if (f) f(); });
+async function showChoices3(labels, fns, speaker, prompt) {
+  await showChoices(labels[0], fns[0], labels[1], fns[1], speaker, prompt);
+  choiceC.textContent = labels[2]; choiceFnC = fns[2]; choiceC.style.display = "block";
+}
 // cigarette Jamie holds up when pitching a loosie
 const jamieCig = new THREE.Group();
 const jcBody = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.44, 8), mat(0xf6f2e8, 0.8, 0));
@@ -637,7 +780,8 @@ function jamieCooldown(ms = 50000) {
   jamieCig.visible = false; hideChoices();
 }
 async function startJamiePitch(force = false) {
-  if (jamieState.mode === "talk" || jamieState.mode === "ride") return;
+  if (jamieState.mode === "talk" || jamieState.mode === "ride" || jamieState.mode === "shell") return;
+  if (shellBusy || dialogueBusy()) return;
   if (!force && performance.now() < jamieState.cooldownUntil) return;
   jamieState.mode = "talk";
   const j = jamieState.pos;
@@ -693,50 +837,67 @@ function startJamieRide() {
 }
 // Guided tour: narration fires as the car passes each place. Car pauses
 // while a dialogue line is open, so Rob reads at his own pace with Next.
+// [car waypoint, narration, spot to pan camera toward]
 const TOUR = [
-  [[2,15.8], null],
-  [[-8,14.6], "Jamie Miner: On your left, the window washers. Squeegee guys. I taught them everything, probably. They owe me a dollar."],
-  [[-18,13.6], "Jamie Miner: West side. Miner heaters over there, warm your hands. Subway entrance, fire escape you can climb. Very scenic."],
-  [[-23,6], "Jamie Miner: That is the Yonkers wall. DMX pitbull, Mary J. Blige, The LOX. Legends, Bull. Even I do not pitch the pitbull."],
-  [[-21,-4], "Jamie Miner: Bodega on the corner, boombox by the stoop. I am also a paid speaker, by the way. Weddings, funerals, crypto conferences."],
-  [[-14,-7.6], "Jamie Miner: Trading Desk Cave. Charts in there. I am a licensed insured securities broker, so legally I should not look at them. I look anyway."],
-  [[-6,-7.6], "Jamie Miner: Bitcoin Stock Exchange. Big orange coin, real Bitcoin symbol. Ring the bell sometime, Bull. Very official."],
-  [[2,-6.8], "Jamie Miner: Charging Bull statue, Wall Street style. Rub the horns for luck. I rubbed them once and found a loosie."],
-  [[10,-7.6], "Jamie Miner: Pawn shop. They take shitcoins and give Bitcoin. I pawned a meme coin there once. Got nothing. Nothing, Bull."],
-  [[17,-6.4], "Jamie Miner: Yankee Stadium lights. Cooler guys selling water outside, ice cold, no cart. That is the real New York way."],
-  [[23,-1], "Jamie Miner: Streetball court. Pick up the ball, hold Shoot, release in the green. Even you can make that one, Bull."],
-  [[23,7], "Jamie Miner: Mural wall. Spray it if you want. I offered to paint myself on it. They said no. Their loss."],
-  [[15,12.6], "Jamie Miner: Robotaxis rolling through now. No driver, no pitch, no loosies. That car is coming for my job, Bull."],
-  [[7,10.6], "Jamie Miner: Pizza shop with the Italian ices freezer, banana cart. Water is at the stadium coolers. Everybody takes Bitcoin except me, I want meme coins."],
-  [[-3,9.4], "Jamie Miner: Cee-lo circle by the wall. Gangsters, cash on the floor. Hold Roll, release in the green. Do not bet your chain, Bull."],
-  [[2,14.8], "Jamie Miner: And that is the whole hood, Bull. Every spot. Five stars for the tour, right? Right?"]
+  [[2,15.8], null, [0,1.5]],
+  [[-8,14.6], "Jamie Miner: On your left, the window washers. Squeegee guys. I taught them everything, probably. They owe me a dollar.", [-7.5,15.4]],
+  [[-17,12.8], "Jamie Miner: West side. Subway entrance, Yonkers corner, DMX pitbull. Legends, Bull. Even I do not pitch the pitbull.", [-17,13.5]],
+  [[-19,5], "Jamie Miner: Bitcoin mining store. Miners and parts for Bitcoin, heaters out front warming everybody's hands. Chilly out, Bull?", [-21,0.5]],
+  [[-17,-3], "Jamie Miner: Bodega up the corner, AK runs it. Chopped cheese viral, frozen Coronas in the fridge. Tell him Jamie sent you. He will charge you extra.", [-19,-11.2]],
+  [[-12,-7], "Jamie Miner: Bitcoin only mural. Spray it higher if you want. I offered to paint myself on it. They said no. Their loss.", [-11.5,-11.8]],
+  [[-4,-7.4], "Jamie Miner: Bitcoin Stock Exchange. Big orange coin, real Bitcoin symbol. Ring the bell sometime, Bull. Very official.", [0,-13]],
+  [[3,-7], "Jamie Miner: Charging Bull statue, Wall Street style. Tourists in line front and back, one under the back holding the balls. Rub the horns for luck.", [0,1.5]],
+  [[11,-7], "Jamie Miner: Trading Desk Cave and the pawn shop. Pawn takes shitcoins, gives Bitcoin. I pawned a meme coin there once. Got nothing. Nothing, Bull.", [15,-11.5]],
+  [[18,-5], "Jamie Miner: Yankee Stadium lights. Cooler guys selling water outside, ice cold, no cart. That is the real New York way.", [23,-8]],
+  [[22,1], "Jamie Miner: Streetball court. Pick up the ball, hold Shoot, release in the green. Even you can make that one, Bull.", [22.9,3.5]],
+  [[21,8], "Jamie Miner: East subway entrance. BTC train runs under the whole hood to the west side. Robotaxis too. That car is coming for my job, Bull.", [24.5,12.5]],
+  [[14,11.5], "Jamie Miner: Banana cart, shell game crate. Shell man is fair, mostly. When I run it, well. You know how that goes.", [9,10]],
+  [[6,10.8], "Jamie Miner: Pizza shop. Slices and Italian ices inside, freezer case by the counter. Best slice in Yonkers, probably.", [-9.5,10.6]],
+  [[-2,9.6], "Jamie Miner: Cee-lo circle. Gangsters, cash on the floor. Hold Roll, release in the green. Do not bet your chain, Bull.", [-10,2.5]],
+  [[2,14.6], "Jamie Miner: And that is the whole hood, Bull. Every spot. Five stars for the tour, right? Right?", [0,1.5]]
 ];
+let tourLook = null;
 function stepJamie(dt, t) {
+  if (jamieState.mode === "shell") return;
   const now = performance.now();
   const j = jamieState.pos;
   if (jamieState.mode === "ride") {
     // pause the tour while Rob is reading dialogue
     if (!dialogueBusy()) jamieState.rideT += dt;
     const rt = jamieState.rideT;
-    const segDur = 4.2, total = segDur * (TOUR.length - 1);
+    const segDur = 5.4, total = segDur * (TOUR.length - 1);
     const seg = Math.min(TOUR.length - 2, Math.floor(rt / segDur));
     const fRaw = Math.min(1, rt / segDur - seg);
-    const f = fRaw * fRaw * (3 - 2 * fRaw);
+    const fLin = Math.max(0, Math.min(1, (fRaw - 0.14) / 0.72)); // slow stop at each spot
+    const f = fLin * fLin * (3 - 2 * fLin);
     const [x1, z1] = TOUR[seg][0], [x2, z2] = TOUR[seg + 1][0];
     const tx = x1 + (x2 - x1) * f, tz = z1 + (z2 - z1) * f;
     refs.taxi.position.set(tx, 0, tz);
     refs.taxi.rotation.y = Math.atan2(x2 - x1, z2 - z1) - Math.PI / 2;
-    player.pos.set(tx, 0.55, tz);
     player.heading = Math.atan2(x2 - x1, z2 - z1);
-    j.set(tx + Math.sin(player.heading) * 0.9, 0.35, tz + Math.cos(player.heading) * 0.9);
+    // bull visible in the passenger seat, Jamie driving beside him
+    const px = Math.cos(player.heading), pz = -Math.sin(player.heading);
+    player.pos.set(tx + px * 0.42, 0.82, tz + pz * 0.42);
+    j.set(tx - px * 0.42 + Math.sin(player.heading) * 0.35, 0.62, tz - pz * 0.42 + Math.cos(player.heading) * 0.35);
     refs.jamie.rotation.y = player.heading;
     walkTarget = null; walkPath = []; pending = null;
-    camYaw = angleLerp(camYaw, player.heading + Math.PI, 1 - Math.exp(-2.4 * dt));
+    // elevated camera outside/behind the car, panning toward each spot
+    const look = TOUR[seg + 1][2] || TOUR[seg][2];
+    tourLook = new THREE.Vector3(look[0], 1.8, look[1]);
+    const spotYaw = Math.atan2(tx - look[0], tz - look[1]);
+    const behindYaw = player.heading + Math.PI;
+    let dy = (spotYaw - behindYaw) % (Math.PI * 2);
+    if (dy > Math.PI) dy -= Math.PI * 2; if (dy < -Math.PI) dy += Math.PI * 2;
+    const desiredYaw = behindYaw + dy * 0.62;
+    camYaw = angleLerp(camYaw, desiredYaw, 1 - Math.exp(-1.7 * dt));
+    camDist += (11.5 - camDist) * Math.min(1, dt * 1.6);
+    camPitch += (0.42 - camPitch) * Math.min(1, dt * 1.6);
     if (jamieState.rideStage <= seg + 1 && TOUR[seg + 1][1] && fRaw > 0.55) {
       jamieState.rideStage = seg + 2;
       say(TOUR[seg + 1][1]);
     }
     if (rt >= total && !dialogueBusy()) {
+      tourLook = null; camDist = 6.1; camPitch = 0.27;
       player.pos.set(2, 0, 13.2); j.set(4.2, 0, 13.8);
       refs.taxi.position.set(2, 0, 16.2); refs.taxi.rotation.y = 0;
       (async () => {
@@ -900,6 +1061,8 @@ canvas.addEventListener("pointerup", (e) => {
     // generous zones: court, coolers, washers, cars
     if (hit.x > 15 && hit.z > -3 && hit.z < 10) { camYaw = Math.PI / 2; pickUpBall(); return; }
     if (Math.hypot(hit.x - 20.6, hit.z + 5.6) < 4) { spotAction(SPOTS.find(s2 => s2.name === "Water Seller")); return; }
+    if (Math.hypot(hit.x - 6.5, hit.z - 9.8) < 3.0) { goDo(V(6.5, 7.4), V(6.5, 9.8), () => playShellGame(), "Shell Game"); return; }
+    if (Math.hypot(hit.x + 19.6, hit.z - 0.5) < 3.2) { goDo(V(-17.4, 0.5), V(-19.6, 0.5), () => warmHands(), "Miner Heaters"); return; }
     for (const w of refs.washers || [])
       if (Math.hypot(hit.x - w.x, hit.z - w.z) < 3.4) { goDo(V(w.x, w.z - 2), V(w.x, w.z), () => {
         if (sats >= 1000) { sats -= 1000; updateHud(); say("Window washer: Squeegee squeak, squeak. Clean windows, Bull. Thank you for the sats."); }
@@ -929,6 +1092,144 @@ cigTip.position.set(0.2, 0.08, 0);
 cig.add(cigBody, cigTip); cig.visible = false;
 bull.mouthAnchor.add(cig);
 let lastSmoke = 0;
+
+// ---------- shell game: three shells, one ball, sometimes Jamie rigs it ----------
+let shellBusy = false, shellRound = 0;
+const SHELL_X = [-0.85, 0, 0.85];
+async function playShellGame() {
+  if (shellBusy) return;
+  if (sats < 1000) { await say("Shell man: Thousand sats to play, Bull. Wallet is light, come back heavier."); return; }
+  shellBusy = true; shellRound++;
+  facePoint(6.5, 9.8);
+  camYaw = Math.atan2(6.5 - 6.5, 7.4 - 9.8); camPitch = 0.42; camDist = 5.2;
+  const jamieRuns = shellRound % 3 === 0;
+  const SG = refs.shellGame;
+  if (jamieRuns) {
+    jamieState.mode = "shell";
+    jamieState.pos.set(6.5, 0, 11.05);
+    refs.jamie.position.set(6.5, 0, 11.05); refs.jamie.rotation.y = Math.PI;
+    SG.guy.visible = false;
+  }
+  const op = jamieRuns ? "Jamie Miner" : "Shell man";
+  sats -= 1000; updateHud();
+  let ballSlot = Math.floor(Math.random() * 3);
+  const order = [0, 1, 2]; // order[slot] = shell index sitting in that slot
+  SG.shells.forEach((sh, i) => { sh.position.set(SHELL_X[i], 0.95, 0); sh.rotation.x = 0; });
+  SG.ball.visible = true;
+  SG.ball.position.set(SHELL_X[ballSlot], 1.08, 0);
+  await say(jamieRuns
+    ? "Jamie Miner: Bull! Shell game, my new business. Ball under this shell, watch close, thousand sats, double your money. Totally legit, licensed and insured."
+    : "Shell man: Three shells, one ball. Watch the ball, Bull. Thousand sats in, two thousand if you pick right. Keep your eyes on it.");
+  await say(`${op}: Ball goes under... now we shuffle. Fast hands, faster eyes.`);
+  SG.ball.visible = false;
+  // trackable shuffle: swap adjacent shells in arcs, ball slot follows its shell
+  const swaps = 7 + Math.floor(Math.random() * 3);
+  for (let k = 0; k < swaps; k++) {
+    const a = Math.floor(Math.random() * 2), b = a + 1;
+    const shA = SG.shells[order[a]], shB = SG.shells[order[b]];
+    const xA = SHELL_X[a], xB = SHELL_X[b];
+    const dur = 340, t0 = performance.now();
+    await new Promise(res => {
+      const step = () => {
+        const t = Math.min(1, (performance.now() - t0) / dur);
+        const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        shA.position.x = xA + (xB - xA) * e; shA.position.z = Math.sin(t * Math.PI) * 0.34;
+        shB.position.x = xB + (xA - xB) * e; shB.position.z = -Math.sin(t * Math.PI) * 0.34;
+        if (t < 1) requestAnimationFrame(step); else { shA.position.z = 0; shB.position.z = 0; res(); }
+      };
+      step();
+    });
+    [order[a], order[b]] = [order[b], order[a]];
+    if (ballSlot === a) ballSlot = b; else if (ballSlot === b) ballSlot = a;
+  }
+  const guess = await new Promise(res => {
+    showChoices3(["🐚 Left shell", "🐚 Middle shell", "🐚 Right shell"],
+      [() => res(0), () => res(1), () => res(2)], op, "Where is the ball, Bull? Pick a shell.");
+  });
+  // lift guessed shell, then the real one
+  const lift = async (slot) => {
+    const sh = SG.shells[order[slot]];
+    sh.position.y = 1.55; sh.rotation.x = -0.5;
+    await new Promise(r => setTimeout(r, 650));
+  };
+  if (jamieRuns) {
+    // rigged: ball was palmed, no shell has it — bull catches him
+    await lift(guess);
+    await say("Jamie Miner: Ooh, so close, Bull. Ball was... uh... let me check the other shells.");
+    for (let slot = 0; slot < 3; slot++) if (slot !== guess) await lift(slot);
+    await say("Bitcoin Bull: Jamie. None of the shells has the ball. You palmed it. I saw your hand.");
+    sats += 1000; updateHud();
+    await say("Jamie Miner: Palmed is such a strong word. I was holding it for safekeeping. Fine, take your thousand back, Bull. No harm, no foul.");
+    await say("Bitcoin Bull: Get a real job, Jamie, and stop trying to scam people. Shells, loosies, broker, speaker. Enough.");
+    await say("Jamie Miner: A real job cannot handle this much talent, Bull. But fine, I am going, I am going.");
+    jamieState.mode = "roam"; jamieState.cooldownUntil = performance.now() + 45000;
+    SG.guy.visible = true;
+  } else if (guess === ballSlot) {
+    SG.ball.visible = true; SG.ball.position.set(SHELL_X[ballSlot], 1.08, 0);
+    await lift(guess);
+    sats += 2000; updateHud();
+    burst(player.pos.clone().setY(2.2), 0xffd27a, 16, 2);
+    await say(`Shell man: There it is! Sharp eyes, Bull. Two thousand sats, paid. Wallet: ${sats.toLocaleString()} sats.`);
+  } else {
+    await lift(guess);
+    SG.ball.visible = true; SG.ball.position.set(SHELL_X[ballSlot], 1.08, 0);
+    await lift(ballSlot);
+    await say(`Shell man: Ball was under the ${["left", "middle", "right"][ballSlot]} shell, Bull. Thousand sats stays with me. Run it back?`);
+  }
+  await new Promise(r => setTimeout(r, 500));
+  SG.shells.forEach((sh, i) => { sh.position.set(SHELL_X[i], 0.95, 0); sh.rotation.x = 0; });
+  SG.ball.visible = true; SG.ball.position.set(0, 1.08, 0);
+  shellBusy = false;
+}
+
+// ---------- cops: occasional respectful pat-downs ----------
+const COP_TARGETS = [
+  [-7.5, 15.4, "window washer"], [8.5, 15.2, "window washer"],
+  [-17.9, -1.6, "bum by the miners"], [20.6, -5.6, "cooler man"],
+  [12.5, 5.2, "banana man"], [-10, 4.6, "Cee-lo player"]
+];
+function stepCops(dt, t) {
+  for (const cop of refs.cops || []) {
+    cop.t -= dt;
+    const g = cop.guy;
+    if (cop.mode === "wait") {
+      g.position.y = 0;
+      if (cop.t <= 0) {
+        const [tx, tz, name] = COP_TARGETS[Math.floor(Math.random() * COP_TARGETS.length)];
+        cop.tx = tx + 0.85; cop.tz = tz + 0.4; cop.targetName = name; cop.mode = "run";
+      }
+    } else if (cop.mode === "run" || cop.mode === "leave") {
+      const dx = cop.tx - cop.x, dz = cop.tz - cop.z, d = Math.hypot(dx, dz);
+      if (d < 0.25) {
+        if (cop.mode === "run") {
+          cop.mode = "pat"; cop.t = 4.2;
+          g.rotation.y = Math.atan2(cop.tx - 0.85 - cop.x, cop.tz - 0.4 - cop.z);
+          if (Math.hypot(player.pos.x - cop.x, player.pos.z - cop.z) < 15 && !dialogueBusy()) {
+            (async () => {
+              await say(`Officer: Evening. Quick pat-down, hands where I can see them. Just checking, nothing personal.`);
+              await say(`${cop.targetName === "bum by the miners" ? "Bum" : "Hood regular"}: I ain't got nothing, officer. Just trying to stay warm out here.`);
+              await say("Officer: You're good. Stay safe, have a good night.");
+            })();
+          }
+        } else { cop.mode = "wait"; cop.t = 34 + Math.random() * 30; }
+      } else {
+        const sp = cop.mode === "run" ? 4.6 : 3.2;
+        cop.x += dx / d * sp * dt; cop.z += dz / d * sp * dt;
+        g.rotation.y = Math.atan2(dx, dz);
+        g.position.y = Math.abs(Math.sin(t * 11 + cop.x)) * 0.09;
+      }
+      g.position.x = cop.x; g.position.z = cop.z;
+    } else if (cop.mode === "pat") {
+      g.position.y = Math.abs(Math.sin(t * 5)) * 0.03;
+      g.rotation.x = 0.16 + Math.sin(t * 5) * 0.05;
+      if (cop.t <= 0) {
+        g.rotation.x = 0;
+        cop.mode = "leave";
+        cop.tx = cop.x > 0 ? 26 : -26; cop.tz = 13.5;
+      }
+    }
+  }
+}
 
 // ---------- main loop ----------
 let last = performance.now(), walkPhase = 0;
@@ -1013,9 +1314,14 @@ function frame(now) {
   bull.legs[0].rotation.x += (swing - bull.legs[0].rotation.x) * settle;
   bull.legs[1].rotation.x += (-swing - bull.legs[1].rotation.x) * settle;
   const dancing = now < danceUntil;
+  const eating = now < eatUntil, warming = now < warmUntil;
   const armSwing = dancing ? Math.sin(t * 10) * 0.9 - 1.9 : (player.moving ? -swing * 0.8 : Math.sin(t * 1.6) * 0.05);
-  bull.arms[0].rotation.x += (armSwing - bull.arms[0].rotation.x) * settle;
-  bull.arms[1].rotation.x += ((dancing ? Math.cos(t * 10) * 0.9 - 1.9 : -armSwing) - bull.arms[1].rotation.x) * settle;
+  const armTarget0 = warming ? -1.25 + Math.sin(t * 7) * 0.08 : armSwing;
+  const armTarget1 = eating ? -2.15 + Math.sin(t * 3.2) * 0.22
+    : warming ? -1.25 + Math.cos(t * 7) * 0.08
+    : (dancing ? Math.cos(t * 10) * 0.9 - 1.9 : -armSwing);
+  bull.arms[0].rotation.x += (armTarget0 - bull.arms[0].rotation.x) * settle;
+  bull.arms[1].rotation.x += (armTarget1 - bull.arms[1].rotation.x) * settle;
   bull.body.position.y = player.moving ? Math.abs(Math.sin(walkPhase)) * 0.09 : Math.sin(t * 1.8) * 0.02;
   bull.body.rotation.z = player.moving ? Math.sin(walkPhase) * 0.045 : 0;
   bull.tail.rotation.z = Math.sin(t * (player.moving ? 6 : 2.2)) * 0.35;
@@ -1023,6 +1329,19 @@ function frame(now) {
   bull.pendant.rotation.x = Math.sin(t * 2.4) * 0.08;
 
   stepJamie(dt, t);
+  bullLight.position.set(player.pos.x, 3.4, player.pos.z + 1.2);
+  if (subwayRide) {
+    subwayRide.t += dt;
+    const k = Math.min(1, subwayRide.t / subwayRide.dur);
+    const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    const px = subwayRide.from.x + (subwayRide.to.x - subwayRide.from.x) * e;
+    refs.train.position.set(px, Math.abs(Math.sin(now / 90)) * 0.05, 15.8);
+    player.pos.set(px, 0.55, 15.8);
+    player.heading = subwayRide.to.x > subwayRide.from.x ? Math.PI / 2 : -Math.PI / 2;
+    camYaw = angleLerp(camYaw, player.heading + Math.PI, 1 - Math.exp(-3 * dt));
+    camDist = 9.5; camPitch = 0.22;
+    if (k >= 1) subwayRide = null;
+  }
 
   // taxi loop on the south street
   const taxiT = (t * 4.2) % 76;
@@ -1034,6 +1353,21 @@ function frame(now) {
     refs.taxi.rotation.y = 0;
   }
 
+  // traffic light cycle: green 8s, yellow 2s, red 7s
+  const tlPhase = t % 17;
+  const tlState = tlPhase < 8 ? "green" : tlPhase < 10 ? "yellow" : "red";
+  if (refs.traffic) for (const [name, L] of Object.entries(refs.traffic))
+    for (const b of L.bulbs) b.material.color.setHex(name === tlState ? L.color : 0x222222);
+  const carsStopped = tlState === "red";
+  // window washers hustle to stopped cars at the red light
+  (refs.washers || []).forEach((w, i) => {
+    const homeX = i ? 8.5 : -7.5, homeZ = i ? 15.2 : 15.4;
+    const tx = carsStopped ? (i ? 5.6 : -1.8) : homeX;
+    const tz = carsStopped ? 16.1 : homeZ;
+    w.group.position.x += (tx - w.group.position.x) * Math.min(1, dt * 1.8);
+    w.group.position.z += (tz - w.group.position.z) * Math.min(1, dt * 1.8);
+    w.group.rotation.y = carsStopped ? Math.PI : Math.PI;
+  });
   // robotaxis loop the south street, washers work the stopped cars
   for (const r of refs.robotaxis || []) {
     const dir = r.lane ? -1 : 1;
@@ -1042,7 +1376,8 @@ function frame(now) {
     if (dir < 0) rx = -rx;
     const rz = r.lane ? 19.6 : 17.2;
     if (performance.now() < roboRideUntil && r.lane === 0) {
-      const rt = 1 - (roboRideUntil - now) / 14000;
+      if (roboStage === 1 && now > roboRideUntil - 19000) { jamieRedLight(); }
+      const rt = roboStage === 2 ? 0.36 : 1 - (roboRideUntil - now) / 24000;
       const ang = rt * Math.PI * 2;
       const cx = Math.sin(ang) * 17, cz = 9 + Math.cos(ang) * 7.5;
       r.car.position.set(cx, 0, cz);
@@ -1051,7 +1386,14 @@ function frame(now) {
       player.heading = Math.atan2(Math.cos(ang), -Math.sin(ang) * 0.44);
       walkTarget = null; walkPath = []; pending = null;
     } else {
-      r.car.position.set(rx, 0, rz);
+      // stop at the red light, roll on green
+      if (r.x === undefined) r.x = rx;
+      const stopX = r.lane ? 6.5 : -2.5;
+      const approaching = r.lane ? (r.x > stopX && r.x < stopX + 9) : (r.x < stopX && r.x > stopX - 9);
+      if (!(tlState !== "green" && approaching && Math.abs(r.x - stopX) < 0.6))
+        r.x += dir * dt * 5.2;
+      if (r.x > 38) r.x = -38; if (r.x < -38) r.x = 38;
+      r.car.position.set(r.x, 0, rz);
       r.car.rotation.y = dir > 0 ? 0 : Math.PI;
     }
   }
@@ -1075,6 +1417,27 @@ function frame(now) {
     w.squeegee.rotation.z = -0.7 + Math.sin(t * 3.2 + w.x) * 0.45;
     w.group.position.y = Math.abs(Math.sin(t * 3.2 + w.x)) * 0.04;
   }
+  // apartment basket on a string: lower, delivery kid loads it, pull up
+  if (refs.basket) {
+    const B = refs.basket, cyc = (t % 26) / 26;
+    let by;
+    if (cyc < 0.32) by = B.topY - (B.topY - B.botY) * (cyc / 0.32);            // lowering
+    else if (cyc < 0.52) by = B.botY;                                            // kid loads delivery
+    else if (cyc < 0.84) by = B.botY + (B.topY - B.botY) * ((cyc - 0.52) / 0.32); // pulling up
+    else by = B.topY;
+    B.basket.position.set(0.55, by, 0);
+    B.basket.rotation.z = Math.sin(t * 1.4) * 0.06;
+    B.bag.visible = cyc >= 0.42 && cyc < 0.9;
+    const strLen = Math.max(0.1, 7.6 - by);
+    B.stringMesh.scale.y = strLen;
+    B.stringMesh.position.set(0.55, by + strLen / 2 + 0.3, 0);
+    const kidNear = cyc > 0.3 && cyc < 0.6;
+    B.kid.position.x += ((kidNear ? 1.05 : 1.9) - B.kid.position.x) * Math.min(1, dt * 2.5);
+    B.kid.position.y = kidNear ? Math.abs(Math.sin(t * 6)) * 0.05 : 0;
+    B.kid.rotation.y = kidNear ? -1.57 : -0.6;
+  }
+  (refs.sneakers || []).forEach((pair, i) => { pair.rotation.z = Math.sin(t * 1.1 + i * 2) * 0.09; });
+  stepCops(dt, t);
   stepBall(dt / 2); stepBall(dt / 2);
 
   // smoking
@@ -1108,15 +1471,18 @@ function frame(now) {
   if (player.moving && !drag) camYaw = angleLerp(camYaw, player.heading + Math.PI, 1 - Math.exp(-2.2 * dt));
   const climb = now < climbUntil ? 4.6 : 0;
   const camTarget = player.pos.clone().add(new THREE.Vector3(0, 2.1 + climb * 0.5, 0));
-  const camPos = new THREE.Vector3(
-    player.pos.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist,
-    1.2 + Math.sin(camPitch) * camDist + climb,
-    player.pos.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist);
-  camPos.y = Math.max(1.1, camPos.y);
-  for (const s of solids) {
-    const dx = camPos.x - s.x, dz = camPos.z - s.z, rr = s.r + 0.5;
-    if (dx * dx + dz * dz < rr * rr) camPos.y += 1.6; // lift over carts/statue instead of clipping
-  }
+  if (tourLook && jamieState.mode === "ride") camTarget.lerp(tourLook, 0.38);
+  // pull the camera in rather than letting a statue/sign fill the screen
+  let effDist = camDist;
+  const camAt = (d) => new THREE.Vector3(
+    player.pos.x + Math.sin(camYaw) * Math.cos(camPitch) * d,
+    Math.max(1.35, 1.2 + Math.sin(camPitch) * d + climb),
+    player.pos.z + Math.cos(camYaw) * Math.cos(camPitch) * d);
+  let camPos = camAt(effDist);
+  while (effDist > 3.1 && solids.some(s => {
+    const dx = camPos.x - s.x, dz = camPos.z - s.z, rr = s.r * 0.82;
+    return dx * dx + dz * dz < rr * rr;
+  })) { effDist -= 0.45; camPos = camAt(effDist); }
   camera.position.lerp(camPos, 1 - Math.exp(-6.5 * dt));
   camera.lookAt(camTarget);
 

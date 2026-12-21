@@ -5,19 +5,34 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 
 export const U = 0.088; // one Ooga unit in metres; bull stands about 2.3 m to the horn tips
 export const COL = {
-  GOLD: 0xd79a35, GOLD_LT: 0xffd36b, GOLD_PALE: 0xffe6a3, GOLD_DK: 0x8a5518,
-  BRONZE: 0x5a3812, DARK: 0x211407, ORANGE: 0xf7931a, MUZZLE: 0xe9b45e, INNER: 0xc47434
+  GOLD: 0xf2ac3d, GOLD_LT: 0xffd36b, GOLD_PALE: 0xffe6a3, GOLD_DK: 0xc07f26,
+  BRONZE: 0x8a5a20, DARK: 0x2a1a08, ORANGE: 0xf7931a, MUZZLE: 0xf7c66e, INNER: 0xd98a44
 };
 const mats = {};
 export function mat(color, rough = 0.55, metal = 0.25) {
   const k = color + "/" + rough + "/" + metal;
-  if (!mats[k]) mats[k] = new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
+  if (!mats[k]) mats[k] = new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal,
+    emissive: color, emissiveIntensity: metal > 0.3 ? 0.16 : 0.05 });
   return mats[k];
 }
 // bevelBox from the source: w,h,d and offset all in u units, front is +z
 export function bb(w, h, d, color, x, y, z, bevel, rough, metal) {
   const r = Math.min((bevel || Math.min(w, h, d) * 0.22) * U, Math.min(w, h, d) * U * 0.49);
   const m = new THREE.Mesh(new RoundedBoxGeometry(w * U, h * U, d * U, 3, Math.max(r, 0.004)), mat(color, rough, metal));
+  m.position.set(x * U, y * U, z * U);
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+// smooth ellipsoid in u units (rx,ry,rz radii) — the Ooga voxel blocks, melted round
+export function ell(rx, ry, rz, color, x, y, z, rough = 0.42, metal = 0.45) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 20), mat(color, rough, metal));
+  m.scale.set(rx * U, ry * U, rz * U);
+  m.position.set(x * U, y * U, z * U);
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+export function cap(r, len, color, x, y, z, rough = 0.45, metal = 0.4) {
+  const m = new THREE.Mesh(new THREE.CapsuleGeometry(r * U, len * U, 6, 16), mat(color, rough, metal));
   m.position.set(x * U, y * U, z * U);
   m.castShadow = true; m.receiveShadow = true;
   return m;
@@ -102,7 +117,8 @@ export function buildBull() {
   const legs = [];
   for (const s of [-1, 1]) {
     const hip = new THREE.Group(); hip.position.set(s * 2.0 * U, 5.2 * U, 0); body.add(hip);
-    hip.add(bb(3.6, 4.6, 3.8, GOLD_DK, 0, -2.3, 0, 0.7));
+    hip.add(cap(1.85, 2.6, GOLD_DK, 0, -2.3, 0));
+    hip.add(ell(1.75, 1.5, 1.85, GOLD, 0, -1.1, 0.1));
     hip.add(bb(3.2, 1.1, 3.4, GOLD, 0, -3.9, 0.25, 0.4));
     hip.add(bb(3.7, 1.7, 5.4, DARK, 0, -4.55, 0.75, 0.5, 0.7, 0.05));       // hoof boot
     hip.add(bb(3.7, 0.55, 0.7, ORANGE, 0, -4.05, 3.25, 0.2));              // orange toe line
@@ -111,15 +127,14 @@ export function buildBull() {
 
   // ---- torso (source dress torso voxel 9 wide, 10 tall, 6 deep, base at y=5u) ----
   const torso = new THREE.Group(); torso.position.y = 5 * U; body.add(torso);
-  torso.add(bb(9, 10, 6, GOLD, 0, 5, 0, 1.1));
-  torso.add(bb(1.4, 10, 6.1, GOLD_DK, -4.1, 5, 0, 0.5));
-  torso.add(bb(1.4, 10, 6.1, GOLD_DK, 4.1, 5, 0, 0.5));
-  torso.add(bb(3.1, 2.7, 0.9, GOLD_LT, -2.05, 7.9, 3.05, 0.5));            // pecs
-  torso.add(bb(3.1, 2.7, 0.9, GOLD_LT, 2.05, 7.9, 3.05, 0.5));
+  torso.add(ell(4.6, 5.3, 3.15, GOLD, 0, 5.1, 0));                        // big round torso
+  torso.add(ell(4.85, 2.5, 3.3, GOLD, 0, 8.6, 0));                        // chest/shoulders mass
+  torso.add(ell(1.75, 1.55, 0.85, GOLD_LT, -2.05, 7.9, 2.85));            // pecs
+  torso.add(ell(1.75, 1.55, 0.85, GOLD_LT, 2.05, 7.9, 2.85));
   torso.add(bb(2.6, 0.62, 0.55, ORANGE, -2.05, 6.35, 3.2, 0.24));
   torso.add(bb(2.6, 0.62, 0.55, ORANGE, 2.05, 6.35, 3.2, 0.24));
-  torso.add(bb(2.2, 2.2, 0.7, 0xbd7d28, -1.6, 4.6, 3.05, 0.4));            // abs
-  torso.add(bb(2.2, 2.2, 0.7, 0xbd7d28, 1.6, 4.6, 3.05, 0.4));
+  torso.add(ell(1.25, 1.25, 0.55, 0xd98f2e, -1.6, 4.6, 2.95));            // abs
+  torso.add(ell(1.25, 1.25, 0.55, 0xd98f2e, 1.6, 4.6, 2.95));
   torso.add(bb(9.2, 1.5, 6.2, DARK, 0, 3.55, 0, 0.45));                    // belt
   for (const x of [-3, -1, 1, 3]) torso.add(bb(0.85, 0.85, 0.4, ORANGE, x, 3.55, 3.15, 0.18));
   torso.add(bb(9.1, 3.4, 6.1, BRONZE, 0, 1.55, 0, 0.7));                   // loincloth block
@@ -133,21 +148,21 @@ export function buildBull() {
   }
   // shoulders + neck (source extras)
   for (const s of [-1, 1]) {
-    torso.add(bb(3.65, 2.15, 4.75, GOLD_DK, s * 4.85, 9.55, 0, 0.72));
-    torso.add(bb(3.05, 1.05, 4.05, GOLD, s * 4.9, 10.45, 0.08, 0.48));
+    torso.add(ell(2.0, 1.55, 2.5, GOLD_DK, s * 4.85, 9.55, 0));
+    torso.add(ell(1.7, 0.95, 2.15, GOLD, s * 4.9, 10.45, 0.08));
   }
-  torso.add(bb(5.4, 1.65, 3.9, GOLD_DK, 0, 10.65, -0.35, 0.62));
+  torso.add(ell(2.9, 1.15, 2.1, GOLD_DK, 0, 10.65, -0.35));
 
   // ---- arms (source gear arm: big fist, dark wrist band, gold-dk forearm, gold upper) ----
   const arms = [];
   for (const s of [-1, 1]) {
     const sh = new THREE.Group(); sh.position.set(s * 5.6 * U, 13.9 * U, 0); body.add(sh);
-    sh.add(bb(4.4, 3.4, 4.4, GOLD, 0, -1.6, 0, 1.0));                      // deltoid/upper
-    sh.add(bb(3.6, 1.1, 3.6, GOLD_LT, 0, -3.5, 0, 0.4));
-    sh.add(bb(3.3, 3.2, 3.3, GOLD_DK, 0, -5.6, 0, 0.7));                   // forearm
+    sh.add(ell(2.35, 2.1, 2.35, GOLD, 0, -1.5, 0));                        // deltoid
+    sh.add(cap(1.8, 2.2, GOLD, 0, -3.2, 0));                               // upper arm
+    sh.add(cap(1.65, 2.0, GOLD_DK, 0, -5.9, 0));                           // forearm
     sh.add(bb(3.5, 1.0, 3.5, DARK, 0, -7.5, 0, 0.35));                     // wrist band
-    sh.add(bb(4.3, 3.6, 4.3, GOLD, 0, -9.6, 0.15, 1.0));                   // big fist
-    sh.add(bb(3.4, 2.6, 0.8, GOLD_LT, 0, -9.6, 2.25, 0.35));
+    sh.add(ell(2.25, 2.0, 2.25, GOLD, 0, -9.6, 0.15));                     // big fist
+    sh.add(ell(1.8, 1.45, 0.7, GOLD_LT, 0, -9.6, 2.1));
     sh.rotation.z = s * 0.07;
     arms.push(sh);
   }
@@ -179,14 +194,14 @@ export function buildBull() {
 
   // ---- head (source headgear, exact parts; head origin at y=15u) ----
   const head = new THREE.Group(); head.position.y = 15 * U; body.add(head);
-  head.add(bb(7.6, 7.6, 6.4, GOLD, 0, 3.4, -0.2, 1.2));                    // skull block
-  head.add(bb(5.9, 1.55, 5.7, GOLD_DK, 0, 7.55, 0.05, 0.55));              // crown slabs
-  head.add(bb(4.7, 0.95, 4.9, GOLD, 0, 8.25, 0.15, 0.42));
-  head.add(bb(3.4, 0.72, 2.2, BRONZE, 0, 8.82, 0.35, 0.32));
-  head.add(bb(2.15, 3.15, 2.35, GOLD, 0, 3.15, 3.65, 0.55));               // nose bridge
-  head.add(bb(6.15, 3.45, 2.5, GOLD, 0, 0.55, 4.55, 0.72));                // wide muzzle
-  head.add(bb(5.55, 3.05, 1.65, MUZZLE, 0, 0.55, 5.65, 0.68));
-  head.add(bb(5.05, 2.7, 1.05, 0xe3a94f, 0, 0.62, 6.42, 0.55));
+  head.add(ell(4.05, 4.1, 3.55, GOLD, 0, 3.5, -0.2));                     // round skull
+  head.add(ell(3.3, 1.5, 3.1, GOLD_DK, 0, 7.1, 0.05));                     // crown
+  head.add(ell(2.5, 1.05, 2.6, GOLD, 0, 7.95, 0.15));
+  head.add(ell(1.8, 0.62, 1.25, BRONZE, 0, 8.55, 0.35));                  // hair tuft
+  head.add(ell(1.35, 2.1, 1.5, GOLD, 0, 3.15, 3.5));                      // nose bridge
+  head.add(ell(3.25, 1.95, 1.75, GOLD, 0, 0.55, 4.35));                   // wide muzzle
+  head.add(ell(2.95, 1.7, 1.25, MUZZLE, 0, 0.55, 5.55));
+  head.add(ell(2.6, 1.45, 0.8, 0xf2b95c, 0, 0.62, 6.35));
   head.add(bb(3.25, 0.55, 0.72, GOLD_LT, 0, 1.82, 6.72, 0.3));
   head.add(bb(2.65, 0.48, 0.52, BRONZE, 0, -0.92, 6.92, 0.2));             // mouth
   head.add(bb(3.7, 1.25, 2.7, GOLD_DK, 0, -1.72, 3.65, 0.48));             // jaw
@@ -202,10 +217,10 @@ export function buildBull() {
     }
     head.add(tube(pts, (t) => (1.32 - t * 1.13) * U,
       (t) => t < 0.28 ? BRONZE : t < 0.58 ? GOLD_DK : t < 0.86 ? GOLD : GOLD_PALE, 40, 12));
-    const ear = bb(3.8, 1.7, 1.15, GOLD_DK, s * 4.9, 5.8, -0.25, 0.42); ear.rotation.z = s * -0.16; head.add(ear);
-    const inner = bb(2.6, 0.92, 0.42, INNER, s * 5.0, 5.8, 0.34, 0.3); inner.rotation.z = s * -0.16; head.add(inner);
+    const ear = ell(2.05, 0.95, 0.62, GOLD_DK, s * 4.9, 5.8, -0.25); ear.rotation.z = s * -0.16; head.add(ear);
+    const inner = ell(1.4, 0.55, 0.3, INNER, s * 5.0, 5.8, 0.34); inner.rotation.z = s * -0.16; head.add(inner);
     const brow = bb(2.55, 0.62, 0.72, BRONZE, s * 1.95, 4.72, 3.62, 0.24); brow.rotation.z = s * 0.18; head.add(brow);
-    head.add(bb(1.65, 2.7, 3.7, GOLD_DK, s * 3.35, 1.55, 2.15, 0.45));     // cheek
+    head.add(ell(1.15, 1.7, 2.1, GOLD_DK, s * 3.3, 1.55, 2.0));            // cheek
     head.add(bb(1.15, 0.78, 0.55, DARK, s * 1.42, 0.72, 6.98, 0.34));      // nostril
     const smile = bb(1.15, 0.42, 0.48, BRONZE, s * 1.72, -0.72, 6.82, 0.18); smile.rotation.z = s * -0.38; head.add(smile);
     // orange glowing eye under the brow (look.eyeColor #ff9a1f, eyeGlow 0.55)

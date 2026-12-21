@@ -27,6 +27,7 @@ export function canvasTex(w, h, draw) {
   return t;
 }
 export function sign(text, w, bg = "#14100c", fg = "#ffd27a", sub = null) {
+  w *= 0.8; // keep signs modest, no billboard clutter
   const h = w * (sub ? 0.34 : 0.24);
   const tex = canvasTex(1024, Math.round(1024 * h / w), (c, W, H) => {
     c.fillStyle = bg; c.fillRect(0, 0, W, H);
@@ -39,7 +40,7 @@ export function sign(text, w, bg = "#14100c", fg = "#ffd27a", sub = null) {
     if (sub) { c.font = `800 ${H * 0.26}px Arial, sans-serif`; c.fillText(sub, W / 2, H * 0.74); }
   });
   const g = new THREE.Group();
-  const matS = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 });
+  const matS = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.32 });
   const front = new THREE.Mesh(new THREE.PlaneGeometry(w, h), matS);
   front.position.z = 0.03; front.castShadow = true;
   const back = front.clone(); back.rotation.y = Math.PI; back.position.z = -0.03;
@@ -118,72 +119,96 @@ function lamp(x, z) {
   solid(x, z, 0.35);
   return g;
 }
-// Bronze Charging Bull statue, head down, facing +z
+// Bronze Charging Bull statue, head down, facing +z. Elongated profile
+// modelled on the real Wall Street statue: long barrel body, shoulder hump,
+// neck dropping to a lowered head, horns sweeping out and up, charge legs.
 export function chargingBull() {
   const g = new THREE.Group();
-  const bronze = (c) => mat(c, 0.32, 0.85);
-  const B = 0x6e451c, BD = 0x3f2a10, BL = 0xb57e34;
-  // real statue stands directly on cobblestones, no plinth
-  const bodyM = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 20), bronze(B));
-  bodyM.scale.set(1.05, 1.0, 2.05); bodyM.position.set(0, 2.15, -0.25); bodyM.castShadow = true; g.add(bodyM);
-  const hump = new THREE.Mesh(new THREE.SphereGeometry(0.95, 24, 18), bronze(BL));
-  hump.scale.set(1.0, 0.95, 1.15); hump.position.set(0, 2.75, 0.85); hump.castShadow = true; g.add(hump);
-  const rump = new THREE.Mesh(new THREE.SphereGeometry(0.92, 24, 18), bronze(B));
-  rump.scale.set(1.18, 1.12, 1.05); rump.position.set(0, 2.45, -1.75); rump.castShadow = true; g.add(rump);
-  // head lowered, charging
-  const head = new THREE.Group(); head.position.set(0, 1.3, 2.05); head.rotation.x = 0.55; g.add(head);
-  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.72, 24, 18), bronze(B));
-  skull.scale.set(0.95, 0.9, 1.15); skull.castShadow = true; head.add(skull);
-  const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.5, 20, 14), bronze(BD));
-  muzzle.scale.set(1.05, 0.85, 1.0); muzzle.position.set(0, -0.3, 0.75); muzzle.castShadow = true; head.add(muzzle);
-  for (const s of [-1, 1]) {
-    head.add(sph(0.09, 0x2a1a08, s * 0.24, -0.3, 1.14));
-    head.add(sph(0.09, 0x1c1005, s * 0.5, 0.22, 0.52));            // eye
-    const ear = sph(0.3, BD, s * 0.78, 0.28, -0.15, 1.25, 0.5, 0.7); ear.material = bronze(BD); head.add(ear);
-    // big curved horn
+  const bronze = (c) => mat(c, 0.3, 0.85);
+  const B = 0x6e451a, BD = 0x3d2708, BL = 0xa8762f;
+  const ell = (rx, ry, rz, c, x, y, z, rxr = 0) => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(1, 30, 22), bronze(c));
+    m.scale.set(rx, ry, rz); m.position.set(x, y, z); m.rotation.x = rxr;
+    m.castShadow = true; m.receiveShadow = true; g.add(m); return m;
+  };
+  // long barrel body, chest and rump (no round blobs: length dominates)
+  ell(0.8, 0.92, 2.55, B, 0, 2.3, -0.35);
+  ell(0.82, 0.98, 1.15, B, 0, 2.48, 1.0);          // shoulder mass
+  ell(0.42, 0.36, 0.85, B, 0, 3.08, 0.7, 0.25);   // hump ridge
+  ell(0.84, 0.94, 1.05, B, 0, 2.52, -2.05);          // rump
+  ell(0.8, 0.72, 1.5, BD, 0, 1.62, -0.3);           // belly shadow mass
+  // thick neck angling down-forward to the lowered head
+  const neck = new THREE.Mesh(new THREE.CapsuleGeometry(0.62, 1.25, 6, 18), bronze(B));
+  neck.position.set(0, 1.95, 1.95); neck.rotation.x = 0.95; neck.castShadow = true; g.add(neck);
+  ell(0.78, 0.85, 0.95, B, 0, 2.3, 1.55);
+  // head: long skull, tapered muzzle, nostrils, eyes, ears, sweeping horns
+  const head = new THREE.Group(); head.position.set(0, 1.28, 2.75); head.rotation.x = 0.42; g.add(head);
+  const hell = (rx, ry, rz, c, x, y, z) => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(1, 26, 18), bronze(c));
+    m.scale.set(rx, ry, rz); m.position.set(x, y, z); m.castShadow = true; head.add(m); return m;
+  };
+  hell(0.58, 0.62, 0.95, B, 0, 0.12, 0);            // skull
+  hell(0.5, 0.42, 0.62, BL, 0, 0.48, -0.25);        // poll between horns
+  const muzzle = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.5, 1.05, 18), bronze(BD));
+  muzzle.rotation.x = Math.PI / 2 - 0.18; muzzle.position.set(0, -0.18, 0.85);
+  muzzle.scale.x = 1.25; muzzle.castShadow = true; head.add(muzzle);
+  hell(0.46, 0.34, 0.3, BD, 0, -0.3, 1.32);         // nose leather
+  for (const sd of [-1, 1]) {
+    hell(0.1, 0.08, 0.12, 0x241503, sd * 0.26, -0.28, 1.52);   // nostril
+    hell(0.085, 0.085, 0.085, 0x1c1005, sd * 0.52, 0.3, 0.42); // eye
+    const brow = hell(0.2, 0.1, 0.3, BD, sd * 0.5, 0.46, 0.4); brow.rotation.z = sd * 0.4;
+    const ear = hell(0.42, 0.13, 0.24, BD, sd * 0.82, 0.32, -0.3); ear.rotation.z = sd * -0.35;
+    // horn: out sideways first, then sweeping up to a point, like the real statue
     const pts = [];
-    for (let i = 0; i <= 16; i++) {
-      const t = i / 16;
-      pts.push(new THREE.Vector3(s * (0.55 + Math.sin(t * 1.7) * 1.2), 0.4 + t * t * 1.7, -0.1 + Math.sin(t * Math.PI) * 0.2));
+    for (let i = 0; i <= 18; i++) {
+      const t = i / 18;
+      pts.push(new THREE.Vector3(
+        sd * (0.42 + Math.sin(Math.min(1, t * 1.25) * Math.PI * 0.5) * 1.28),
+        0.52 + Math.pow(Math.max(0, t - 0.32) / 0.68, 1.6) * 1.5,
+        -0.28 + Math.sin(t * Math.PI) * 0.34 - t * 0.1));
     }
     const curve = new THREE.CatmullRomCurve3(pts);
-    const hornGeo = new THREE.TubeGeometry(curve, 32, 1, 10, false);
-    const pos = hornGeo.attributes.position, p = new THREE.Vector3(), cen = new THREE.Vector3();
+    const hornGeo = new THREE.TubeGeometry(curve, 36, 1, 10, false);
+    const pos = hornGeo.attributes.position, pv = new THREE.Vector3(), cen = new THREE.Vector3();
     for (let i = 0; i < pos.count; i++) {
-      const t = Math.min(1, Math.floor(i / 11) / 32);
+      const t = Math.min(1, Math.floor(i / 11) / 36);
       curve.getPointAt(t, cen);
-      p.fromBufferAttribute(pos, i).sub(cen).multiplyScalar(0.17 * (1 - t * 0.82)).add(cen);
-      pos.setXYZ(i, p.x, p.y, p.z);
+      pv.fromBufferAttribute(pos, i).sub(cen).multiplyScalar(0.145 * (1 - t * 0.85)).add(cen);
+      pos.setXYZ(i, pv.x, pv.y, pv.z);
     }
     hornGeo.computeVertexNormals();
     const horn = new THREE.Mesh(hornGeo, bronze(BL)); horn.castShadow = true; head.add(horn);
   }
-  // legs in charge pose
+  // legs: muscular upper, slim cannon, hoof; charge pose (fronts reaching, hinds driving)
   const legPose = [
-    { x: -0.85, z: 1.25, rz: 0.62 }, { x: 0.8, z: 0.7, rz: -0.3 },
-    { x: -0.78, z: -1.65, rz: -0.5 }, { x: 0.78, z: -2.0, rz: 0.6 }
+    { x: -0.72, z: 1.35, rz: 0.55, bend: -0.5 }, { x: 0.68, z: 0.85, rz: -0.22, bend: 0.15 },
+    { x: -0.7, z: -2.15, rz: -0.42, bend: 0.45 }, { x: 0.7, z: -2.5, rz: 0.5, bend: -0.4 }
   ];
   for (const L of legPose) {
-    const leg = new THREE.Group(); leg.position.set(L.x, 1.85, L.z); leg.rotation.x = L.rz;
-    const upper = cyl(0.3, 0.2, 1.15, B, 0, -0.55, 0, 14, 0.32, 0.85); upper.material = bronze(B); leg.add(upper);
-    const lower = cyl(0.17, 0.13, 1.0, BD, 0, -1.45, 0.12, 12, 0.32, 0.85); lower.material = bronze(BD); leg.add(lower);
-    const hoof = sph(0.3, 0x2a1a08, 0, -1.92, 0.24, 1.1, 0.75, 1.35); hoof.material = bronze(BD); leg.add(hoof);
+    const leg = new THREE.Group(); leg.position.set(L.x, 1.95, L.z); leg.rotation.x = L.rz;
+    const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.31, 0.85, 6, 14), bronze(B));
+    upper.position.y = -0.55; upper.scale.z = 1.25; upper.castShadow = true; leg.add(upper);
+    const knee = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 10), bronze(BD));
+    knee.position.set(0, -1.18, 0.05); leg.add(knee);
+    const lower = new THREE.Group(); lower.position.set(0, -1.18, 0.05); lower.rotation.x = L.bend; leg.add(lower);
+    const cannon = new THREE.Mesh(new THREE.CapsuleGeometry(0.135, 0.72, 6, 12), bronze(BD));
+    cannon.position.y = -0.42; cannon.castShadow = true; lower.add(cannon);
+    const hoof = new THREE.Mesh(new THREE.SphereGeometry(0.21, 14, 10), bronze(0x2a1a08));
+    hoof.scale.set(1.05, 0.72, 1.4); hoof.position.set(0, -0.92, 0.1); hoof.castShadow = true; lower.add(hoof);
     g.add(leg);
   }
-  // tail up curved with tuft
+  // tail: slim, curving up over the rump with a tuft (never a screen-filling slab)
   const tailPts = [
-    new THREE.Vector3(0, 3.1, -2.6), new THREE.Vector3(0.12, 3.95, -2.85),
-    new THREE.Vector3(0.55, 4.45, -2.5), new THREE.Vector3(1.05, 4.4, -1.9),
-    new THREE.Vector3(1.25, 4.05, -1.45)
+    new THREE.Vector3(0, 3.25, -2.95), new THREE.Vector3(0.1, 4.05, -3.25),
+    new THREE.Vector3(0.42, 4.55, -2.95), new THREE.Vector3(0.78, 4.62, -2.45),
+    new THREE.Vector3(0.95, 4.35, -2.05)
   ];
-  const tailCurve = new THREE.CatmullRomCurve3(tailPts);
-  const tail = new THREE.Mesh(new THREE.TubeGeometry(tailCurve, 28, 0.17, 10), bronze(BD));
+  const tail = new THREE.Mesh(
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(tailPts), 30, 0.085, 8), bronze(BD));
   tail.castShadow = true; g.add(tail);
-  // famous anatomy, tasteful bronze, polished by tourist hands
-  for (const sx of [-0.34, 0.34]) {
-    const ball = sph(0.42, BL, sx, 1.15, -2.35, 0.95, 1.2, 0.95);
-    ball.material = bronze(BL); g.add(ball);
-  }
+  ell(0.16, 0.3, 0.16, BD, 0.98, 4.18, -1.98);      // tuft
+  // famous anatomy, polished bright by tourist hands
+  for (const sx of [-0.3, 0.3]) ell(0.34, 0.44, 0.36, BL, sx, 1.28, -2.62);
   return g;
 }
 
@@ -261,9 +286,9 @@ export function buildWorld(scene) {
   refs.exchange = ex;
 
   // ---- Charging Bull statue plaza center ----
-  const statue = chargingBull(); statue.position.set(0, 0, 1.5); statue.rotation.y = 0.55; statue.scale.setScalar(1.22); scene.add(statue);
-  const stSign = sign("CHARGING BULL", 3.4, "#14100c", "#ffd27a", "WALL STREET");
-  stSign.position.set(0, 0.62, 5.1); scene.add(stSign);
+  const statue = chargingBull(); statue.position.set(0, 0, 1.5); statue.rotation.y = 1.25; statue.scale.setScalar(1.08); scene.add(statue);
+  const stSign = sign("CHARGING BULL", 2.6, "#14100c", "#ffd27a", "WALL STREET");
+  stSign.position.set(3.9, 0.55, 4.9); stSign.rotation.y = 0.4; scene.add(stSign);
   scene.add(cyl(3.6, 3.8, 0.16, 0x2c3140, 0, 0.08, 1.5, 36, 0.95, 0));
   solid(0, 1.5, 3.1);
   refs.statue = statue;
@@ -283,6 +308,32 @@ export function buildWorld(scene) {
     return g;
   }
   refs.bodega = shop(-19, -11.5, 9, 10, "#3a2f4a", "BODEGA", "#123d22", "#1d6b3a", "#f2ead8");
+  // bodega interior: AK behind the counter, grill, beer fridge, menu board
+  const bod = new THREE.Group(); bod.position.set(-19, 0, -11.2); scene.add(bod);
+  bod.add(box(7.6, 3.0, 0.25, 0x141c14, 0, 1.5, -0.5, 0.9, 0));
+  bod.add(box(4.6, 1.1, 0.9, 0x6a5136, -1.1, 0.55, 0.55, 0.7, 0.05));               // counter
+  bod.add(box(1.9, 0.14, 0.85, 0x22242e, -2.2, 1.18, 0.55, 0.4, 0.6));               // grill top
+  for (let i = 0; i < 5; i++) bod.add(sph(0.14, 0x8a5a34, -2.85 + i * 0.34, 1.3, 0.55, 1, 0.55, 1, 0.8, 0)); // chopped cheese on grill
+  for (let i = 0; i < 3; i++) bod.add(sph(0.17, 0xffd23e, -2.6 + i * 0.45, 1.36, 0.55, 1, 0.4, 1, 0.6, 0)); // melting cheese
+  const menu = sign("CHOPPED CHEESE", 3.6, "#14100c", "#ffd27a", "BACON EGG + CHEESE");
+  menu.position.set(-1.6, 3.15, 0.25); bod.add(menu);
+  // fridge with frozen Corona + Heineken
+  bod.add(box(1.7, 2.5, 0.85, 0xd8dee6, 2.75, 1.25, 0.35, 0.35, 0.4));
+  const fridgeGlass = box(1.45, 2.1, 0.08, 0x9fd4ff, 2.75, 1.3, 0.8, 0.12, 0.1);
+  fridgeGlass.material = new THREE.MeshStandardMaterial({ color: 0x9fd4ff, transparent: true, opacity: 0.28, roughness: 0.15 });
+  bod.add(fridgeGlass);
+  for (let row = 0; row < 3; row++) for (let i = 0; i < 4; i++) {
+    const green = (i + row) % 2 === 0;
+    bod.add(cyl(0.09, 0.1, 0.52, green ? 0x1d7a3a : 0xf2e6b8, 2.28 + i * 0.32, 0.75 + row * 0.62, 0.72, 10, 0.2, 0.05));
+    bod.add(cyl(0.045, 0.07, 0.18, green ? 0x1d7a3a : 0xf2e6b8, 2.28 + i * 0.32, 1.08 + row * 0.62, 0.72, 8, 0.2, 0.05));
+  }
+  const fridgeSign = sign("ICE COLD BEER", 2.2, "#0c2c4d", "#bfe2ff", "CORONA + HEINEKEN");
+  fridgeSign.position.set(2.75, 3.15, 0.55); bod.add(fridgeSign);
+  const ak = person(0x1d6b3a, 0x2a2f3a, 0xa8734a, 0x14100c);
+  ak.position.set(-2.7, 0, -0.1); bod.add(ak);
+  const akTag = sign("AK", 0.85, "#f2ead8", "#14100c");
+  akTag.position.set(0, 1.32, 0.3); ak.add(akTag);
+  refs.ak = ak;
   refs.pawn = shop(19, -11.5, 9, 10, "#4a3226", "PAWN SHOP", "#3d1414", "#8a2a2a", "#f2ead8");
   const pawnSub = sign("SHITCOINS → BITCOIN", 6.4, "#14100c", "#f7931a");
   pawnSub.position.set(19, 2.55, -11.3); scene.add(pawnSub);
@@ -335,23 +386,40 @@ export function buildWorld(scene) {
     solid(x, z, 1.7);
     return g;
   }
-  refs.pizza = vendorCart(-9, 9.5, Math.PI, cart(0xb03a2a, "#b03a2a", "#f2ead8", "PIZZA • 5,000 SATS", "#5a1408", (g) => {
-    const pie = cyl(0.62, 0.62, 0.09, 0xe8b45a, -0.6, 1.55, 0.1, 24, 0.8, 0); g.add(pie);
-    for (let i = 0; i < 7; i++) g.add(cyl(0.11, 0.11, 0.05, 0xa02818, -0.6 + Math.cos(i * 2.4) * 0.36, 1.62, 0.1 + Math.sin(i * 2.4) * 0.36, 12, 0.8, 0));
-    g.add(box(0.9, 0.12, 0.9, 0xd8c9a8, 0.75, 1.53, 0, 0.9, 0));
-  }), 0xf2ead8);
-  // Italian ices live in the pizza shop freezer case, not a separate cart
-  const freezer = new THREE.Group(); freezer.position.set(-6.1, 0, 9.5); freezer.rotation.y = Math.PI; scene.add(freezer);
-  freezer.add(box(2.0, 1.25, 1.0, 0xe8eef2, 0, 0.63, 0, 0.35, 0.25));
-  freezer.add(box(1.85, 0.5, 0.08, 0x9fd4ff, 0, 0.95, 0.52, 0.15, 0.1));
+  // Pizza shop storefront: building, counter with pies, ices freezer case inside
+  const pizzaShop = new THREE.Group(); pizzaShop.position.set(-9.5, 0, 11.6); pizzaShop.rotation.y = Math.PI; scene.add(pizzaShop);
+  pizzaShop.add(building(7.6, 6.2, 4.6, "#5a2e26", 0, -2.3));
+  pizzaShop.children[pizzaShop.children.length - 1].position.y = 3.1;
+  const pzSign = sign("PIZZA SHOP", 6.4, "#5a1408", "#ffffff", "SLICES + ITALIAN ICES");
+  pzSign.position.set(0, 4.35, 0.18); pizzaShop.add(pzSign);
+  const pzAwning = awning(6.6, "#b03a2a", "#f2ead8"); pzAwning.position.set(0, 3.55, 0.8); pizzaShop.add(pzAwning);
+  // open storefront: dark interior, glass counter, pies on display
+  pizzaShop.add(box(6.9, 3.1, 0.25, 0x1c1008, 0, 1.55, 0.02, 0.9, 0));
+  pizzaShop.add(box(3.6, 1.15, 0.95, 0x8a6a4a, -1.55, 0.58, 0.75, 0.7, 0.05));       // counter
+  pizzaShop.add(box(3.7, 0.75, 0.08, 0xbfe2ff, -1.55, 1.5, 1.18, 0.15, 0.1));        // glass front
+  pizzaShop.add(box(3.7, 0.09, 1.0, 0xd8c9a8, -1.55, 1.92, 0.75, 0.6, 0.05));
+  for (let pi = 0; pi < 3; pi++) {
+    const pie = cyl(0.52, 0.52, 0.08, 0xe8b45a, -2.7 + pi * 1.15, 2.0, 0.75, 24, 0.8, 0); pizzaShop.add(pie);
+    for (let i = 0; i < 6; i++) pizzaShop.add(cyl(0.1, 0.1, 0.05, 0xa02818,
+      -2.7 + pi * 1.15 + Math.cos(i * 2.4) * 0.3, 2.07, 0.75 + Math.sin(i * 2.4) * 0.3, 12, 0.8, 0));
+  }
+  pizzaShop.add(box(1.1, 2.6, 0.16, 0x2a1c10, 3.05, 1.3, 0.12, 0.6, 0.15));          // door
+  const pzWin = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.5), glowWin);
+  pzWin.position.set(1.75, 2.2, 0.16); pizzaShop.add(pzWin);
+  // Italian ices freezer case inside the shop, beside the counter
+  const freezer = new THREE.Group(); freezer.position.set(1.55, 0, 0.85); pizzaShop.add(freezer);
+  freezer.add(box(1.9, 1.2, 0.95, 0xe8eef2, 0, 0.6, 0, 0.35, 0.25));
+  freezer.add(box(1.75, 0.55, 0.08, 0x9fd4ff, 0, 0.92, 0.5, 0.15, 0.1));
   [0xff5a8a, 0xffd23e, 0x3ec6ff, 0x7dff9a].forEach((col, i) => {
-    freezer.add(cyl(0.17, 0.11, 0.36, 0xf2ead8, -0.66 + i * 0.44, 1.44, 0.1, 12, 0.7, 0));
-    freezer.add(sph(0.18, col, -0.66 + i * 0.44, 1.68, 0.1, 1, 0.75, 1, 0.5, 0));
+    freezer.add(cyl(0.16, 0.1, 0.34, 0xf2ead8, -0.63 + i * 0.42, 1.38, 0.08, 12, 0.7, 0));
+    freezer.add(sph(0.17, col, -0.63 + i * 0.42, 1.6, 0.08, 1, 0.75, 1, 0.5, 0));
   });
-  const iceSign = sign("ITALIAN ICES", 2.3, "#0c3d44", "#bfefff", "AT THE PIZZA SHOP");
-  iceSign.position.set(0, 2.35, 0.3); freezer.add(iceSign);
-  solid(-6.1, 9.5, 1.25);
-  refs.icesFreezer = freezer;
+  const iceSign = sign("ITALIAN ICES", 2.1, "#0c3d44", "#bfefff");
+  iceSign.position.set(0, 2.15, 0.35); freezer.add(iceSign);
+  const pizzaMan = person(0xf2ead8, 0x2a2f3a, 0x6e4526, 0xb03a2a);
+  pizzaMan.position.set(-1.55, 0, -0.35); pizzaShop.add(pizzaMan);
+  solid(-9.5, 11.2, 3.1); solid(-12.5, 11.2, 1.8); solid(-6.5, 11.2, 1.8);
+  refs.pizza = pizzaShop; refs.icesFreezer = freezer;
   refs.banana = vendorCart(12.5, 6.5, Math.PI + 0.5, cart(0xc9a227, "#c9a227", "#3a2c08", "BANANAS • 500 SATS", "#3a2c08", (g) => {
     for (let b = 0; b < 4; b++) for (let i = 0; i < 3; i++) {
       const ban = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.085, 8, 14, 2.0), mat(0xffd23e, 0.55, 0));
@@ -403,8 +471,39 @@ export function buildWorld(scene) {
   }
   solid(-10, 2.5, 1.6); refs.ceelo = ceelo;
 
-  // ---- miner heaters ----
-  const miners = new THREE.Group(); miners.position.set(-16, 0, 5.5); miners.rotation.y = 0.7; scene.add(miners);
+  // ---- Bitcoin mining facility storefront (west side, facing the plaza) ----
+  const mineShop = new THREE.Group(); mineShop.position.set(-23.5, 0, 0.5); mineShop.rotation.y = Math.PI / 2; scene.add(mineShop);
+  mineShop.add(building(8.4, 6.6, 4.8, "#26303e", 0, -2.4));
+  mineShop.children[mineShop.children.length - 1].position.y = 3.3;
+  const mineSign = sign("BITCOIN MINING", 7.2, "#14100c", "#f7931a", "MINERS + PARTS FOR BITCOIN");
+  mineSign.position.set(0, 5.15, 0.18); mineShop.add(mineSign);
+  const mineAwning = awning(7.4, "#f7931a", "#14100c"); mineAwning.position.set(0, 3.95, 0.8); mineShop.add(mineAwning);
+  mineShop.add(box(7.6, 3.4, 0.25, 0x0e141c, 0, 1.7, 0.02, 0.9, 0));                 // dark interior
+  // display window: different miners on shelves + parts
+  const minerModels = [[0x2c3140, 0xf7931a], [0xd8d8de, 0x2266aa], [0x1c1c22, 0x39d353], [0x8a5a20, 0xffd23e]];
+  minerModels.forEach(([bodyC, fanC], i) => {
+    const mx = -2.85 + i * 1.9;
+    mineShop.add(box(1.55, 0.95, 0.8, bodyC, mx, 1.15, 0.55, 0.45, 0.55));
+    const fan = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.07, 10, 24),
+      new THREE.MeshStandardMaterial({ color: fanC, emissive: fanC, emissiveIntensity: 0.8 }));
+    fan.position.set(mx, 1.18, 0.98); mineShop.add(fan);
+    mineShop.add(box(1.55, 0.5, 0.7, bodyC, mx, 2.15, 0.5, 0.45, 0.55));
+    const fan2 = fan.clone(); fan2.position.set(mx, 2.16, 0.88); fan2.scale.setScalar(0.7); mineShop.add(fan2);
+  });
+  mineShop.add(box(7.4, 0.1, 0.9, 0x39404f, 0, 0.62, 0.55, 0.5, 0.6));               // shelf
+  mineShop.add(box(7.4, 0.1, 0.85, 0x39404f, 0, 1.86, 0.52, 0.5, 0.6));
+  // parts counter: hashboards, fans, cables
+  mineShop.add(box(2.6, 0.95, 0.8, 0x39404f, 2.6, 0.48, 1.15, 0.6, 0.4));
+  for (let i = 0; i < 3; i++) {
+    const board = box(0.7, 0.5, 0.06, 0x1d6b3a, 1.85 + i * 0.75, 1.22, 1.15, 0.5, 0.3);
+    board.rotation.x = -0.35; mineShop.add(board);
+  }
+  const shopKeeper = person(0xf7931a, 0x2a2f3a, 0x8a5a34, 0x14100c);
+  shopKeeper.position.set(-3.2, 0, 0.9); mineShop.add(shopKeeper);
+  solid(-23.5, 0.5, 3.4); solid(-23.5, -3.2, 2.2); solid(-23.5, 4.2, 2.2);
+  refs.mineShop = mineShop;
+  // heater miners in a row in front of the mining store, bums warming hands
+  const miners = new THREE.Group(); miners.position.set(-19.6, 0, 0.5); miners.rotation.y = Math.PI / 2; scene.add(miners);
   for (let i = 0; i < 3; i++) {
     const m = box(1.5, 1.1, 1.9, 0x2c3140, (i - 1) * 1.85, 0.62, 0, 0.5, 0.6); miners.add(m);
     const fan = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.09, 10, 24),
@@ -414,11 +513,11 @@ export function buildWorld(scene) {
     hub.rotation.x = Math.PI / 2; miners.add(hub);
   }
   const heat = new THREE.PointLight(0xff8a3a, 16, 10, 1.9); heat.position.set(0, 1.2, 1.8); miners.add(heat);
-  const minerSign = sign("MINER HEATERS", 4.6, "#2c1408", "#ffb35c", "HOT HASH");
-  minerSign.position.set(0, 2.5, 0.6); miners.add(minerSign);
-  const bum1 = person(0x5a4a6a, 0x2a2a33, 0x6e4526, 0x333333); bum1.position.set(-14.6, 0, 7.6); bum1.rotation.y = -2.4; scene.add(bum1);
-  const bum2 = person(0x4a5a3a, 0x2a2a33, 0xa8734a, null); bum2.position.set(-17.6, 0, 7.4); bum2.rotation.y = 2.7; scene.add(bum2);
-  solid(-16, 5.5, 2.4); refs.miners = miners;
+  const minerSign = sign("MINER HEATERS", 3.4, "#2c1408", "#ffb35c", "HOT HASH");
+  minerSign.position.set(0, 2.2, 0.6); miners.add(minerSign);
+  const bum1 = person(0x5a4a6a, 0x2a2a33, 0x6e4526, 0x333333); bum1.position.set(-17.9, 0, -1.6); bum1.rotation.y = -1.9; scene.add(bum1);
+  const bum2 = person(0x4a5a3a, 0x2a2a33, 0xa8734a, null); bum2.position.set(-17.9, 0, 2.6); bum2.rotation.y = -1.2; scene.add(bum2);
+  solid(-19.6, 0.5, 2.0); refs.miners = miners;
 
   // ---- subway entrance ----
   const sub = new THREE.Group(); sub.position.set(-20, 0, 11); sub.rotation.y = 0.5; scene.add(sub);
@@ -434,6 +533,32 @@ export function buildWorld(scene) {
   subSign.position.set(0, 3.5, 1.2); sub.add(subSign);
   sub.add(cyl(0.07, 0.07, 3.4, 0x1d6b3a, 0, 1.7, 1.2, 8, 0.5, 0.5));
   solid(-20, 11, 2.4); refs.subway = sub;
+  // east subway entrance (other side of the hood) — the train runs between them
+  const subE = new THREE.Group(); subE.position.set(24.5, 0, 12.5); subE.rotation.y = -0.5; scene.add(subE);
+  subE.add(box(4.6, 0.5, 3.4, 0x232733, 0, 0.25, 0, 0.95, 0));
+  for (let i = 0; i < 4; i++) subE.add(box(3.6, 0.22, 0.7, 0x39404f, 0, 0.12 + i * 0.01, 1.3 - i * 0.62, 0.95, 0));
+  subE.add(box(3.6, 1.6, 0.2, 0x0a0c12, 0, 0.8, -1.55, 1, 0));
+  for (const sd of [-1, 1]) subE.add(cyl(0.06, 0.06, 3.2, 0x1d6b3a, sd * 2.1, 1.6, 1.2, 8, 0.5, 0.5));
+  const subESign = sign("SUBWAY", 3.2, "#0c2c18", "#7dff9a", "BTC TRAIN");
+  subESign.position.set(0, 3.5, 1.2); subE.add(subESign);
+  subE.add(cyl(0.07, 0.07, 3.4, 0x1d6b3a, 0, 1.7, 1.2, 8, 0.5, 0.5));
+  solid(24.5, 12.5, 2.4); refs.subwayEast = subE;
+  // BTC train (hidden until a subway ride)
+  const train = new THREE.Group();
+  train.add(box(11, 2.6, 2.7, 0x9aa4b5, 0, 1.9, 0, 0.35, 0.7));
+  train.add(box(11.05, 0.5, 2.72, 0xf7931a, 0, 1.15, 0, 0.4, 0.4));
+  for (let i = 0; i < 6; i++) {
+    const win = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 0.95), glowWin);
+    win.position.set(-4.4 + i * 1.78, 2.25, 1.37); train.add(win);
+    const win2 = win.clone(); win2.position.z = -1.37; win2.rotation.y = Math.PI; train.add(win2);
+  }
+  const trainSign = sign("BTC TRAIN", 3.4, "#0c2c18", "#7dff9a");
+  trainSign.position.set(0, 3.55, 1.2); train.add(trainSign);
+  for (const wx of [-4.2, -2.6, 2.6, 4.2]) for (const wz of [-1.05, 1.05]) {
+    const wheel = cyl(0.42, 0.42, 0.24, 0x14161c, wx, 0.42, wz, 16, 0.7, 0.4);
+    wheel.rotation.x = Math.PI / 2; train.add(wheel);
+  }
+  train.visible = false; scene.add(train); refs.train = train;
 
   // ---- streetball court (east) ----
   const court = new THREE.Group(); scene.add(court);
@@ -500,13 +625,13 @@ export function buildWorld(scene) {
   ];
   yonk.add(cyl(0.07, 0.09, 3.8, 0x39404f, 0, 1.9, 0, 10, 0.4, 0.7));
   for (const [text, bg, fg, y, ry] of signDefs) {
-    const s = sign(text, 3.6, bg, fg); s.position.set(0, y, 0); s.rotation.y = ry; yonk.add(s);
+    const s = sign(text, 2.9, bg, fg); s.position.set(0, y, 0); s.rotation.y = ry; yonk.add(s);
   }
-  const loxSub = sign("JADAKISS • STYLES P • SHEEK LOUCH", 4.6, "#0c2c18", "#c8ffd8");
+  const loxSub = sign("JADAKISS • STYLES P • SHEEK LOUCH", 3.7, "#0c2c18", "#c8ffd8");
   loxSub.position.set(0, 1.62, 0); loxSub.rotation.y = 0.9; yonk.add(loxSub);
   solid(-19, 14.5, 0.5);
   // pitbull statue on a plinth with gold chain collar + flowers
-  const pit = new THREE.Group(); pit.position.set(-15.8, 0, 14.8); pit.rotation.y = 0.8; scene.add(pit);
+  const pit = new THREE.Group(); pit.position.set(-15.8, 0, 14.8); pit.rotation.y = 0.8; pit.scale.setScalar(0.8); scene.add(pit);
   pit.add(cyl(1.05, 1.25, 0.7, 0x3a3f4a, 0, 0.35, 0, 20, 0.9, 0.05));
   const pitBody = sph(0.62, 0x6a6f7a, 0, 1.25, -0.1, 0.85, 0.9, 1.35, 0.45, 0.55); pit.add(pitBody);
   pit.add(sph(0.42, 0x767c88, 0, 1.72, 0.72, 1, 0.92, 1, 0.45, 0.55));
@@ -571,7 +696,7 @@ export function buildWorld(scene) {
   scene.add(building(10, 10, 6, "#2c2a42", 17, 24.5));
 
   // lamps
-  for (const [x, z] of [[-7, -6], [7, -6], [-13, 10], [13, 11], [-24, 2], [24, -4], [3.4, 12.5], [-19, -6], [16, -6]])
+  for (const [x, z] of [[-7, -6], [7, -6], [-13, 10], [13, 11], [-24, 2], [24, -4], [5.8, 12.5], [-15.5, -6], [16, -6]])
     scene.add(lamp(x, z));
 
   // ---- taxi on the south street ----
@@ -676,7 +801,7 @@ export function buildWorld(scene) {
   touristFits.forEach(([shirt, pants, skin], i) => {
     const front = i < 4, k = i % 4;
     const guy = person(shirt, pants, skin, i % 3 ? 0xf2ead8 : null);
-    const bx = front ? -1.6 + k * 0.4 : 1.8 - k * 0.35;
+    const bx = front ? 2.6 + k * 0.35 : 1.8 - k * 0.35;
     const bz = front ? 5.4 + k * 1.15 : -4.6 - k * 1.15;
     guy.position.set(bx, 0, bz);
     guy.rotation.y = front ? Math.PI : 0;
@@ -697,6 +822,118 @@ export function buildWorld(scene) {
   underFlash.position.set(-0.35, 1.58, 0.38); under.add(underFlash);
   scene.add(under);
   refs.tourists.push({ guy: under, flash: underFlash, bx: 0.55, bz: -2.55, front: false, phase: 9 });
+
+  // ---- shell game crate (three shells, one ball) ----
+  const shellG = new THREE.Group(); shellG.position.set(6.5, 0, 9.8); shellG.rotation.y = Math.PI; scene.add(shellG);
+  shellG.add(box(2.6, 0.85, 1.5, 0x8a6a3a, 0, 0.43, 0, 0.9, 0));                    // crate
+  shellG.add(box(2.85, 0.1, 1.7, 0x2e5c2e, 0, 0.9, 0, 0.85, 0));                    // felt top
+  for (const sd of [-1, 1]) shellG.add(box(2.6, 0.12, 0.12, 0x6a4a26, 0, 0.2, sd * 0.72, 0.9, 0));
+  const shells = [];
+  for (let i = 0; i < 3; i++) {
+    const shell = new THREE.Group();
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.34, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2),
+      mat(0xc9a86a, 0.45, 0.35));
+    dome.castShadow = true; shell.add(dome);
+    const knob = sph(0.09, 0x8a5a20, 0, 0.36, 0, 1, 1, 1, 0.4, 0.5); shell.add(knob);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.035, 8, 24), mat(0x8a5a20, 0.4, 0.5));
+    rim.rotation.x = Math.PI / 2; rim.position.y = 0.02; shell.add(rim);
+    shell.position.set(-0.85 + i * 0.85, 0.95, 0);
+    shellG.add(shell); shells.push(shell);
+  }
+  const shellBall = sph(0.16, 0xff3a3a, 0, 1.08, 0, 1, 1, 1, 0.4, 0.1);
+  shellG.add(shellBall);
+  const shellGuy = person(0x7a2a6a, 0x222222, 0x6e4526, 0xffd23e);
+  shellGuy.position.set(0, 0, -1.25); shellGuy.rotation.y = 0; shellG.add(shellGuy);
+  const shellSign = sign("SHELL GAME", 1.9, "#2c1408", "#ffd27a", "FIND THE BALL");
+  shellSign.position.set(0, 3.0, -1.7); shellG.add(shellSign);
+  solid(6.5, 9.8, 1.6);
+  refs.shellGame = { group: shellG, shells, ball: shellBall, guy: shellGuy };
+
+  // ---- traffic light over the south street (cars stop on red) ----
+  const tl = new THREE.Group(); tl.position.set(3.2, 0, 14.6); scene.add(tl);
+  tl.add(cyl(0.09, 0.12, 5.6, 0x2c3140, 0, 2.8, 0, 10, 0.5, 0.6));
+  const arm = cyl(0.06, 0.06, 4.6, 0x2c3140, 0, 5.5, 2.2, 8, 0.5, 0.6);
+  arm.rotation.x = Math.PI / 2; tl.add(arm);
+  tl.add(box(0.55, 1.5, 0.45, 0x14161c, 0, 4.55, 4.3, 0.6, 0.3));
+  const tlLights = {};
+  [["red", 0xff2a2a, 5.05], ["yellow", 0xffd23e, 4.55], ["green", 0x39d353, 4.05]].forEach(([name, col, y]) => {
+    const bulb = new THREE.Mesh(new THREE.CircleGeometry(0.17, 16),
+      new THREE.MeshBasicMaterial({ color: 0x222222 }));
+    bulb.position.set(0, y, 4.54); tl.add(bulb);
+    const bulb2 = bulb.clone(); bulb2.position.z = 4.06; bulb2.rotation.y = Math.PI; tl.add(bulb2);
+    tlLights[name] = { bulbs: [bulb, bulb2], color: col };
+  });
+  solid(3.2, 14.6, 0.4);
+  refs.traffic = tlLights;
+  // crosswalk stripes under the light
+  for (let i = 0; i < 5; i++) scene.add(box(0.55, 0.02, 6.4, 0xd8dee6, 1.4 + i * 0.95, 0.09, 17.5, 0.9, 0));
+
+  // ---- YONKERS welcome sign over the south entrance ----
+  const yonkSign = sign("YONKERS", 7.5, "#14100c", "#ffd27a", "BITCOIN BULL HOOD");
+  yonkSign.position.set(0, 5.6, 21.5); yonkSign.rotation.y = Math.PI; scene.add(yonkSign);
+  for (const sd of [-1, 1]) scene.add(cyl(0.09, 0.11, 5.6, 0x39404f, sd * 3.4, 2.8, 21.5, 10, 0.4, 0.7));
+
+  // ---- telephone poles with sneakers hanging on the wires ----
+  refs.sneakers = [];
+  const poleXs = [-17, 7.5, 21];
+  for (const px of poleXs) {
+    const pole = new THREE.Group(); pole.position.set(px, 0, 14.2); scene.add(pole);
+    pole.add(cyl(0.11, 0.15, 7.6, 0x4a3826, 0, 3.8, 0, 10, 0.9, 0));
+    pole.add(box(2.6, 0.14, 0.14, 0x4a3826, 0, 7.15, 0, 0.9, 0));
+    pole.add(box(2.0, 0.12, 0.12, 0x4a3826, 0, 6.55, 0, 0.9, 0));
+    solid(px, 14.2, 0.4);
+  }
+  for (let wI = 0; wI < 2; wI++) {
+    for (const wy of [7.15, 6.55]) {
+      const wirePts = [];
+      for (let i = 0; i <= 20; i++) {
+        const t = i / 20;
+        wirePts.push(new THREE.Vector3(poleXs[wI] + t * (poleXs[wI+1]-poleXs[wI]), wy - Math.sin(t * Math.PI) * 0.85, 14.2));
+      }
+      const wire = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(wirePts), 32, 0.025, 5),
+        mat(0x14161c, 0.7, 0.2));
+      scene.add(wire);
+    }
+    // sneaker pair hanging by the laces mid-wire
+    const pair = new THREE.Group();
+    const sx = poleXs[wI] + 6 + wI * 3, sy = 7.15 - Math.sin(((6 + wI * 3) / (poleXs[wI+1]-poleXs[wI])) * Math.PI) * 0.85;
+    pair.position.set(sx, sy, 14.2);
+    const shoeCols = [0xff5a5a, 0x3ec6ff];
+    for (const sd of [-1, 1]) {
+      const shoe = new THREE.Group(); shoe.position.set(sd * 0.22, -0.85, 0); shoe.rotation.z = sd * 0.35;
+      shoe.add(box(0.2, 0.16, 0.52, shoeCols[wI], 0, 0, 0.05, 0.8, 0));
+      shoe.add(box(0.22, 0.07, 0.56, 0xf2ead8, 0, -0.11, 0.05, 0.8, 0));
+      shoe.add(box(0.2, 0.22, 0.2, shoeCols[wI], 0, 0.1, -0.16, 0.8, 0));
+      pair.add(shoe);
+      pair.add(cyl(0.015, 0.015, 0.8, 0xf2ead8, sd * 0.1, -0.42, 0, 5, 0.9, 0));
+    }
+    scene.add(pair); refs.sneakers.push(pair);
+  }
+
+  // ---- apartment basket on a string (fire-escape building, west) ----
+  const basketG = new THREE.Group(); basketG.position.set(-24.6, 0, -1.2); scene.add(basketG);
+  const winGlow = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.5), glowWin);
+  winGlow.position.set(-0.6, 7.4, 0); winGlow.rotation.y = Math.PI / 2; basketG.add(winGlow);
+  const basket = new THREE.Group(); basketG.add(basket);
+  basket.add(box(0.85, 0.5, 0.65, 0xa8734a, 0, 0, 0, 0.9, 0));
+  basket.add(box(0.95, 0.1, 0.75, 0x8a5a34, 0, 0.28, 0, 0.9, 0));
+  const bag = box(0.55, 0.62, 0.42, 0xf2ead8, 0, 0.45, 0, 0.9, 0); bag.visible = false; basket.add(bag);
+  const stringMesh = cyl(0.018, 0.018, 1, 0xf2ead8, 0, 0, 0, 5, 0.9, 0); basketG.add(stringMesh);
+  const deliveryKid = person(0xff8a3a, 0x2266aa, 0x8a5a34, 0xb03a2a);
+  deliveryKid.scale.setScalar(0.82); deliveryKid.position.set(1.5, 0, 0.9); deliveryKid.rotation.y = -1.2;
+  basketG.add(deliveryKid);
+  refs.basket = { group: basketG, basket, bag, stringMesh, kid: deliveryKid, topY: 6.9, botY: 1.15 };
+
+  // ---- cops on patrol (respectful, stylized) ----
+  refs.cops = [];
+  for (let i = 0; i < 2; i++) {
+    const cop = person(0x1c2a4a, 0x141c2e, i ? 0x8a5a34 : 0xf2c9a0, 0x141c2e);
+    const badge = sph(0.07, 0xffd23e, -0.14, 1.32, 0.24, 1, 1, 0.5, 0.3, 0.8); cop.add(badge);
+    cop.add(box(0.5, 0.09, 0.34, 0x14100c, 0, 0.82, 0, 0.7, 0.1));   // duty belt
+    cop.position.set(i ? 26 : -26, 0, 13.5);
+    scene.add(cop);
+    refs.cops.push({ guy: cop, mode: "wait", t: 18 + i * 26, x: cop.position.x, z: 13.5, tx: 0, tz: 0, targetName: "" });
+  }
 
   return refs;
 }
