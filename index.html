@@ -16,7 +16,11 @@
   <a href="https://oogabooga.land/" rel="noopener noreferrer" referrerpolicy="no-referrer">Return to Ooga Booga Land</a>
 </header>
 <main>
-  <canvas id="hood" width="1280" height="800" aria-label="Bitcoin Bull Hood, an explorable Wall Street alley world"></canvas>
+  <div id="stage">
+    <canvas id="hood" width="1280" height="800" aria-label="Bitcoin Bull Hood, an explorable Wall Street alley world"></canvas>
+    <div id="hud" aria-live="polite"></div>
+    <div id="prompt" aria-live="polite"></div>
+  </div>
   <p id="status" role="status" aria-live="polite"></p>
   <div class="controls">
     <div class="pad" aria-label="Walk controls">
@@ -27,7 +31,9 @@
       <span></span><button data-dir="down" aria-label="Walk down">▼</button><span></span>
     </div>
     <button id="roll" class="roll">🎲 Roll Cee-lo Dice (10 bananas)</button>
-    <p class="keys">Keyboard: arrows or WASD to walk, E or Space to talk. Tap the world to talk too.</p>
+    <button id="guide" class="guide">🧭 Guide to Next Spot</button>
+    <button id="fullscreen" class="guide">⛶ Full Screen</button>
+    <p class="keys">Keyboard: arrows or WASD to walk, E or Space to talk, G for guide. On phone, tap where you want to walk, or tap a spot to walk there and talk.</p>
   </div>
   <section class="about">
     <h2>What is here</h2>

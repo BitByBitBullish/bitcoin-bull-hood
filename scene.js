@@ -10,13 +10,14 @@
     var b = Math.min(255, Math.round((n & 255) * f));
     return "rgb(" + r + "," + g + "," + b + ")";
   }
-  function makeView(camX, camY, zoom) {
+  function makeView(camX, camY, zoom, viewW, viewH) {
     var s = 10.9 * (zoom || 1);
+    var vw = viewW || W, vh = viewH || H;
     return {
-      s: s,
+      s: s, vw: vw, vh: vh,
       p: function (x, y, z) {
         var dx = x - camX, dy = y - camY;
-        return [W / 2 + (dx - dy) * 0.866 * s, H * 0.50 + (dx + dy) * 0.5 * s - (z || 0) * s];
+        return [vw / 2 + (dx - dy) * 0.866 * s, vh * 0.54 + (dx + dy) * 0.5 * s - (z || 0) * s];
       }
     };
   }
@@ -42,7 +43,11 @@
     g.line(x - w * 0.45, y - h, x - w * 0.45, y + h, color, Math.max(2, size * 0.09));
     g.line(x + w * 0.05, y - h, x + w * 0.05, y + h, color, Math.max(2, size * 0.09));
   }
+  var signFocus = null;
   function sign(g, v, x, y, z, text, bg, fg, size) {
+    // Declutter: small signs only show when you are in that section.
+    if (signFocus && size && size <= 13 && Math.hypot(x - signFocus.x, y - signFocus.y) > 17) return;
+    if (signFocus && size && size <= 15 && Math.hypot(x - signFocus.x, y - signFocus.y) > 25) return;
     var p = v.p(x, y, z);
     g.text(text, p[0], p[1], size || 15, fg || "#fff7e0", "center", "bold", bg || "rgba(10,10,16,0.82)");
   }
@@ -477,25 +482,26 @@
   }
   function draw(g, state) {
     var t = state.t || 0;
-    var v = makeView(state.camX || 0, state.camY || 0, state.zoom || 1);
+    signFocus = state.player || null;
+    var v = makeView(state.camX || 0, state.camY || 0, state.zoom || 1, state.viewW, state.viewH); var VW = v.vw, VH = v.vh;
     // sky
-    g.rect(0, 0, W, H, "#0a0e1c");
-    g.rect(0, 0, W, H * 0.42, "#101830");
-    g.rect(0, H * 0.30, W, H * 0.16, "#1a2440");
+    g.rect(0, 0, VW, VH, "#0a0e1c");
+    g.rect(0, 0, VW, VH * 0.42, "#101830");
+    g.rect(0, VH * 0.30, VW, VH * 0.16, "#1a2440");
     // stars + moon
     for (var i = 0; i < 90; i++) {
-      var sx = (i * 173) % W, sy = (i * 97) % 300;
+      var sx = (i * 173) % Math.max(1, VW), sy = (i * 97) % Math.max(60, VH * 0.38);
       g.circle(sx, sy, (i % 3) * 0.7 + 0.8, "rgba(230,238,255," + (0.35 + 0.4 * Math.abs(Math.sin(t + i))) + ")");
     }
-    g.circle(1135, 92, 58, "rgba(255,240,200,0.14)");
-    g.circle(1135, 92, 38, "#f5ead0");
-    g.circle(1122, 82, 7, "#ddd0b2"); g.circle(1148, 104, 5, "#ddd0b2");
+    g.circle(VW - 145, 92, 58, "rgba(255,240,200,0.14)");
+    g.circle(VW - 145, 92, 38, "#f5ead0");
+    g.circle(VW - 158, 82, 7, "#ddd0b2"); g.circle(VW - 132, 104, 5, "#ddd0b2");
     // distant skyline silhouettes
-    for (var bIdx = 0; bIdx < 16; bIdx++) {
+    for (var bIdx = 0; bIdx < Math.ceil(VW / 84) + 1; bIdx++) {
       var bw = 46 + (bIdx * 37) % 50, bh = 90 + (bIdx * 61) % 170, bx = bIdx * 84 - 20;
-      g.rect(bx, 360 - bh, bw, bh, "#141c30");
+      g.rect(bx, VH * 0.45 - bh, bw, bh, "#141c30");
       for (var wy = 0; wy < 6; wy++) for (var wx = 0; wx < 3; wx++)
-        if ((bIdx + wy * 3 + wx) % 3 === 0) g.rect(bx + 8 + wx * 14, 360 - bh + 12 + wy * 24, 7, 10, "rgba(255,190,90,0.75)");
+        if ((bIdx + wy * 3 + wx) % 3 === 0) g.rect(bx + 8 + wx * 14, VH * 0.45 - bh + 12 + wy * 24, 7, 10, "rgba(255,190,90,0.75)");
     }
     // ground island slab
     box(g, v, -31, -21, -2.2, 62, 42, 2.2, "#232936", { top: "#2e3542" });
@@ -595,14 +601,14 @@
     });
     person(g, v, 8.4, 8.8, "#6e4526", "#3a7bd5", "#2a2e33", "#f0ead8", Math.sin(t * 2.6) * 0.05);
     // water seller
-    cart(g, v, -3.5, 12.6, "#2fae8f", "ICE COLD WATER", "BTC ONLY, NO FIAT");
+    cart(g, v, -3.5, 8.6, "#2fae8f", "ICE COLD WATER", "BTC ONLY, NO FIAT");
     for (var wb = 0; wb < 4; wb++) {
-      var wp3 = v.p(-4.1 + wb * 0.42, 12.6, 1.9);
+      var wp3 = v.p(-4.1 + wb * 0.42, 8.6, 1.9);
       g.rect(wp3[0] - 5, wp3[1] - 16, 10, 26, "rgba(120,200,255,0.92)");
       g.rect(wp3[0] - 3, wp3[1] - 21, 6, 6, "#1d5b8f");
     }
-    person(g, v, -1.6, 13.0, "#8a5a3b", "#2fae8f", "#2e2a33", "#22262f", Math.sin(t * 3.4) * 0.07);
-    sign(g, v, -1.6, 13.9, 3.6, "WATER! WATER!", "rgba(10,10,16,0.85)", "#9fdcff", 12);
+    person(g, v, -1.6, 9.0, "#8a5a3b", "#2fae8f", "#2e2a33", "#22262f", Math.sin(t * 3.4) * 0.07);
+    sign(g, v, -1.6, 9.9, 3.6, "WATER! WATER!", "rgba(10,10,16,0.85)", "#9fdcff", 12);
 
     // Jamie Miner, wandering loosie seller
     var jx = state.jamie ? state.jamie.x : 12.5, jy = state.jamie ? state.jamie.y : 12.8;
@@ -616,47 +622,90 @@
 
     // taxi driving the street
     var taxiX = ((t * 4.2) % 68) - 34;
-    if (taxiX > -33 && taxiX < 33) taxi(g, v, taxiX, 12.3, t);
+    if (taxiX > -33 && taxiX < 33) taxi(g, v, taxiX, 13.9, t);
     // parked cab west
-    taxi(g, v, -26.5, 15.2, t);
+    taxi(g, v, -26.5, 14.6, t);
 
     // lamps
-    [[-20, 9.8], [-6, 9.8], [8, 9.8], [22, 9.8], [-20, -5], [20, -5], [0, 6.8]].forEach(function (o) { lamp(g, v, o[0], o[1], t); });
+    [[-20, 9.8], [-6, 9.8], [8, 9.8], [22, 9.8], [-20, -5], [20, -5], [3.8, 6.9]].forEach(function (o) { lamp(g, v, o[0], o[1], t); });
     // trash cans + hydrant, hood details
     [[-18.5, 9.6], [15, 9.6], [-5.5, 5.8]].forEach(function (o) {
       box(g, v, o[0] - 0.4, o[1] - 0.4, 0, 0.8, 0.8, 1.15, "#3f4a42", { top: "#55645a" });
     });
     box(g, v, 4.6, 9.4, 0, 0.55, 0.55, 0.95, "#c23b2e", { top: "#e4574a" });
 
+    // guide marker to next unvisited spot
+    if (state.guide && state.player) {
+      var gp = v.p(state.guide.x, state.guide.y, 0.08);
+      var pulse2 = 1 + Math.sin(t * 5) * 0.12;
+      g.ellipse(gp[0], gp[1], 46 * pulse2, 23 * pulse2, null, "#39d353", 5);
+      g.ellipse(gp[0], gp[1], 30 * pulse2, 15 * pulse2, null, "rgba(57,211,83,0.55)", 3);
+      sign(g, v, state.guide.x, state.guide.y, 5.1 + Math.sin(t * 5) * 0.18, "▼ " + state.guide.name.toUpperCase(), "rgba(8,50,22,0.94)", "#c8ffd8", 14);
+    }
     // player
     if (state.player) bullAvatar(g, v, state.player.x, state.player.y, t, state.player.moving);
 
     // speech bubble
     if (state.speech) {
       var sp2 = v.p(state.speech.x, state.speech.y, 4.6);
-      g.text(state.speech.text, sp2[0], sp2[1], 16, "#14100c", "center", "bold", "rgba(255,250,235,0.96)");
+      var words = String(state.speech.text).split(" "), lines = [], cur = "";
+      words.forEach(function (w) {
+        if ((cur + " " + w).trim().length > 44 && cur) { lines.push(cur); cur = w; }
+        else cur = (cur + " " + w).trim();
+      });
+      if (cur) lines.push(cur);
+      lines = lines.slice(0, 5);
+      var bw2 = Math.min(VW - 24, 430), bh2 = lines.length * 21 + 18;
+      var bx2 = Math.max(12, Math.min(VW - bw2 - 12, sp2[0] - bw2 / 2));
+      var by2 = Math.max(12, sp2[1] - bh2 - 8);
+      g.rect(bx2, by2, bw2, bh2, "rgba(255,250,235,0.97)", "#8a6a2a", 2);
+      lines.forEach(function (ln, li) {
+        g.text(ln, bx2 + bw2 / 2, by2 + 20 + li * 21, 15, "#14100c", "center", "bold");
+      });
     }
     // vignette
-    g.rect(0, H - 26, W, 26, "rgba(0,0,0,0.35)");
+    g.rect(0, VH - 26, VW, 26, "rgba(0,0,0,0.35)");
   }
   var PLACES = [
     { x: 0, y: 3.4, r: 5.2, name: "Charging Bull", say: "Charging Bull says: number go up. BTC" },
-    { x: 0, y: -8.5, r: 6.5, name: "Bitcoin Stock Exchange", say: "Bitcoin Stock Exchange. Bitcoin only, no fiat inside." },
-    { x: 8.8, y: -6.2, r: 3.4, name: "Trading Desk Cave", say: "Trading desk cave. Charts on the wall, hands of diamond." },
-    { x: -21.7, y: 4.2, r: 4.2, name: "Bodega", say: "Bodega: bananas, coffee, and sats accepted." },
-    { x: 21.2, y: 4.2, r: 4.2, name: "Pawn Shop", say: "Pawn shop: dump your shitcoins, leave with Bitcoin." },
+    { x: 0, y: -5.6, r: 4.6, name: "Bitcoin Stock Exchange", say: "Bitcoin Stock Exchange. Bitcoin only, no fiat inside." },
+    { x: 8.8, y: -5.2, r: 3.2, name: "Trading Desk Cave", say: "Trading desk cave. Charts on the wall, hands of diamond." },
+    { x: -21.7, y: 4.6, r: 3.8, name: "Bodega", say: "Bodega: bananas, coffee, and sats accepted." },
+    { x: 21.2, y: 4.6, r: 3.8, name: "Pawn Shop", say: "Pawn shop: dump your shitcoins, leave with Bitcoin." },
     { x: -13.5, y: 6.4, r: 4.4, name: "Miner Heaters", say: "Miner heaters. Warm hands, hot hash, honest work." },
-    { x: 12.2, y: 5.6, r: 3.6, name: "Banana Seller", say: "Fresh bananas! Pay in Bitcoin, eat like a king." },
-    { x: -20.5, y: 10.2, r: 3.8, name: "Subway", say: "Subway: BTC train to the moon, next stop everywhere." },
+    { x: 12.2, y: 6.4, r: 3.4, name: "Banana Seller", say: "Fresh bananas! Pay in Bitcoin, eat like a king." },
+    { x: -17.9, y: 10.7, r: 3.4, name: "Subway", say: "Subway: BTC train to the moon, next stop everywhere." },
     { x: 18.5, y: 8.0, r: 4.6, name: "Streetball", say: "Streetball. Winner stays, loser buys pizza in sats." },
     { x: -8.5, y: 9.4, r: 3.4, name: "Pizza Slices", say: "Pizza slices, 5,000 sats. Best slice in the hood." },
     { x: 6.5, y: 9.6, r: 3.4, name: "Italian Ices", say: "Italian ices. Buy with Bitcoin, brain freeze free." },
-    { x: -3.5, y: 13.8, r: 3.4, name: "Water Seller", say: "Ice cold water! Bitcoin only, no fiat." },
-    { x: 23.5, y: -11.5, r: 5.5, name: "Yankee Stadium", say: "Yankee Stadium, right here in the hood. Play ball!" },
+    { x: -3.5, y: 9.8, r: 3.2, name: "Water Seller", say: "Ice cold water! Bitcoin only, no fiat." },
+    { x: 23.5, y: -10.6, r: 4.8, name: "Yankee Stadium", say: "Yankee Stadium, right here in the hood. Play ball!" },
     { x: -21.5, y: -8.5, r: 4.6, name: "Chart Graffiti", say: "Chart graffiti says number go up. It has never lied." },
     { x: -9.2, y: 4.8, r: 3.9, name: "Cee-lo Dice", say: "Cee-lo dice. 4-5-6 instant win, triples beat points, 1-2-3 instant lose. Bananas only.", dice: true },
-    { x: -20.5, y: 10.8, r: 4.4, name: "Yonkers Corner", say: "Yonkers corner. DMX Way, Mary J. Blige Blvd, The LOX corner. Jadakiss, Styles P, Sheek Louch. Yonkers raised them, the hood salutes them. The pitbull statue and dog house are a respectful tribute to DMX. Rest in peace." },
+    { x: -23.4, y: 10.9, r: 4.0, name: "Yonkers Corner", say: "Yonkers corner. DMX Way, Mary J. Blige Blvd, The LOX corner. Jadakiss, Styles P, Sheek Louch. Yonkers raised them, the hood salutes them. The pitbull statue and dog house are a respectful tribute to DMX. Rest in peace." },
     { x: 18, y: -8.2, r: 4.6, name: "Bull Mural", say: "Bitcoin Bull Hood mural. No shitcoins past this wall." }
   ];
-  root.HoodScene = { draw: draw, W: W, H: H, PLACES: PLACES };
+  var SOLIDS = [
+    { x1: -11.5, y1: -17.5, x2: 11.5, y2: -6.7 },   // exchange + steps
+    { x1: -3.6, y1: -1.0, x2: 4.3, y2: 2.6 },       // charging bull plinth
+    { x1: -25.8, y1: -0.8, x2: -17.7, y2: 3.6 },    // bodega
+    { x1: 17.2, y1: -0.8, x2: 25.3, y2: 3.6 },       // pawn shop
+    { x1: -11.6, y1: 1.2, x2: -6.8, y2: 4.5 },       // dice table
+    { x1: -27.0, y1: 5.6, x2: -19.7, y2: 9.5 },      // Yonkers records
+    { x1: -23.0, y1: 6.8, x2: -17.9, y2: 9.7 },      // subway entrance rails
+    { x1: -26.8, y1: -11.3, x2: -16.2, y2: -9.6 },   // graffiti wall
+    { x1: 13.2, y1: -10.8, x2: 22.8, y2: -9.1 },     // mural wall
+    { x1: 17.8, y1: -18.3, x2: 29.3, y2: -12.2 },    // Yankee Stadium
+    { x1: -29.3, y1: -19.3, x2: -21.7, y2: -12.7 },  // back west building
+    { x1: 23.2, y1: -19.8, x2: 30.3, y2: -13.2 },    // back east building
+    { x1: -29.8, y1: -4.3, x2: -23.7, y2: 2.3 },     // west building
+    { x1: 10.1, y1: 4.0, x2: 12.9, y2: 5.7 },        // banana cart
+    { x1: -9.9, y1: 7.4, x2: -7.1, y2: 9.1 },        // pizza cart
+    { x1: 5.1, y1: 7.6, x2: 7.9, y2: 9.3 },          // ices cart
+    { x1: -4.9, y1: 7.8, x2: -2.1, y2: 9.5 },        // water cart
+    { x1: -17.5, y1: 3.9, x2: -9.6, y2: 6.1 },       // miner heaters
+    { x1: -17.0, y1: 11.3, x2: -13.4, y2: 14.0 },    // DMX dog house
+    { x1: 21.9, y1: 4.5, x2: 23.1, y2: 11.5 }         // streetball hoop pole side
+  ];
+  root.HoodScene = { draw: draw, W: W, H: H, PLACES: PLACES, SOLIDS: SOLIDS };
 })(typeof window !== "undefined" ? window : globalThis);

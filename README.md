@@ -12,9 +12,13 @@ shitcoins. Bitcoin only.
 
 Play: https://bitbybitbullish.github.io/bitcoin-bull-hood/
 
-Walk with arrow keys, WASD, or the on-screen pad. Talk at every spot with E,
-Space, the Talk button, or tapping the world. Find all 18 spots. Roll the dice
-with the Roll button or by talking at the dice table.
+Walk with arrow keys, WASD, the on-screen pad, or tap where you want to go.
+Tap a spot to walk there and talk on arrival. Talk with E, Space, or the Talk
+button. The camera follows you section by section, buildings and the bull
+statue block your path, the hood map and HUD track your section, spots, and
+bananas, and the Guide button rings your next unvisited spot. Find all 18
+spots. Roll Cee-lo with the Roll button or by talking at the dice table.
+4-5-6 wins instantly and 1-2-3 loses instantly, no banker roll needed.
 
 ## Run it
 

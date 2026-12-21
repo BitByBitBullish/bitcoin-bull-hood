@@ -6,7 +6,13 @@ h1 { margin: 0; font-size: 1.7rem; color: #ffd27a; }
 header p { margin: 0; color: #cbbfa5; }
 a { color: #ffb35c; }
 header a { margin-left: auto; font-weight: 700; }
-canvas { width: 100%; height: auto; display: block; border: 3px solid #3a2c14; border-radius: 14px; background: #0a0e1c; touch-action: manipulation; }
+#stage { position: relative; }
+#stage:fullscreen { background: #070a14; padding: 0.5rem; }
+#stage:fullscreen canvas { height: calc(100vh - 1rem); }
+canvas { width: 100%; height: min(74vh, 820px); min-height: 440px; display: block; border: 3px solid #3a2c14; border-radius: 14px; background: #0a0e1c; touch-action: none; cursor: pointer; }
+#hud { position: absolute; left: 12px; top: 12px; max-width: calc(100% - 210px); padding: 0.35rem 0.7rem; border-radius: 999px; background: rgba(8,10,18,0.82); border: 2px solid rgba(255,210,122,0.65); color: #ffe9b0; font-weight: 800; font-size: 0.92rem; pointer-events: none; }
+#prompt { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); padding: 0.4rem 0.9rem; border-radius: 999px; background: rgba(247,147,26,0.95); color: #14100c; font-weight: 900; pointer-events: none; white-space: nowrap; }
+#prompt:empty { display: none; }
 #status { min-height: 1.6em; font-weight: 700; color: #ffe9b0; margin: 0.6rem 0 0; }
 .controls { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-top: 0.4rem; }
 .pad { display: grid; grid-template-columns: repeat(3, 64px); gap: 6px; }
@@ -25,3 +31,13 @@ a:focus-visible, button:focus-visible { outline: 3px solid #ffd27a; outline-offs
 
 .roll { height: 52px; padding: 0 18px; font-size: 1.02rem; font-weight: 800; border-radius: 12px; border: 2px solid #6b4a17; background: #f7931a; color: #14100c; cursor: pointer; }
 .roll:active { background: #ffd27a; }
+
+.guide { height: 52px; padding: 0 16px; font-size: 1rem; font-weight: 800; border-radius: 12px; border: 2px solid #1d6b3a; background: #123d22; color: #c8ffd8; cursor: pointer; }
+.guide:active { background: #39d353; color: #0c2416; }
+.roll:disabled { opacity: 0.65; cursor: wait; }
+@media (max-width: 640px) {
+  canvas { height: 62vh; min-height: 430px; }
+  #hud { max-width: calc(100% - 150px); font-size: 0.78rem; }
+  .controls { justify-content: center; }
+  .roll, .guide { width: 100%; }
+}
