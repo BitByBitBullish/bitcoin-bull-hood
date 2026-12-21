@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Bitcoin Bull Hood — an Ooga Booga Land independent land</title>
+<meta name="description" content="A Wall Street alley hood: charging bull statue, Bitcoin Stock Exchange, bodega, pawn shop, miner heaters, pizza for sats, and Yankee Stadium. Bitcoin only.">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header>
+  <h1>₿ Bitcoin Bull Hood</h1>
+  <p>Wall Street alley, New York block, Bitcoin only. Walk the hood, talk at every spot, find all 17.</p>
+  <a href="https://oogabooga.land/" rel="noopener noreferrer" referrerpolicy="no-referrer">Return to Ooga Booga Land</a>
+</header>
+<main>
+  <canvas id="hood" width="1280" height="800" aria-label="Bitcoin Bull Hood, an explorable Wall Street alley world"></canvas>
+  <p id="status" role="status" aria-live="polite"></p>
+  <div class="controls">
+    <div class="pad" aria-label="Walk controls">
+      <span></span><button data-dir="up" aria-label="Walk up">▲</button><span></span>
+      <button data-dir="left" aria-label="Walk left">◀</button>
+      <button id="talk">Talk</button>
+      <button data-dir="right" aria-label="Walk right">▶</button>
+      <span></span><button data-dir="down" aria-label="Walk down">▼</button><span></span>
+    </div>
+    <button id="roll" class="roll">🎲 Roll Cee-lo Dice (10 bananas)</button>
+    <p class="keys">Keyboard: arrows or WASD to walk, E or Space to talk. Tap the world to talk too.</p>
+  </div>
+  <section class="about">
+    <h2>What is here</h2>
+    <p>The charging bull statue on dark cobblestones, the Bitcoin Stock Exchange with columns and a glowing Bitcoin symbol, a trading desk cave, chart graffiti, miner machines warming the block, a bodega, a pawn shop that takes shitcoins and gives Bitcoin, banana and water sellers, pizza slices and Italian ices for sats, a subway entrance, fire escapes, streetball, murals, yellow cabs, mini Yankee Stadium, a Cee-lo dice table where 4-5-6 is an instant win and bananas are the only stakes, and Jamie Miner walking the sidewalk selling loosies for shitcoins. Nobody buys. Bitcoin only.</p>
+    <p>This is an independent land for <a href="https://oogabooga.land/" rel="noopener noreferrer" referrerpolicy="no-referrer">Ooga Booga Land</a>. It runs on its own site. Your Ooga account and game state are not imported, and nothing about you is collected here.</p>
+  </section>
+</main>
+<footer>
+  <p>Built by BitByBitBullish. Source: <a href="https://github.com/BitByBitBullish/bitcoin-bull-hood" rel="noopener noreferrer">github.com/BitByBitBullish/bitcoin-bull-hood</a></p>
+</footer>
+<script src="./scene.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

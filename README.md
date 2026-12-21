@@ -1,0 +1,34 @@
+# Bitcoin Bull Hood
+
+An independent land for [Ooga Booga Land](https://oogabooga.land/): a Wall Street
+alley and New York block you can walk around. Charging bull statue on dark
+cobblestones, the Bitcoin Stock Exchange, a trading desk cave, chart graffiti,
+miner machines warming the block, a bodega, a pawn shop that takes shitcoins and
+gives Bitcoin, banana and water sellers, pizza slices and Italian ices for sats,
+a subway entrance, fire escapes, streetball, murals, yellow cabs, mini Yankee
+Stadium, a Cee-lo dice table (4-5-6 instant win, triples beat points, 1-2-3
+instant lose, bananas only, no real money), and Jamie Miner selling loosies for
+shitcoins. Bitcoin only.
+
+Play: https://bitbybitbullish.github.io/bitcoin-bull-hood/
+
+Walk with arrow keys, WASD, or the on-screen pad. Talk at every spot with E,
+Space, the Talk button, or tapping the world. Find all 17 spots. Roll the dice
+with the Roll button or by talking at the dice table.
+
+## Run it
+
+Open `index.html` in a browser, or serve this folder with any static file
+server. No build step, no dependencies, no network calls, no storage, no
+accounts, nothing collected about visitors. Your Ooga Booga Land account and
+game state are not imported. The return link goes to https://oogabooga.land/.
+
+## Connection record
+
+`cave-connection.json` is the reviewed directory entry proposed for the
+₿IFRÖST Map in Ooga Booga Land, following its independent-land contract:
+separate origin, no player-state transfer, no identity, cookies, chat, voice,
+inventory, or balances cross the boundary. Operator: BitByBitBullish.
+Deployment: GitHub Pages from this repository, branch `main`.
+
+License: CC0 1.0, public domain. See `LICENSE`.
