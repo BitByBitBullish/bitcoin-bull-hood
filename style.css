@@ -41,3 +41,13 @@ a:focus-visible, button:focus-visible { outline: 3px solid #ffd27a; outline-offs
   .controls { justify-content: center; }
   .roll, .guide { width: 100%; }
 }
+
+/* Easy walk overlay: controls always visible on the game */
+#help { position:absolute; left:50%; top:52px; transform:translateX(-50%); z-index:5; padding:0.45rem 0.9rem; border-radius:999px; background:rgba(247,147,26,0.96); color:#14100c; font-weight:900; font-size:0.95rem; white-space:nowrap; pointer-events:none; box-shadow:0 4px 18px rgba(0,0,0,0.45); }
+canvas { height:min(84vh,900px); }
+.controls { position:fixed; left:14px; right:14px; bottom:12px; z-index:20; justify-content:space-between; pointer-events:none; margin:0; }
+.controls button, .controls .pad { pointer-events:auto; }
+.controls .keys { display:none; }
+.pad { background:rgba(7,10,20,0.72); padding:8px; border-radius:16px; }
+.roll, .guide { box-shadow:0 4px 18px rgba(0,0,0,0.45); }
+@media (max-width:640px){ #help{ top:46px; font-size:0.78rem; max-width:94vw; white-space:normal; text-align:center; } canvas{height:72vh;} .roll,.guide{width:auto; padding:0 10px; font-size:0.85rem;} }

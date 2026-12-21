@@ -71,7 +71,7 @@
     canvas.height = Math.round(viewH * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     // Phone gets a closer follow view, desktop sees a whole section.
-    zoom = viewW < 640 ? 0.98 : Math.max(1.08, Math.min(1.42, viewW / 920));
+    zoom = viewW < 640 ? 1.18 : Math.max(1.45, Math.min(1.85, viewW / 760));
   }
   window.addEventListener("resize", resize);
 
