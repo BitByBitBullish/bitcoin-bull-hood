@@ -7,13 +7,13 @@ miner machines warming the block, a bodega, a pawn shop that takes shitcoins and
 gives Bitcoin, banana and water sellers, pizza slices and Italian ices for sats,
 a subway entrance, fire escapes, streetball, murals, yellow cabs, mini Yankee
 Stadium, a Cee-lo dice table (4-5-6 instant win, triples beat points, 1-2-3
-instant lose, bananas only, no real money), and Jamie Miner selling loosies for
+instant lose, bananas only, no real money), a Yonkers tribute corner (record shop, DMX Way, Mary J. Blige Blvd, The LOX corner naming Jadakiss, Styles P and Sheek Louch, boombox), and Jamie Miner selling loosies for
 shitcoins. Bitcoin only.
 
 Play: https://bitbybitbullish.github.io/bitcoin-bull-hood/
 
 Walk with arrow keys, WASD, or the on-screen pad. Talk at every spot with E,
-Space, the Talk button, or tapping the world. Find all 17 spots. Roll the dice
+Space, the Talk button, or tapping the world. Find all 18 spots. Roll the dice
 with the Roll button or by talking at the dice table.
 
 ## Run it

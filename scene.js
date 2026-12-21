@@ -394,6 +394,44 @@
     if (bananas !== undefined && bananas !== null)
       sign(g, v, x, y + 2.5, 3.35, "YOUR BANANAS: " + bananas, "rgba(80,55,0,0.92)", "#ffe9b0", 12);
   }
+
+  function yonkersCorner(g, v, t) {
+    // Yonkers tribute corner, west side: record shop, street signs, boombox.
+    shop(g, v, -26.5, 5.2, 6.5, "#3a2e4a", "#7a2e8f", "YONKERS RECORDS", "DMX • MARY J. BLIGE • THE LOX", "#e8b0ff");
+    // vinyl records in the window
+    var win = v.p(-23.2, 9.5, 1.5);
+    [[-30, "#14141c"], [0, "#1c1c26"], [30, "#14141c"]].forEach(function (o) {
+      g.circle(win[0] + o[0], win[1], 14, o[1]);
+      g.circle(win[0] + o[0], win[1], 5, "#f7931a");
+    });
+    sign(g, v, -23.2, 10.4, 3.3, "YONKERS, NY", "rgba(40,16,60,0.92)", "#ffffff", 15);
+    sign(g, v, -23.2, 10.6, 2.55, "JADAKISS • STYLES P • SHEEK LOUCH", "rgba(10,10,16,0.88)", "#e8b0ff", 11);
+    // street sign pole at the corner
+    var poleB = v.p(-17.8, 10.2, 0), poleT = v.p(-17.8, 10.2, 4.6);
+    g.line(poleB[0], poleB[1], poleT[0], poleT[1], "#3a4150", 6);
+    sign(g, v, -17.8, 10.2, 4.75, "DMX WAY", "rgba(16,70,36,0.95)", "#ffffff", 14);
+    sign(g, v, -17.8, 10.35, 4.05, "MARY J. BLIGE BLVD", "rgba(16,70,36,0.95)", "#ffffff", 12);
+    sign(g, v, -17.8, 10.5, 3.4, "THE LOX CORNER", "rgba(16,70,36,0.95)", "#ffffff", 12);
+    // boombox on the sidewalk, notes rising
+    var bb = v.p(-19.6, 11.3, 0.75);
+    g.rect(bb[0] - 34, bb[1] - 22, 68, 42, "#2b2f3a");
+    g.rect(bb[0] - 34, bb[1] - 22, 68, 42, null, "#12151d", 3);
+    g.line(bb[0] - 26, bb[1] - 22, bb[0] - 26, bb[1] - 34, "#12151d", 4);
+    g.line(bb[0] + 26, bb[1] - 22, bb[0] + 26, bb[1] - 34, "#12151d", 4);
+    g.line(bb[0] - 26, bb[1] - 34, bb[0] + 26, bb[1] - 34, "#12151d", 4);
+    [-19, 19].forEach(function (o) {
+      var pulse = 1 + Math.sin(t * 6) * 0.08;
+      g.circle(bb[0] + o, bb[1] + 2, 14 * pulse, "#14181f");
+      g.circle(bb[0] + o, bb[1] + 2, 7 * pulse, "#8fa3bd");
+    });
+    g.rect(bb[0] - 9, bb[1] - 16, 18, 12, "#e8b0ff");
+    for (var n = 0; n < 3; n++) {
+      var ph = (t * 0.45 + n / 3) % 1;
+      g.text("♪", bb[0] - 18 + n * 18 + Math.sin(t * 3 + n * 2) * 6, bb[1] - 44 - ph * 42, 20, "rgba(232,176,255," + (1 - ph) + ")", "center", "bold");
+    }
+    person(g, v, -21.2, 11.6, "#6e4526", "#7a2e8f", "#22262f", "#14141c", Math.abs(Math.sin(t * 4.4)) * 0.1);
+    sign(g, v, -21.2, 12.5, 3.55, "YONKERS IN THE HOUSE", "rgba(40,16,60,0.9)", "#ffffff", 11);
+  }
   function draw(g, state) {
     var t = state.t || 0;
     var v = makeView(state.camX || 0, state.camY || 0, state.zoom || 1);
@@ -495,6 +533,7 @@
       bitcoinMark(g, top2[0], top2[1], 14, "#7a3c00");
     });
 
+    yonkersCorner(g, v, t);
     subway(g, v, t);
     basketball(g, v, t);
 
@@ -572,6 +611,7 @@
     { x: 23.5, y: -11.5, r: 5.5, name: "Yankee Stadium", say: "Yankee Stadium, right here in the hood. Play ball!" },
     { x: -21.5, y: -8.5, r: 4.6, name: "Chart Graffiti", say: "Chart graffiti says number go up. It has never lied." },
     { x: -9.2, y: 4.8, r: 3.9, name: "Cee-lo Dice", say: "Cee-lo dice. 4-5-6 instant win, triples beat points, 1-2-3 instant lose. Bananas only.", dice: true },
+    { x: -20.5, y: 10.8, r: 4.4, name: "Yonkers Corner", say: "Yonkers corner. DMX Way, Mary J. Blige Blvd, The LOX corner. Jadakiss, Styles P, Sheek Louch. Yonkers raised them, the hood salutes them." },
     { x: 18, y: -8.2, r: 4.6, name: "Bull Mural", say: "Bitcoin Bull Hood mural. No shitcoins past this wall." }
   ];
   root.HoodScene = { draw: draw, W: W, H: H, PLACES: PLACES };

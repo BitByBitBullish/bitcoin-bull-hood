@@ -116,7 +116,7 @@
     if (p.dice) { rollDice(); return; }
     var count = Object.keys(visited).length;
     say(p.say + "  (" + count + " of 16 spots found)", p.x !== undefined ? p.x : player.x, p.y !== undefined ? p.y : player.y);
-    if (count === 17) setTimeout(function () { say("You found every spot in the hood. King of Wall Street. ₿", player.x, player.y); }, 4300);
+    if (count === 18) setTimeout(function () { say("You found every spot in the hood. King of Wall Street. ₿", player.x, player.y); }, 4300);
   }
   document.getElementById("talk").addEventListener("click", interact);
   document.getElementById("roll").addEventListener("click", function () { player.x = -9.2; player.y = 5.6; rollDice(); });
