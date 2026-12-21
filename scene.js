@@ -432,6 +432,49 @@
     person(g, v, -21.2, 11.6, "#6e4526", "#7a2e8f", "#22262f", "#14141c", Math.abs(Math.sin(t * 4.4)) * 0.1);
     sign(g, v, -21.2, 12.5, 3.55, "YONKERS IN THE HOUSE", "rgba(40,16,60,0.9)", "#ffffff", 11);
   }
+
+  function pitbullTribute(g, v, t) {
+    // Respectful DMX tribute: pitbull statue and dog house by the Yonkers corner.
+    var x = -15.2, y = 12.6;
+    // dog house
+    box(g, v, x - 1.5, y - 1.1, 0, 3.0, 2.2, 1.9, "#6b4a2f", { top: "#7d5836" });
+    var roofL = v.p(x - 1.75, y + 1.25, 1.9), roofR = v.p(x + 1.75, y + 1.25, 1.9), roofA = v.p(x, y + 1.25, 3.15);
+    poly(g, [roofL, roofR, roofA], "#8a3b2e", "rgba(0,0,0,0.4)", 2);
+    var door = v.p(x, y + 1.15, 0.85);
+    g.ellipse(door[0], door[1], 21, 27, "#140f0a");
+    sign(g, v, x, y + 1.5, 3.55, "DMX", "rgba(20,16,10,0.94)", "#ffd27a", 17);
+    sign(g, v, x, y + 1.7, 2.85, "REST IN PEACE", "rgba(10,10,16,0.9)", "#ffffff", 11);
+    // pitbull statue on a plinth, sitting proud facing the street
+    var sx = x + 3.1, sy = y + 0.4;
+    box(g, v, sx - 1.15, sy - 0.85, 0, 2.3, 1.7, 0.55, "#4a4f5c", { top: "#5d6372" });
+    var coat = "#7a6a58", dark = "#5d5040";
+    box(g, v, sx - 0.72, sy - 0.5, 0.55, 1.44, 1.0, 1.15, coat, { top: "#8d7c66" });      // chest/body
+    box(g, v, sx - 0.85, sy - 0.55, 0.55, 0.5, 1.1, 0.7, dark);                              // haunch
+    box(g, v, sx + 0.28, sy - 0.52, 0.55, 0.42, 0.42, 1.05, coat);                           // front leg
+    box(g, v, sx + 0.28, sy + 0.12, 0.55, 0.42, 0.42, 1.05, dark);                           // front leg
+    box(g, v, sx - 0.62, sy - 0.62, 1.7, 1.24, 1.24, 1.05, coat, { top: "#8d7c66" });        // blocky head
+    box(g, v, sx - 0.42, sy + 0.55, 1.78, 0.84, 0.5, 0.62, "#9a8870");                       // muzzle
+    var earL = v.p(sx - 0.45, sy - 0.3, 2.75), earR = v.p(sx + 0.45, sy - 0.3, 2.75);
+    poly(g, [[earL[0] - 8, earL[1]], [earL[0] + 8, earL[1]], [earL[0], earL[1] - 20]], dark, null);
+    poly(g, [[earR[0] - 8, earR[1]], [earR[0] + 8, earR[1]], [earR[0], earR[1] - 20]], dark, null);
+    var eye = v.p(sx, sy + 0.65, 2.35);
+    g.circle(eye[0] - 9, eye[1], 3.2, "#14100c"); g.circle(eye[0] + 9, eye[1], 3.2, "#14100c");
+    var nose = v.p(sx, sy + 1.08, 2.05);
+    g.ellipse(nose[0], nose[1], 8, 6, "#241c14");
+    // gold chain collar
+    var col = v.p(sx, sy + 0.55, 1.62);
+    g.ellipse(col[0], col[1], 20, 10, null, "#e8b45a", 5);
+    // tail, still and proud
+    var tb = v.p(sx - 0.9, sy, 1.0), tt = v.p(sx - 1.7, sy - 0.5, 0.62);
+    g.line(tb[0], tb[1], tt[0], tt[1], dark, 6);
+    // flowers at the plinth
+    [[-1.0, 1.15], [-0.35, 1.3], [0.35, 1.25], [1.0, 1.1]].forEach(function (o, i) {
+      var fp = v.p(sx + o[0], sy + o[1], 0.18);
+      g.circle(fp[0], fp[1], 6, ["#e4577a", "#f2f2f2", "#ffd23e", "#e4577a"][i]);
+      g.circle(fp[0], fp[1], 2.4, "#7a4a12");
+    });
+    sign(g, v, sx, sy + 1.9, 0.75, "LOYAL FOREVER", "rgba(10,10,16,0.88)", "#ffe9b0", 11);
+  }
   function draw(g, state) {
     var t = state.t || 0;
     var v = makeView(state.camX || 0, state.camY || 0, state.zoom || 1);
@@ -534,6 +577,7 @@
     });
 
     yonkersCorner(g, v, t);
+    pitbullTribute(g, v, t);
     subway(g, v, t);
     basketball(g, v, t);
 
@@ -611,7 +655,7 @@
     { x: 23.5, y: -11.5, r: 5.5, name: "Yankee Stadium", say: "Yankee Stadium, right here in the hood. Play ball!" },
     { x: -21.5, y: -8.5, r: 4.6, name: "Chart Graffiti", say: "Chart graffiti says number go up. It has never lied." },
     { x: -9.2, y: 4.8, r: 3.9, name: "Cee-lo Dice", say: "Cee-lo dice. 4-5-6 instant win, triples beat points, 1-2-3 instant lose. Bananas only.", dice: true },
-    { x: -20.5, y: 10.8, r: 4.4, name: "Yonkers Corner", say: "Yonkers corner. DMX Way, Mary J. Blige Blvd, The LOX corner. Jadakiss, Styles P, Sheek Louch. Yonkers raised them, the hood salutes them." },
+    { x: -20.5, y: 10.8, r: 4.4, name: "Yonkers Corner", say: "Yonkers corner. DMX Way, Mary J. Blige Blvd, The LOX corner. Jadakiss, Styles P, Sheek Louch. Yonkers raised them, the hood salutes them. The pitbull statue and dog house are a respectful tribute to DMX. Rest in peace." },
     { x: 18, y: -8.2, r: 4.6, name: "Bull Mural", say: "Bitcoin Bull Hood mural. No shitcoins past this wall." }
   ];
   root.HoodScene = { draw: draw, W: W, H: H, PLACES: PLACES };
