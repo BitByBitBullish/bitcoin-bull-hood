@@ -4,8 +4,14 @@
   var ctx = canvas.getContext("2d");
   var status = document.getElementById("status");
   var hud = document.getElementById("hud");
-  var prompt = document.getElementById("prompt");
-  var rollBtn = document.getElementById("roll");
+  var helpEl = document.getElementById("help");
+  var mainBtn = document.getElementById("main-action");
+  var helpGone = false;
+  function dismissHelp() {
+    if (helpGone) return; helpGone = true;
+    if (helpEl) { helpEl.classList.add("gone"); setTimeout(function () { helpEl.style.display = "none"; }, 550); }
+  }
+  setTimeout(dismissHelp, 4000);
   function adapter(c) {
     return {
       rect: function (x, y, w, h, fill, stroke, lw) {
@@ -66,8 +72,56 @@
   // Basketball at the streetball court. Hoop rim center:
   var HOOP = { x: 21.55, y: 7.0, z: 3.45 };
   var ball = { x: 18.6, y: 7.2, z: 0.32, vx: 0, vy: 0, vz: 0, held: false, flying: false, scored: false };
-  var pickupBtn = document.getElementById("pickup");
-  var shootBtn = document.getElementById("shoot");
+  var SHOOT_SPOT = { x: 18.7, y: 7.0 }; // right shooting spot, facing the hoop
+  var GREEN_MIN = 62, GREEN_MAX = 82, GREEN_MID = 72;
+  var charging = false, chargeStart = 0, shotPower = 0, suppressClickUntil = 0, chargeKind = "shoot";
+  var powerMeter = document.getElementById("power-meter");
+  var powerFill = document.getElementById("power-fill");
+  function faceHoop() { player.heading = Math.atan2(HOOP.x - player.x, -(HOOP.y - player.y)); }
+  function powerFromHold(ms) { return Math.max(0, Math.min(100, ms / 14)); } // 100 in 1.4s
+  var pending = null; // {x,y,faceX,faceY,fn,label,followJamie}
+  function facePoint(x, y) { player.heading = Math.atan2(x - player.x, -(y - player.y)); }
+  function stanceFor(x, y) {
+    // Stand south of the spot facing it, unless that is blocked.
+    var sx = x, sy = y + 2.3;
+    if (blocked(sx, sy)) { sx = x; sy = y - 2.3; }
+    if (blocked(sx, sy)) { sx = x - 2.3; sy = y; }
+    if (blocked(sx, sy)) { sx = x + 2.3; sy = y; }
+    return { x: Math.max(-29, Math.min(29, sx)), y: Math.max(-12.2, Math.min(18.6, sy)) };
+  }
+  function goDo(x, y, fn, label, followJamie) {
+    var st = stanceFor(x, y);
+    walkTarget = st; talkOnArrive = false;
+    guide = { name: label || "Spot", x: x, y: y };
+    pending = { x: st.x, y: st.y, faceX: x, faceY: y, fn: fn, label: label, followJamie: !!followJamie };
+    say("Walking to " + (label || "the spot") + ". I will line you up.", player.x, player.y);
+    return false;
+  }
+  function stepPending(t) {
+    if (!pending) return;
+    if (pending.followJamie) {
+      var j = jamiePos(t);
+      pending.faceX = j.x; pending.faceY = j.y;
+      pending.x = j.x; pending.y = j.y + 1.6;
+      walkTarget = { x: pending.x, y: pending.y };
+    }
+    var d = Math.hypot(player.x - pending.x, player.y - pending.y);
+    if (d < 0.95 || (!walkTarget && d < 2.6)) {
+      var fn = pending.fn, fx = pending.faceX, fy = pending.faceY;
+      pending = null; walkTarget = null;
+      facePoint(fx, fy);
+      fn();
+    }
+  }
+  function shotError(power) {
+    // Returns {along, side} target offset. Green zone = tiny error.
+    var off = power - GREEN_MID;
+    var inGreen = power >= GREEN_MIN && power <= GREEN_MAX;
+    var along = off * 0.055; // short = undershoot, long = overshoot
+    var side = inGreen ? (Math.random() - 0.5) * 0.16
+                       : (Math.random() - 0.5) * Math.min(1.4, 0.35 + Math.abs(off) * 0.035);
+    return { along: along, side: side, inGreen: inGreen };
+  }
   function ballDist() { return Math.hypot(player.x - ball.x, player.y - ball.y); }
   function nearCourt() { return Math.hypot(player.x - 18.6, player.y - 7.2) < 9 || ball.held; }
   function pickUpBall() {
@@ -80,11 +134,17 @@
     }
     ball.held = true; ball.vx = ball.vy = ball.vz = 0; ball.z = 1.2;
     markVisited("Streetball");
-    say("Ball picked up. Face the hoop and tap Shoot. Space bar shoots too.", player.x, player.y);
+    // Auto walk to the right shooting spot and face the hoop. No aligning.
+    walkTarget = { x: SHOOT_SPOT.x, y: SHOOT_SPOT.y }; talkOnArrive = false;
+    guide = { name: "Hoop", x: HOOP.x, y: HOOP.y };
+    faceHoop();
+    say("Ball picked up. Walking to the shooting spot, facing the hoop. Hold Shoot, release in the green.", player.x, player.y);
     return true;
   }
-  function shootBall() {
+  function shootBall(power) {
     if (!ball.held) { pickUpBall(); return false; }
+    if (power === undefined || power === null) power = GREEN_MID;
+    faceHoop(); walkTarget = null;
     ball.held = false; ball.flying = true; ball.scored = false;
     ball.x = player.x + Math.sin(player.heading) * 0.7;
     ball.y = player.y - Math.cos(player.heading) * 0.7;
@@ -92,15 +152,48 @@
     var dx = HOOP.x - ball.x, dy = HOOP.y - ball.y;
     var dist = Math.hypot(dx, dy);
     var flight = Math.max(0.75, Math.min(1.5, dist / 7.5));
-    // Aim error grows with distance. Close shots usually drop.
-    var err = (Math.random() - 0.5) * Math.min(0.85, dist * 0.055);
-    var px = -dy / (dist || 1), py = dx / (dist || 1);
-    var tx = HOOP.x + px * err, ty = HOOP.y + py * err;
+    // Hold timing decides accuracy. Green zone 62-82 swishes.
+    var se = shotError(power);
+    var ux = dx / (dist || 1), uy = dy / (dist || 1);
+    var px = -uy, py = ux;
+    var tx = HOOP.x + ux * se.along + px * se.side;
+    var ty = HOOP.y + uy * se.along + py * se.side;
     ball.vx = (tx - ball.x) / flight;
     ball.vy = (ty - ball.y) / flight;
     ball.vz = (HOOP.z - ball.z + 0.5 * 18 * flight * flight) / flight;
-    say("Shot is up...", player.x, player.y);
+    say(se.inGreen ? "Green release! Shot is up..." :
+        (power < GREEN_MIN ? "Too short. Hold longer, release in the green." :
+                             "Too long. Release sooner, in the green."), player.x, player.y);
     return true;
+  }
+  function nearDice() { return Math.hypot(player.x - (-9.2), player.y - 4.8) < 5.5; }
+  function startCharge(kind) {
+    if (charging) return false;
+    kind = kind || (ball.held ? "shoot" : "dice");
+    if (kind === "shoot" && !ball.held) return false;
+    if (kind === "dice" && !nearDice()) {
+      goDo(-9.2, 4.8, function () { say("At the Cee-lo table. Hold Roll, release in the green.", player.x, player.y); }, "Cee-lo Dice");
+      return false;
+    }
+    chargeKind = kind;
+    charging = true; chargeStart = performance.now(); shotPower = 0;
+    if (kind === "shoot") faceHoop(); else facePoint(-9.2, 4.8);
+    walkTarget = null;
+    if (powerMeter) {
+      powerMeter.style.display = "";
+      var lbl = powerMeter.querySelector(".power-label");
+      if (lbl) lbl.textContent = kind === "dice" ? "Hold Roll, release in the green" : "Hold Shoot, release in the green";
+    }
+    return true;
+  }
+  function releaseCharge() {
+    if (!charging) return false;
+    charging = false;
+    shotPower = powerFromHold(performance.now() - chargeStart);
+    if (powerMeter) powerMeter.style.display = "none";
+    suppressClickUntil = performance.now() + 400;
+    if (chargeKind === "dice") { markVisited("Cee-lo Dice"); return rollDice(shotPower); }
+    return shootBall(shotPower);
   }
   function stepBall(dt) {
     if (ball.held) { ball.x = player.x; ball.y = player.y; ball.z = 1.2; return; }
@@ -146,10 +239,6 @@
     ball.x = Math.max(-29, Math.min(29, ball.x));
     ball.y = Math.max(-12, Math.min(18.6, ball.y));
   }
-  if (pickupBtn) pickupBtn.addEventListener("click", pickUpBall);
-  if (shootBtn) shootBtn.addEventListener("click", shootBall);
-
-  var lastPrompt = "";
 
   function resize() {
     var r = canvas.getBoundingClientRect();
@@ -184,7 +273,7 @@
   }
   function updateHud() {
     var count = Object.keys(visited).length;
-    if (hud) hud.textContent = sectionName() + "  •  Spots " + count + " of " + TOTAL + "  •  Bananas " + bananas + "  •  " + sats.toLocaleString() + " sats (game money)";
+    if (hud) hud.textContent = count + "/" + TOTAL + " spots · 🍌" + bananas + " · " + Math.round(sats / 1000) + "k sats";
   }
   function nearestPlace() {
     var best = null, bs = 1e9;
@@ -228,11 +317,10 @@
     while (!h && guard++ < 40) { d = rollThree(); h = ceelo(d); }
     return { dice: d, hand: h };
   }
-  function rollDice() {
+  function rollDice(power) {
     if (rolling) return;
     if (bananas < 10) { bananas = 100; updateHud(); say("Broke? The hood spots you 100 bananas. Roll again, Bull.", -9.2, 4.8); return; }
     rolling = true;
-    if (rollBtn) { rollBtn.disabled = true; rollBtn.textContent = "🎲 Rolling..."; }
     say("Cee-lo. 10 bananas on the table. 4-5-6 takes it all.", -9.2, 4.8);
     var spins = 0;
     var iv = setInterval(function () {
@@ -256,7 +344,6 @@
         }
         say(msg, -9.2, 4.8);
         rolling = false;
-        if (rollBtn) { rollBtn.disabled = false; rollBtn.textContent = "🎲 Roll Cee-lo Dice (10 bananas)"; }
         updateHud();
       }, 700);
     }, 90);
@@ -294,7 +381,11 @@
     }
     guide = best;
     if (!best) { say("Every spot found. King of Wall Street. ₿", player.x, player.y); return; }
-    say("Guide: head to " + best.name + ". Follow the green ring.", player.x, player.y);
+    say("Guide: walking you to " + best.name + ". Follow the green ring.", player.x, player.y);
+    goDo(best.x, best.y, function () {
+      var c = mainCandidate((performance.now() - start) / 1000);
+      if (c && !ball.held) c.fn(); else interact();
+    }, best.name, best.name === "Jamie Miner");
   }
 
 
@@ -319,11 +410,9 @@
   }
   function buyFrom(v) {
     if (Math.hypot(player.x - v.x, player.y - v.y) > v.r + 1.5) {
-      walkTarget = { x: v.x, y: v.y + 1.6 }; talkOnArrive = false;
-      guide = { name: v.spot, x: v.x, y: v.y };
-      say("Walking to " + v.spot + ". Tap the buy button when you get there.", player.x, player.y);
-      return false;
+      return goDo(v.x, v.y, function () { buyFrom(v); }, v.spot);
     }
+    facePoint(v.x, v.y);
     if (sats < v.price) {
       say("Not enough game sats. Pawn a shitcoin at the pawn shop or win Cee-lo bananas.", player.x, player.y);
       return false;
@@ -331,17 +420,12 @@
     sats -= v.price;
     markVisited(v.spot);
     showItem(v.emoji, v.item);
+    setEffect("eat", 3000, v.emoji + (v.id === "buy-water" ? " GLUG GLUG!" : " YUM!"));
     say(v.line + " Paid " + v.price.toLocaleString() + " game sats. Wallet: " + sats.toLocaleString() + " sats.", v.x, v.y);
     updateHud();
     return true;
   }
-  var vendorBtns = {};
-  VENDORS.forEach(function (v) {
-    var btn = document.getElementById(v.id);
-    vendorBtns[v.id] = btn;
-    if (btn) btn.addEventListener("click", function () { buyFrom(v); });
-  });
-  var loosieBtn = document.getElementById("buy-loosie");
+
   var loosieLines = [
     "Jamie Miner: BITCOIN?! Bull, no! I said meme coins! I wanted a shitcoin that might pump, not real money that actually works. Ugh. Fine, I will take it, I am a bum, but I am upset about it.",
     "Jamie Miner: Bitcoin AGAIN? You are killing my business model, Bull. Meme coins have dreams. Bitcoin just sits there being valuable. Whatever, hand it over, rent is due under the bridge.",
@@ -351,11 +435,9 @@
   function buyLoosie() {
     var j = jamiePos((performance.now() - start) / 1000);
     if (Math.hypot(player.x - j.x, player.y - j.y) > 4.5) {
-      guide = { name: "Jamie Miner", x: j.x, y: j.y };
-      walkTarget = { x: j.x, y: j.y }; talkOnArrive = false;
-      say("Walking to Jamie Miner. He is pacing the south sidewalk with loosies.", player.x, player.y);
-      return false;
+      return goDo(j.x, j.y, buyLoosie, "Jamie Miner", true);
     }
+    facePoint(j.x, j.y);
     if (sats < 500) { say("Not enough game sats for a loosie. Jamie says a meme coin would have been fine, which is exactly his problem.", player.x, player.y); return false; }
     sats -= 500; loosieCount++;
     markVisited("Jamie Miner");
@@ -373,15 +455,11 @@
     }, 8600);
     return true;
   }
-  if (loosieBtn) loosieBtn.addEventListener("click", buyLoosie);
-  var pawnBtn = document.getElementById("pawn");
   function pawnShitcoin() {
     if (Math.hypot(player.x - 21.2, player.y - 4.6) > 5.5) {
-      walkTarget = { x: 21.2, y: 6.2 }; talkOnArrive = false;
-      guide = { name: "Pawn Shop", x: 21.2, y: 4.6 };
-      say("Walking to the pawn shop to dump a shitcoin for Bitcoin.", player.x, player.y);
-      return false;
+      return goDo(21.2, 4.6, pawnShitcoin, "Pawn Shop");
     }
+    facePoint(21.2, 4.6);
     if (shitcoins < 1) {
       say("Pawn man: You are out of shitcoins, Bull. Clean wallet, clean life. Come back when some bum shills you another one.", 21.2, 4.6);
       return false;
@@ -389,14 +467,14 @@
     shitcoins--; sats += 25000;
     markVisited("Pawn Shop");
     showItem("₿", "+25,000 GAME SATS");
+    setEffect("eat", 3400, "💩 SHITCOIN HANDED OVER → ₿ BITCOIN");
     say("Pawn man: One shitcoin dumped, 25,000 game sats paid. " + shitcoins + " shitcoins left in your bag. Wallet: " + sats.toLocaleString() + " sats.", 21.2, 4.6);
     updateHud();
     return true;
   }
-  if (pawnBtn) pawnBtn.addEventListener("click", pawnShitcoin);
 
   // ---------- every spot does something real ----------
-  var effect = null, effectUntil = 0, camZUntil = 0, taxiOffset = 0, taxiRideUntil = 0;
+  var effect = null, effectUntil = 0, camZUntil = 0, taxiOffset = 0, taxiRideUntil = 0, danceUntil = 0;
   function setEffect(kind, ms, text) {
     effect = { kind: kind, text: text || "" };
     effectUntil = performance.now() + (ms || 3200);
@@ -458,7 +536,7 @@
         say("You spray the green chart line higher on the wall. Number go up, permanently now.", -21.5, -8.5);
       } },
     { spot: "Yonkers Corner", x: -23.4, y: 10.9, r: 6, label: "🎵 Play the Boombox", fn: function () {
-        setEffect("notes", 4200); ding(523, 300); setTimeout(function () { ding(659, 300); }, 280);
+        setEffect("notes", 4200); danceUntil = performance.now() + 4200; ding(523, 300); setTimeout(function () { ding(659, 300); }, 280);
         setTimeout(function () { ding(784, 450); }, 560);
         say("Boombox bumps at Yonkers Records. DMX Way, Mary J. Blige Blvd, The LOX corner. Yonkers raised them, the hood salutes them.", -23.4, 10.9);
       } },
@@ -486,7 +564,6 @@
   // Spots already covered by their own buttons:
   var ACTION_COVERED = ["Pawn Shop", "Banana Seller", "Pizza Slices", "Italian Ices",
     "Water Seller", "Streetball", "Cee-lo Dice", "Jamie Miner"];
-  var actionBtn = document.getElementById("spot-action");
   var currentAction = null;
   function nearestAction() {
     var best = null, bd = 1e9;
@@ -500,17 +577,13 @@
     a = a || currentAction;
     if (!a) return false;
     if (Math.hypot(player.x - a.x, player.y - a.y) > a.r + 2) {
-      walkTarget = { x: a.x, y: a.y + 2 }; talkOnArrive = false;
-      guide = { name: a.spot, x: a.x, y: a.y };
-      say("Walking to " + a.spot + ". Tap the button again when you get there.", player.x, player.y);
-      return false;
+      return goDo(a.x, a.y, function () { doAction(a); }, a.spot);
     }
+    facePoint(a.x, a.y);
     markVisited(a.spot);
     a.fn();
     return true;
   }
-  if (actionBtn) actionBtn.addEventListener("click", function () { doAction(); });
-  document.getElementById("talk").addEventListener("click", interact);
   var guideBtn = document.getElementById("guide");
   if (guideBtn) guideBtn.addEventListener("click", guideNext);
   var fullBtn = document.getElementById("fullscreen");
@@ -520,32 +593,25 @@
     else if (el && el.requestFullscreen) el.requestFullscreen();
     setTimeout(resize, 350);
   });
-  rollBtn.addEventListener("click", function () {
-    var d = Math.hypot(player.x - (-9.2), player.y - 4.8);
-    if (d > 4.2) {
-      guide = { name: "Cee-lo Dice", x: -9.2, y: 4.8 };
-      walkTarget = { x: -9.2, y: 6.2 }; talkOnArrive = false;
-      say("Heading to the Cee-lo table, west of the bull. Tap Roll again when you get there, or Talk at the table.", player.x, player.y);
-      return;
-    }
-    markVisited("Cee-lo Dice");
-    rollDice();
-  });
   window.addEventListener("keydown", function (e) {
     var k = e.key.toLowerCase();
     keys[k] = true;
     walkTarget = null;
-    if (k === "e" && !e.repeat) { e.preventDefault(); interact(); }
+    if (["arrowup","arrowdown","arrowleft","arrowright","w","a","s","d"].indexOf(k) >= 0) { dismissHelp(); pending = null; }
+    if (k === "e" && !e.repeat) { e.preventDefault(); runMainAction(); }
     if (k === "b" && !e.repeat) { e.preventDefault(); pickUpBall(); }
-    if (k === " " && !e.repeat) { e.preventDefault(); if (ball.held) shootBall(); else interact(); }
+    if (k === " " && !e.repeat) { e.preventDefault(); if (ball.held || nearDice()) startCharge(ball.held ? "shoot" : "dice"); else runMainAction(); }
     if (k === "g" && !e.repeat) guideNext();
     if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].indexOf(k) >= 0) e.preventDefault();
   });
-  window.addEventListener("keyup", function (e) { keys[e.key.toLowerCase()] = false; });
+  window.addEventListener("keyup", function (e) {
+    keys[e.key.toLowerCase()] = false;
+    if (e.key === " " && charging) { e.preventDefault(); releaseCharge(); }
+  });
   window.addEventListener("blur", function () { keys = {}; });
   document.querySelectorAll("[data-dir]").forEach(function (btn) {
     var dir = btn.getAttribute("data-dir");
-    function on(e) { e.preventDefault(); keys[dir] = true; walkTarget = null; if (btn.setPointerCapture && e.pointerId !== undefined) { try { btn.setPointerCapture(e.pointerId); } catch (err) {} } }
+    function on(e) { e.preventDefault(); dismissHelp(); pending = null; keys[dir] = true; walkTarget = null; if (btn.setPointerCapture && e.pointerId !== undefined) { try { btn.setPointerCapture(e.pointerId); } catch (err) {} } }
     function off(e) { e.preventDefault(); keys[dir] = false; }
     btn.addEventListener("pointerdown", on);
     btn.addEventListener("pointerup", off);
@@ -554,6 +620,7 @@
   });
   canvas.addEventListener("contextmenu", function (e) { e.preventDefault(); });
   canvas.addEventListener("pointerdown", function (e) {
+    dismissHelp();
     var r = canvas.getBoundingClientRect();
     var sx = e.clientX - r.left, sy = e.clientY - r.top;
     var cam = window.HoodScene.makeCam({ player: player, viewW: viewW, viewH: viewH, camDist: camDist });
@@ -568,11 +635,16 @@
     var j = jamiePos((performance.now() - start) / 1000);
     var jq = cam.project(j.x, j.y, 1.6);
     if (jq && Math.hypot(sx - jq.x, sy - jq.y) < 64) {
-      walkTarget = { x: j.x, y: j.y }; talkOnArrive = true;
-      guide = { name: "Jamie Miner", x: j.x, y: j.y };
+      goDo(j.x, j.y, buyLoosie, "Jamie Miner", true);
       return;
     }
-    if (best) { walkTarget = { x: best.x, y: best.y }; talkOnArrive = true; guide = best; return; }
+    if (best) {
+      goDo(best.x, best.y, function () {
+        var c = mainCandidate((performance.now() - start) / 1000);
+        if (c && !ball.held) c.fn(); else interact();
+      }, best.name);
+      return;
+    }
     // Otherwise unproject the tapped street point and walk there.
     var gx, gy;
     if (sy > cam.horizon + 8) {
@@ -596,8 +668,70 @@
     }
   });
 
+
+  // ---------- ONE main action button: nearest action only ----------
+  var SHORT_LABEL = {
+    "buy-ice": "🍧 Buy Ice · 2k sats", "buy-water": "💧 Buy Water · 1k sats",
+    "buy-pizza": "🍕 Buy Pizza · 5k sats", "buy-banana": "🍌 Buy Banana · 500 sats"
+  };
+  var currentMain = null;
+  function mainCandidate(t) {
+    if (ball.held) return { label: charging ? ("🏀 Release in Green · " + Math.round(shotPower)) : "🏀 Hold Shoot", fn: function () { shootBall(GREEN_MID); } };
+    if (rolling) return { label: "🎲 Rolling…", fn: function () {}, disabled: true };
+    var cands = [];
+    function add(d, pri, label, fn) { cands.push({ d: d, pri: pri, label: label, fn: fn }); }
+    if (!ball.flying && nearCourt()) add(ballDist(), 1, "🏀 Pick Up Ball", pickUpBall);
+    VENDORS.forEach(function (v) {
+      var d = Math.hypot(player.x - v.x, player.y - v.y);
+      if (d < v.r + 1.2) add(d, 2, SHORT_LABEL[v.id] || ("Buy · " + v.price + " sats"), function () { buyFrom(v); });
+    });
+    var j = jamiePos(t), jd = Math.hypot(player.x - j.x, player.y - j.y);
+    if (jd < 5.5) add(jd, 2, "🚬 Buy Loosie · 500 sats", buyLoosie);
+    var pd = Math.hypot(player.x - 21.2, player.y - 4.6);
+    if (pd < 6.5) add(pd, 2, "♻️ Pawn Shitcoin", pawnShitcoin);
+    var dd = Math.hypot(player.x - (-9.2), player.y - 4.8);
+    if (dd < 5.5) add(dd, 2, charging && chargeKind === "dice" ? ("🎲 Release in Green · " + Math.round(shotPower)) : "🎲 Hold Roll · 10🍌",
+      function () { markVisited("Cee-lo Dice"); rollDice(GREEN_MID); });
+    ACTIONS.forEach(function (a) {
+      var d = Math.hypot(player.x - a.x, player.y - a.y);
+      if (d < a.r + 1.2) add(d, 3, a.label, function () { doAction(a); });
+    });
+    var near = nearestPlace();
+    if (near) add(Math.hypot(player.x - near.x, player.y - near.y), 4,
+      "💬 Talk: " + near.name, interact);
+    if (!cands.length) return null;
+    cands.sort(function (a, b) { return (a.d - b.d) || (a.pri - b.pri); });
+    return cands[0];
+  }
+  function refreshMainAction(t) {
+    currentMain = mainCandidate(t);
+    if (!mainBtn) return;
+    if (!currentMain) { mainBtn.style.display = "none"; return; }
+    mainBtn.style.display = "";
+    mainBtn.disabled = !!currentMain.disabled;
+    if (mainBtn.textContent !== currentMain.label) mainBtn.textContent = currentMain.label;
+  }
+  function runMainAction() {
+    if (performance.now() < suppressClickUntil) return;
+    dismissHelp();
+    var c = currentMain || mainCandidate((performance.now() - start) / 1000);
+    if (c && !c.disabled) c.fn();
+    else interact();
+  }
+  if (mainBtn) {
+    mainBtn.addEventListener("click", runMainAction);
+    mainBtn.addEventListener("pointerdown", function (e) {
+      if (ball.held || nearDice()) { e.preventDefault(); dismissHelp(); startCharge(ball.held ? "shoot" : "dice"); }
+    });
+    mainBtn.addEventListener("pointerup", function (e) {
+      if (charging) { e.preventDefault(); releaseCharge(); }
+    });
+    mainBtn.addEventListener("pointercancel", function () { if (charging) releaseCharge(); });
+    mainBtn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  }
+
   function drawMinimap(t) {
-    var mw = viewW < 640 ? 118 : 168, mh = mw * 0.62;
+    var mw = viewW < 640 ? 86 : 132, mh = mw * 0.62;
     var mx = viewW - mw - 12, my = 12;
     ctx.fillStyle = "rgba(8,10,18,0.82)";
     ctx.beginPath();
@@ -606,7 +740,7 @@
     ctx.strokeStyle = "rgba(255,210,122,0.65)"; ctx.lineWidth = 2; ctx.stroke();
     function mp(x, y) { return [mx + (x + 30) / 60 * mw, my + (y + 20) / 40 * mh]; }
     ctx.fillStyle = "#ffd27a"; ctx.font = "bold 10px system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "top";
-    ctx.fillText("HOOD MAP", mx + 8, my + 5);
+    if (viewW >= 640) ctx.fillText("HOOD MAP", mx + 8, my + 5);
     PLACES.forEach(function (p) {
       var q = mp(p.x, p.y);
       ctx.fillStyle = visited[p.name] ? "#39d353" : "#f7931a";
@@ -683,26 +817,22 @@
       if (!blocked(cxp, cyp)) break;
       camDist -= 0.6;
     }
+    if (ball.held) faceHoop();
+    if (now < danceUntil) player.moving = true; // boombox dance bounce
+    stepPending(t);
+    if (charging) {
+      shotPower = powerFromHold(performance.now() - chargeStart);
+      if (powerFill) powerFill.style.width = shotPower + "%";
+      if (mainBtn) mainBtn.textContent = (chargeKind === "dice" ? "🎲 Release in Green · " : "🏀 Release in Green · ") + Math.round(shotPower);
+    } else if (powerMeter && (ball.held || nearDice())) {
+      powerMeter.style.display = "";
+      if (powerFill) powerFill.style.width = "0%";
+    } else if (powerMeter) powerMeter.style.display = "none";
     stepBall(dt);
-    if (pickupBtn) pickupBtn.style.display = (!ball.held && nearCourt()) ? "" : "none";
-    if (shootBtn) shootBtn.style.display = ball.held ? "" : "none";
-    VENDORS.forEach(function (v) {
-      var btn = vendorBtns[v.id];
-      if (btn) btn.style.display = Math.hypot(player.x - v.x, player.y - v.y) < v.r + 2.5 ? "" : "none";
-    });
-    if (loosieBtn) {
-      var jj2 = jamiePos(t);
-      loosieBtn.style.display = Math.hypot(player.x - jj2.x, player.y - jj2.y) < 7 ? "" : "none";
-    }
-    if (pawnBtn) pawnBtn.style.display = Math.hypot(player.x - 21.2, player.y - 4.6) < 8 ? "" : "none";
     if (heldItem && now > heldUntil) heldItem = null;
     if (effect && now > effectUntil) effect = null;
     currentAction = nearestAction();
-    if (actionBtn) {
-      actionBtn.style.display = currentAction ? "" : "none";
-      if (currentAction && actionBtn.textContent !== currentAction.label)
-        actionBtn.textContent = currentAction.label;
-    }
+    refreshMainAction(t);
     if (now < taxiRideUntil) {
       taxiOffset += dt * 7.5;
       player.x = Math.min(27, player.x + dt * 7.5);
@@ -712,11 +842,6 @@
       taxiOffset = 0;
       say("Cab drops you off. Another lap around the hood, Bull.", player.x, player.y);
     }
-    var near = nearestPlace();
-    var promptText = ball.held ? "Tap SHOOT to shoot the basketball"
-      : (!ball.flying && ballDist() < 2.4) ? "Tap PICK UP BALL"
-      : near ? ("Talk: " + near.name + (near.dice ? "  •  rolls Cee-lo" : "")) : "";
-    if (prompt && promptText !== lastPrompt) { prompt.textContent = promptText; lastPrompt = promptText; }
     updateHud();
     window.HoodScene.draw(g, {
       t: t, player: player, jamie: jamiePos(t), speech: speech, dice: dice, bananas: bananas,
@@ -730,7 +855,6 @@
   resize();
   updateHud();
   requestAnimationFrame(frame);
-  say("Welcome to Bitcoin Bull Hood. Click the street to walk there. Arrow keys walk and turn. Click a shop or person to talk.", 0, 13.8);
 
   // Test hooks for QA. No visitor data, just game state.
   window.HoodApp = {
@@ -743,7 +867,11 @@
     get heldItem() { return heldItem; },
     get smoking() { return performance.now() < smokingUntil; },
     ACTIONS: ACTIONS, ACTION_COVERED: ACTION_COVERED, doAction: doAction,
-    nearestAction: nearestAction,
+    nearestAction: nearestAction, mainCandidate: mainCandidate, runMainAction: runMainAction,
+    get currentMain() { return currentMain; },
+    get pending() { return pending; }, goDo: goDo, stepPending: stepPending,
+    startCharge: startCharge, releaseCharge: releaseCharge, powerFromHold: powerFromHold,
+    shotError: shotError, nearDice: nearDice, facePoint: facePoint,
     get effect() { return effect; },
     get bananas() { return bananas; },
     get rolling() { return rolling; },

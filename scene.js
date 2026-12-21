@@ -836,7 +836,7 @@
       g.line(hbX - hbR, hbY, hbX + hbR, hbY, "#7a3a10", 3);
       g.line(hbX, hbY - hbR, hbX, hbY + hbR, "#7a3a10", 3);
       g.ellipse(hbX, hbY, hbR * 0.55, hbR, null, "#7a3a10", 3);
-      g.text("BALL IN HAND. TAP SHOOT.", VW / 2, VH * 0.66, Math.max(14, VH * 0.024), "#ffe9b0", "center", "900", "rgba(8,10,18,0.85)");
+      g.text("HOLD SHOOT, RELEASE IN GREEN", VW / 2, VH * 0.66, Math.max(14, VH * 0.024), "#ffe9b0", "center", "900", "rgba(8,10,18,0.85)");
     }
 
     // smoking the loosie: cigarette at the muzzle, smoke puffs rising
@@ -919,8 +919,8 @@
       });
       if (cur) lines.push(cur);
       lines = lines.slice(0, 5);
-      var bw = Math.min(VW - 24, 520), bh = lines.length * 22 + 20;
-      var bx = (VW - bw) / 2, by = Math.max(64, VH * 0.13);
+      var bw = Math.min(VW - 24, VW < 640 ? 340 : 520), bh = lines.length * 22 + 20;
+      var bx = (VW - bw) / 2, by = VW < 640 ? 46 : Math.max(56, VH * 0.1);
       g.rect(bx, by, bw, bh, "rgba(255,250,235,0.97)", "#8a6a2a", 2);
       lines.forEach(function (ln, li) { g.text(ln, VW / 2, by + 22 + li * 22, 16, "#14100c", "center", "bold"); });
     }
@@ -936,8 +936,8 @@
     var bob = moving ? Math.abs(Math.sin(t * 9)) * VH * 0.013 : Math.sin(t * 2) * VH * 0.003;
     var sway = moving ? Math.sin(t * 9) * VH * 0.007 : 0;
     var cx = VW / 2 + sway;
-    var feet = VH * 0.99;
-    var H = VH * (VW < 640 ? 0.4 : 0.46);
+    var feet = VH * (VW < 640 ? 0.945 : 0.985);
+    var H = VH * (VW < 640 ? 0.3 : 0.42);
     var top = feet - H - bob;
     var w = H * 0.5;
     var gold = "#c98a2d", goldHi = "#e5a83a", goldLite = "#f2c063", goldDark = "#9a6418", goldDeep = "#7a4a10";
