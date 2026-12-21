@@ -36,3 +36,21 @@ inventory, or balances cross the boundary. Operator: BitByBitBullish.
 Deployment: GitHub Pages from this repository, branch `main`.
 
 License: CC0 1.0, public domain. See `LICENSE`.
+
+## True 3D rebuild (Dec 21, 2026)
+
+The hood is now a true 3D WebGL game (Three.js, bundled locally into
+`hood3d.js`, no CDN). Source lives in `src3d/` (`bull.js` ports Rob's Ooga
+bull from `bitbybitbullish.js`, `world.js` builds the hood, `main.js` is the
+game). Rebuild with esbuild:
+
+    npm install three esbuild
+    npx esbuild src3d/main.js --bundle --minify --format=iife \
+      --alias:three=./node_modules/three/build/three.module.js \
+      --alias:three/addons/geometries/RoundedBoxGeometry.js=./node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js \
+      --outfile=hood3d.js
+
+Controls: tap/click street to walk, tap a shop or person to walk there and
+act, drag to look around, WASD/arrows, one action button, hold Shoot/Roll
+and release in the green. Jamie Miner roams as a persistent pest with
+rotating pitches, loosie and Uber ride choices.

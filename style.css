@@ -108,3 +108,26 @@ button:focus-visible { outline: 3px solid #ffd27a; outline-offset: 2px; }
 #power-fill { position:absolute; left:0; top:0; bottom:0; width:0%; background:rgba(255,255,255,0.88); border-right:3px solid #14100c; }
 #main-action { font-size: 1rem; }
 }
+
+/* Speech bubble, top center, never over the bull */
+#speech {
+  position:absolute; z-index:11; left:50%; transform:translateX(-50%) translateY(-8px);
+  top:calc(46px + env(safe-area-inset-top));
+  width:min(92vw,560px); padding:10px 16px; border-radius:16px;
+  background:rgba(247,240,220,0.96); color:#241a0c;
+  border:2px solid #6b4a17; box-shadow:0 6px 22px rgba(0,0,0,0.5);
+  font-weight:800; font-size:0.95rem; line-height:1.35; text-align:center;
+  opacity:0; pointer-events:none; transition:opacity 0.25s ease, transform 0.25s ease;
+}
+#speech.show { opacity:1; transform:translateX(-50%) translateY(0); }
+@media (max-width:640px){ #speech{ font-size:0.86rem; top:calc(44px + env(safe-area-inset-top)); } }
+
+/* Jamie choice buttons */
+#choices { position:absolute; z-index:12; left:50%; transform:translateX(-50%);
+  top:calc(118px + env(safe-area-inset-top)); display:flex; gap:10px; }
+#choices button { min-height:46px; padding:8px 18px; border-radius:999px;
+  border:2px solid #6b4a17; background:rgba(247,147,26,0.97); color:#14100c;
+  font:inherit; font-weight:900; cursor:pointer; box-shadow:0 4px 16px rgba(0,0,0,0.45); }
+#choices button:last-child { background:rgba(20,16,8,0.88); color:#ffd27a; }
+@media (max-width:640px){ #choices{ top:calc(128px + env(safe-area-inset-top)); } #choices button{ padding:8px 12px; font-size:0.86rem; } }
+#power-meter, #main-action, #choices { display:none; }
