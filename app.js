@@ -50,16 +50,105 @@
   var PLACES = window.HoodScene.PLACES;
   var SOLIDS = window.HoodScene.SOLIDS || [];
   var TOTAL = PLACES.length + 1; // 17 places + Jamie Miner = 18
-  var player = { x: 0, y: 6.4, moving: false };
+  var player = { x: 0, y: 13.8, heading: 0, moving: false };
   var keys = {};
   var speech = null, speechUntil = 0;
   var visited = {};
   var bananas = 100, dice = [4, 5, 6], rolling = false;
+  // Fake game wallet only. No real crypto ever moves in this game.
+  var sats = 100000, shitcoins = 3, heldItem = null, heldUntil = 0;
+  var smokingUntil = 0;
   var start = performance.now();
-  var camX = 0, camY = 3.5, zoom = 1.35;
+  var camDist = 7.2;
   var viewW = 1280, viewH = 800;
   var walkTarget = null, talkOnArrive = false;
   var guide = null;
+  // Basketball at the streetball court. Hoop rim center:
+  var HOOP = { x: 21.55, y: 7.0, z: 3.45 };
+  var ball = { x: 18.6, y: 7.2, z: 0.32, vx: 0, vy: 0, vz: 0, held: false, flying: false, scored: false };
+  var pickupBtn = document.getElementById("pickup");
+  var shootBtn = document.getElementById("shoot");
+  function ballDist() { return Math.hypot(player.x - ball.x, player.y - ball.y); }
+  function nearCourt() { return Math.hypot(player.x - 18.6, player.y - 7.2) < 9 || ball.held; }
+  function pickUpBall() {
+    if (ball.held || ball.flying) return false;
+    if (ballDist() > 2.4) {
+      guide = { name: "Basketball", x: ball.x, y: ball.y };
+      walkTarget = { x: ball.x, y: ball.y }; talkOnArrive = false;
+      say("Walking to the basketball. Tap Pick Up Ball when you get there.", player.x, player.y);
+      return false;
+    }
+    ball.held = true; ball.vx = ball.vy = ball.vz = 0; ball.z = 1.2;
+    markVisited("Streetball");
+    say("Ball picked up. Face the hoop and tap Shoot. Space bar shoots too.", player.x, player.y);
+    return true;
+  }
+  function shootBall() {
+    if (!ball.held) { pickUpBall(); return false; }
+    ball.held = false; ball.flying = true; ball.scored = false;
+    ball.x = player.x + Math.sin(player.heading) * 0.7;
+    ball.y = player.y - Math.cos(player.heading) * 0.7;
+    ball.z = 2.1;
+    var dx = HOOP.x - ball.x, dy = HOOP.y - ball.y;
+    var dist = Math.hypot(dx, dy);
+    var flight = Math.max(0.75, Math.min(1.5, dist / 7.5));
+    // Aim error grows with distance. Close shots usually drop.
+    var err = (Math.random() - 0.5) * Math.min(0.85, dist * 0.055);
+    var px = -dy / (dist || 1), py = dx / (dist || 1);
+    var tx = HOOP.x + px * err, ty = HOOP.y + py * err;
+    ball.vx = (tx - ball.x) / flight;
+    ball.vy = (ty - ball.y) / flight;
+    ball.vz = (HOOP.z - ball.z + 0.5 * 18 * flight * flight) / flight;
+    say("Shot is up...", player.x, player.y);
+    return true;
+  }
+  function stepBall(dt) {
+    if (ball.held) { ball.x = player.x; ball.y = player.y; ball.z = 1.2; return; }
+    if (!ball.flying && ball.z <= 0.33 && Math.hypot(ball.vx, ball.vy) < 0.05) return;
+    var prevZ = ball.z, prevX = ball.x;
+    ball.vz -= 18 * dt;
+    ball.x += ball.vx * dt; ball.y += ball.vy * dt; ball.z += ball.vz * dt;
+    // score: descending through the rim
+    var rimD = Math.hypot(ball.x - HOOP.x, ball.y - HOOP.y);
+    if (ball.flying && !ball.scored && ball.vz < 0 && prevZ > HOOP.z && ball.z <= HOOP.z && rimD < 0.34) {
+      ball.scored = true;
+      ball.x = HOOP.x; ball.y = HOOP.y; ball.vx *= 0.15; ball.vy *= 0.15; ball.vz = -2.2;
+      bananas += 5; updateHud();
+      say("SWISH! Nothing but net. Plus 5 bananas. Stack: " + bananas + ". Pick the ball up and shoot again.", HOOP.x, HOOP.y);
+    } else if (ball.flying && ball.vz < 0 && Math.abs(ball.z - HOOP.z) < 0.22 && rimD >= 0.34 && rimD < 0.62) {
+      // clank off the rim
+      var nx = (ball.x - HOOP.x) / (rimD || 1), ny = (ball.y - HOOP.y) / (rimD || 1);
+      ball.vx = nx * 2.6; ball.vy = ny * 2.6; ball.vz = Math.abs(ball.vz) * 0.32;
+      say("Off the rim! No good. Chase the rebound and pick it up.", HOOP.x, HOOP.y);
+    }
+    // backboard bounce
+    if (prevX < 22.18 && ball.x >= 22.18 && ball.z > 3.1 && ball.z < 4.6 && ball.y > 6.1 && ball.y < 7.9) {
+      ball.x = 22.18; ball.vx = -Math.abs(ball.vx) * 0.55;
+      if (!ball.scored) say("Off the backboard. Pick it up and shoot again.", HOOP.x, HOOP.y);
+    }
+    // ground bounce and roll
+    if (ball.z < 0.32) {
+      ball.z = 0.32;
+      if (Math.abs(ball.vz) > 1.4) { ball.vz = Math.abs(ball.vz) * 0.62; }
+      else {
+        ball.vz = 0;
+        var fr = Math.max(0, 1 - dt * 2.4);
+        ball.vx *= fr; ball.vy *= fr;
+        if (Math.hypot(ball.vx, ball.vy) < 0.25) {
+          ball.vx = 0; ball.vy = 0;
+          if (ball.flying) {
+            ball.flying = false;
+            if (!ball.scored) say("Ball is loose on the court. Walk up and tap Pick Up Ball.", ball.x, ball.y);
+          }
+        }
+      }
+    }
+    ball.x = Math.max(-29, Math.min(29, ball.x));
+    ball.y = Math.max(-12, Math.min(18.6, ball.y));
+  }
+  if (pickupBtn) pickupBtn.addEventListener("click", pickUpBall);
+  if (shootBtn) shootBtn.addEventListener("click", shootBall);
+
   var lastPrompt = "";
 
   function resize() {
@@ -70,8 +159,7 @@
     canvas.width = Math.round(viewW * dpr);
     canvas.height = Math.round(viewH * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    // Phone gets a closer follow view, desktop sees a whole section.
-    zoom = viewW < 640 ? 1.18 : Math.max(1.45, Math.min(1.85, viewW / 760));
+
   }
   window.addEventListener("resize", resize);
 
@@ -96,7 +184,7 @@
   }
   function updateHud() {
     var count = Object.keys(visited).length;
-    if (hud) hud.textContent = sectionName() + "  •  Spots " + count + " of " + TOTAL + "  •  Bananas " + bananas;
+    if (hud) hud.textContent = sectionName() + "  •  Spots " + count + " of " + TOTAL + "  •  Bananas " + bananas + "  •  " + sats.toLocaleString() + " sats (game money)";
   }
   function nearestPlace() {
     var best = null, bs = 1e9;
@@ -209,6 +297,219 @@
     say("Guide: head to " + best.name + ". Follow the green ring.", player.x, player.y);
   }
 
+
+  // ---------- vendors: fake game sats, real-life style interactions ----------
+  var VENDORS = [
+    { id: "buy-ice", x: 6.5, y: 9.6, r: 4.2, price: 2000, emoji: "🍧", item: "ITALIAN ICE IN HAND",
+      spot: "Italian Ices",
+      line: "Italian ices man: One rainbow ice, 2,000 sats. Brain freeze free, just like the sign says." },
+    { id: "buy-water", x: -3.5, y: 9.8, r: 4.2, price: 1000, emoji: "💧", item: "ICE COLD WATER IN HAND",
+      spot: "Water Seller",
+      line: "Water man: Ice cold water, 1,000 sats. Bitcoin only, no fiat. Stay hydrated, Bull." },
+    { id: "buy-pizza", x: -8.5, y: 9.4, r: 4.2, price: 5000, emoji: "🍕", item: "PIZZA SLICE IN HAND",
+      spot: "Pizza Slices",
+      line: "Pizza man: One slice, 5,000 sats. Best slice in the hood, hot and ready." },
+    { id: "buy-banana", x: 12.2, y: 6.4, r: 4.2, price: 500, emoji: "🍌", item: "BANANA IN HAND",
+      spot: "Banana Seller",
+      line: "Banana seller: Fresh banana, 500 sats. Potassium for a charging bull." }
+  ];
+  function showItem(emoji, label) {
+    heldItem = { emoji: emoji, label: label };
+    heldUntil = performance.now() + 6000;
+  }
+  function buyFrom(v) {
+    if (Math.hypot(player.x - v.x, player.y - v.y) > v.r + 1.5) {
+      walkTarget = { x: v.x, y: v.y + 1.6 }; talkOnArrive = false;
+      guide = { name: v.spot, x: v.x, y: v.y };
+      say("Walking to " + v.spot + ". Tap the buy button when you get there.", player.x, player.y);
+      return false;
+    }
+    if (sats < v.price) {
+      say("Not enough game sats. Pawn a shitcoin at the pawn shop or win Cee-lo bananas.", player.x, player.y);
+      return false;
+    }
+    sats -= v.price;
+    markVisited(v.spot);
+    showItem(v.emoji, v.item);
+    say(v.line + " Paid " + v.price.toLocaleString() + " game sats. Wallet: " + sats.toLocaleString() + " sats.", v.x, v.y);
+    updateHud();
+    return true;
+  }
+  var vendorBtns = {};
+  VENDORS.forEach(function (v) {
+    var btn = document.getElementById(v.id);
+    vendorBtns[v.id] = btn;
+    if (btn) btn.addEventListener("click", function () { buyFrom(v); });
+  });
+  var loosieBtn = document.getElementById("buy-loosie");
+  var loosieLines = [
+    "Jamie Miner: A loosie for crypto?! Bull, you are a saint. 500 sats, sending now. I love crypto, I am just a bum with diamond hands and empty pockets.",
+    "Jamie Miner: Another one? You keep me alive, Bull. Nobody else buys my shitcoins, but you buy my loosies with real sats. God bless Bitcoin.",
+    "Jamie Miner: 500 sats received. When my coin pumps I will buy the whole hood pizza. Until then, thank you, Bull, thank you."
+  ];
+  var loosieCount = 0;
+  function buyLoosie() {
+    var j = jamiePos((performance.now() - start) / 1000);
+    if (Math.hypot(player.x - j.x, player.y - j.y) > 4.5) {
+      guide = { name: "Jamie Miner", x: j.x, y: j.y };
+      walkTarget = { x: j.x, y: j.y }; talkOnArrive = false;
+      say("Walking to Jamie Miner. He is pacing the south sidewalk with loosies.", player.x, player.y);
+      return false;
+    }
+    if (sats < 500) { say("Not enough game sats for a loosie. Jamie is heartbroken.", player.x, player.y); return false; }
+    sats -= 500; loosieCount++;
+    markVisited("Jamie Miner");
+    showItem("🚬", "LOOSIE IN HAND");
+    say(loosieLines[Math.min(loosieCount - 1, loosieLines.length - 1)] + " Wallet: " + sats.toLocaleString() + " sats.", j.x, j.y);
+    updateHud();
+    // Sequence: bull smokes the loosie, then gives Jamie career advice.
+    smokingUntil = performance.now() + 4200;
+    setTimeout(function () {
+      say("Bitcoin Bull: Thanks for the loosie, Jamie. Now go find a real job.", player.x, player.y);
+    }, 4300);
+    setTimeout(function () {
+      var jj = jamiePos((performance.now() - start) / 1000);
+      say("Jamie Miner: A real job? Bull, I am an entrepreneur. Loosies and shitcoins is my business model. But thanks for the sats, king.", jj.x, jj.y);
+    }, 8600);
+    return true;
+  }
+  if (loosieBtn) loosieBtn.addEventListener("click", buyLoosie);
+  var pawnBtn = document.getElementById("pawn");
+  function pawnShitcoin() {
+    if (Math.hypot(player.x - 21.2, player.y - 4.6) > 5.5) {
+      walkTarget = { x: 21.2, y: 6.2 }; talkOnArrive = false;
+      guide = { name: "Pawn Shop", x: 21.2, y: 4.6 };
+      say("Walking to the pawn shop to dump a shitcoin for Bitcoin.", player.x, player.y);
+      return false;
+    }
+    if (shitcoins < 1) {
+      say("Pawn man: You are out of shitcoins, Bull. Clean wallet, clean life. Come back when some bum shills you another one.", 21.2, 4.6);
+      return false;
+    }
+    shitcoins--; sats += 25000;
+    markVisited("Pawn Shop");
+    showItem("₿", "+25,000 GAME SATS");
+    say("Pawn man: One shitcoin dumped, 25,000 game sats paid. " + shitcoins + " shitcoins left in your bag. Wallet: " + sats.toLocaleString() + " sats.", 21.2, 4.6);
+    updateHud();
+    return true;
+  }
+  if (pawnBtn) pawnBtn.addEventListener("click", pawnShitcoin);
+
+  // ---------- every spot does something real ----------
+  var effect = null, effectUntil = 0, camZUntil = 0, taxiOffset = 0, taxiRideUntil = 0;
+  function setEffect(kind, ms, text) {
+    effect = { kind: kind, text: text || "" };
+    effectUntil = performance.now() + (ms || 3200);
+  }
+  function ding(freq, ms) {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      var ac = ding._ac || (ding._ac = new AC());
+      var o = ac.createOscillator(), gn = ac.createGain();
+      o.frequency.value = freq || 880; o.type = "sine";
+      gn.gain.setValueAtTime(0.12, ac.currentTime);
+      gn.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + (ms || 400) / 1000);
+      o.connect(gn); gn.connect(ac.destination); o.start(); o.stop(ac.currentTime + (ms || 400) / 1000);
+    } catch (e) { /* sound is a bonus, never a blocker */ }
+  }
+  function fakePrice() {
+    var base = 97000 + Math.round(Math.sin(performance.now() / 90000) * 4200 + Math.random() * 600);
+    return "$" + base.toLocaleString();
+  }
+  var ACTIONS = [
+    { spot: "Charging Bull", x: 0, y: 3.4, r: 6, label: "✋ Rub Horns + Photo Pose", fn: function () {
+        setEffect("flash", 700); ding(1320, 250);
+        say("You rub the charging bull horns and pose for a photo. Flash! Lucky bull, number go up.", 0, 3.4);
+      } },
+    { spot: "Bitcoin Stock Exchange", x: 0, y: -5.6, r: 6, label: "🔔 Ring Bell + Check Price", fn: function () {
+        setEffect("bell", 3600, "BTC " + fakePrice() + " • GAME PRICE");
+        ding(880, 500); setTimeout(function () { ding(1174, 500); }, 350);
+        say("You ring the exchange bell. DING DING DING! Bitcoin game price " + fakePrice() + ". Bulls are charging.", 0, -5.6);
+      } },
+    { spot: "Trading Desk Cave", x: 8.8, y: -5.2, r: 5, label: "📈 Check the Chart", fn: function () {
+        setEffect("chart", 3600);
+        say("Trading desk cave chart says number go up. Diamond hands, no panic selling in this cave.", 8.8, -5.2);
+      } },
+    { spot: "Bodega", x: -21.7, y: 4.6, r: 5.5, label: "🛒 Buy a Snack (1,500 sats)", fn: function () {
+        if (sats < 1500) { say("Bodega man: No sats, no snack, Bull.", -21.7, 4.6); return; }
+        sats -= 1500; showItem("🥪", "BODEGA SNACK IN HAND"); setEffect("eat", 2600, "🥪 YUM!");
+        say("Bodega man: One snack, 1,500 game sats. Coffee is on the house for the Bitcoin Bull. Wallet: " + sats.toLocaleString() + " sats.", -21.7, 4.6);
+        updateHud();
+      } },
+    { spot: "Miner Heaters", x: -13.5, y: 6.4, r: 5.5, label: "🔥 Warm Hands at Miners", fn: function () {
+        setEffect("warm", 3600);
+        say("You warm your hands at the miner heaters. Hot hash, honest work. The bums nod respectfully.", -13.5, 6.4);
+      } },
+    { spot: "Subway", x: -17.9, y: 10.7, r: 5.5, label: "🚇 Ride the BTC Train", fn: function () {
+        setEffect("train", 4200); ding(660, 600); setTimeout(function () { ding(990, 700); }, 500);
+        say("You hop the BTC train. Ding ding! One loop around the hood, next stop everywhere.", -17.9, 10.7);
+        setTimeout(function () {
+          player.x = 16; player.y = 12.6; player.heading = Math.PI / 2;
+          say("Train drops you on the east side. Thanks for riding the BTC train, Bull.", player.x, player.y);
+        }, 2600);
+      } },
+    { spot: "Yankee Stadium", x: 23.5, y: -10.6, r: 7, label: "⚾ Cheer at the Stadium", fn: function () {
+        setEffect("cheer", 3800); ding(784, 400); setTimeout(function () { ding(1046, 600); }, 300);
+        say("Stadium lights flash. Play ball! The hood goes wild, Yankees win again.", 23.5, -10.6);
+      } },
+    { spot: "Chart Graffiti", x: -21.5, y: -8.5, r: 6, label: "🎨 Spray the Chart Higher", fn: function () {
+        setEffect("chart", 3400);
+        say("You spray the green chart line higher on the wall. Number go up, permanently now.", -21.5, -8.5);
+      } },
+    { spot: "Yonkers Corner", x: -23.4, y: 10.9, r: 6, label: "🎵 Play the Boombox", fn: function () {
+        setEffect("notes", 4200); ding(523, 300); setTimeout(function () { ding(659, 300); }, 280);
+        setTimeout(function () { ding(784, 450); }, 560);
+        say("Boombox bumps at Yonkers Records. DMX Way, Mary J. Blige Blvd, The LOX corner. Yonkers raised them, the hood salutes them.", -23.4, 10.9);
+      } },
+    { spot: "Bull Mural", x: 18, y: -8.2, r: 6, label: "🎨 Paint Bitcoin Symbol", fn: function () {
+        setEffect("paint", 3600);
+        say("You paint a fresh orange Bitcoin symbol on the mural. No shitcoins past this wall.", 18, -8.2);
+      } },
+    { spot: "DMX Pitbull", x: -15.2, y: 12.6, r: 5, label: "🐶 Pet the Pitbull + Flowers", fn: function () {
+        setEffect("hearts", 3800);
+        say("You pet the pitbull statue and leave fresh flowers. DMX, rest in peace. Loyal forever.", -15.2, 12.6);
+      } },
+    { spot: "Fire Escape", x: -26.7, y: 4.6, r: 5.5, label: "🪜 Climb Fire Escape for the View", fn: function () {
+        camZUntil = performance.now() + 5200;
+        say("You climb the fire escape. Whole hood below you, exchange, bull, streetball, all of it. King of Wall Street view.", -26.7, 4.6);
+      } },
+    { spot: "Taxi", x: 13.5, y: 15.9, r: 6, label: "🚕 Hail Taxi, Ride Around Block", fn: function () {
+        if (sats < 3000) { say("Cab driver: 3,000 game sats or no ride, Bull.", 13.5, 15.9); return; }
+        sats -= 3000; updateHud();
+        taxiRideUntil = performance.now() + 4200;
+        player.heading = Math.PI / 2;
+        ding(1046, 250);
+        say("Taxi! 3,000 game sats. Riding around the block in the yellow cab, Bull style.", 13.5, 15.9);
+      } }
+  ];
+  // Spots already covered by their own buttons:
+  var ACTION_COVERED = ["Pawn Shop", "Banana Seller", "Pizza Slices", "Italian Ices",
+    "Water Seller", "Streetball", "Cee-lo Dice", "Jamie Miner"];
+  var actionBtn = document.getElementById("spot-action");
+  var currentAction = null;
+  function nearestAction() {
+    var best = null, bd = 1e9;
+    ACTIONS.forEach(function (a) {
+      var d = Math.hypot(player.x - a.x, player.y - a.y);
+      if (d < a.r + 2.5 && d < bd) { bd = d; best = a; }
+    });
+    return best;
+  }
+  function doAction(a) {
+    a = a || currentAction;
+    if (!a) return false;
+    if (Math.hypot(player.x - a.x, player.y - a.y) > a.r + 2) {
+      walkTarget = { x: a.x, y: a.y + 2 }; talkOnArrive = false;
+      guide = { name: a.spot, x: a.x, y: a.y };
+      say("Walking to " + a.spot + ". Tap the button again when you get there.", player.x, player.y);
+      return false;
+    }
+    markVisited(a.spot);
+    a.fn();
+    return true;
+  }
+  if (actionBtn) actionBtn.addEventListener("click", function () { doAction(); });
   document.getElementById("talk").addEventListener("click", interact);
   var guideBtn = document.getElementById("guide");
   if (guideBtn) guideBtn.addEventListener("click", guideNext);
@@ -223,7 +524,7 @@
     var d = Math.hypot(player.x - (-9.2), player.y - 4.8);
     if (d > 4.2) {
       guide = { name: "Cee-lo Dice", x: -9.2, y: 4.8 };
-      walkTarget = { x: -9.2, y: 5.6 }; talkOnArrive = false;
+      walkTarget = { x: -9.2, y: 6.2 }; talkOnArrive = false;
       say("Heading to the Cee-lo table, west of the bull. Tap Roll again when you get there, or Talk at the table.", player.x, player.y);
       return;
     }
@@ -234,7 +535,9 @@
     var k = e.key.toLowerCase();
     keys[k] = true;
     walkTarget = null;
-    if ((k === " " || k === "e") && !e.repeat) { e.preventDefault(); interact(); }
+    if (k === "e" && !e.repeat) { e.preventDefault(); interact(); }
+    if (k === "b" && !e.repeat) { e.preventDefault(); pickUpBall(); }
+    if (k === " " && !e.repeat) { e.preventDefault(); if (ball.held) shootBall(); else interact(); }
     if (k === "g" && !e.repeat) guideNext();
     if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].indexOf(k) >= 0) e.preventDefault();
   });
@@ -253,24 +556,42 @@
   canvas.addEventListener("pointerdown", function (e) {
     var r = canvas.getBoundingClientRect();
     var sx = e.clientX - r.left, sy = e.clientY - r.top;
-    // Inverse isometric: screen offset back to ground coordinates.
-    var s = 10.9 * zoom;
-    var a = (sx - viewW / 2) / (0.866 * s);
-    var b = (sy - viewH * 0.54) / (0.5 * s);
-    var gx = camX + (a + b) / 2;
-    var gy = camY + (b - a) / 2;
-    gx = Math.max(-29, Math.min(29, gx));
-    gy = Math.max(-12.2, Math.min(18.6, gy));
-    // Tapping near a spot walks there and talks on arrival.
+    var cam = window.HoodScene.makeCam({ player: player, viewW: viewW, viewH: viewH, camDist: camDist });
+    // Tapping a visible spot walks there and talks on arrival.
     var best = null, bd = 1e9;
     PLACES.forEach(function (p) {
-      var d = Math.hypot(gx - p.x, gy - p.y);
-      if (d < 3.2 && d < bd) { bd = d; best = p; }
+      var q = cam.project(p.x, p.y, 1.6);
+      if (!q) return;
+      var d = Math.hypot(sx - q.x, sy - q.y);
+      if (d < Math.max(64, q.scale * 1.6) && d < bd) { bd = d; best = p; }
     });
-    if (best) { walkTarget = { x: best.x, y: best.y }; talkOnArrive = true; guide = best; }
-    else { walkTarget = { x: gx, y: gy }; talkOnArrive = false; }
+    var j = jamiePos((performance.now() - start) / 1000);
+    var jq = cam.project(j.x, j.y, 1.6);
+    if (jq && Math.hypot(sx - jq.x, sy - jq.y) < 64) {
+      walkTarget = { x: j.x, y: j.y }; talkOnArrive = true;
+      guide = { name: "Jamie Miner", x: j.x, y: j.y };
+      return;
+    }
+    if (best) { walkTarget = { x: best.x, y: best.y }; talkOnArrive = true; guide = best; return; }
+    // Otherwise unproject the tapped street point and walk there.
+    var gx, gy;
+    if (sy > cam.horizon + 8) {
+      var depth = (cam.z * cam.focal) / (sy - cam.horizon);
+      depth = Math.max(2.5, Math.min(34, depth));
+      var side = ((sx - cam.cx) / cam.focal) * depth;
+      gx = cam.x + cam.fx * depth + cam.rx * side;
+      gy = cam.y + cam.fy * depth + cam.ry * side;
+    } else {
+      // Tapped the skyline: walk forward, veering toward the tap side.
+      var veer = Math.max(-1, Math.min(1, (sx - cam.cx) / (viewW / 2))) * 0.7;
+      var ang = player.heading + veer;
+      gx = player.x + Math.sin(ang) * 14;
+      gy = player.y - Math.cos(ang) * 14;
+    }
+    gx = Math.max(-29, Math.min(29, gx));
+    gy = Math.max(-12.2, Math.min(18.6, gy));
+    walkTarget = { x: gx, y: gy }; talkOnArrive = false;
     if (blocked(walkTarget.x, walkTarget.y)) {
-      // Nudge target out to the nearest open ground south of the solid.
       for (var n = 0; n < 24 && blocked(walkTarget.x, walkTarget.y); n++) walkTarget.y += 0.45;
     }
   });
@@ -308,33 +629,45 @@
   function frame(now) {
     var dt = Math.min(0.05, (now - last) / 1000); last = now;
     var t = (now - start) / 1000;
-    var vx = 0, vy = 0, sp = 8.2;
-    if (keys["arrowleft"] || keys["a"] || keys["left"]) vx -= 1;
-    if (keys["arrowright"] || keys["d"] || keys["right"]) vx += 1;
-    if (keys["arrowup"] || keys["w"] || keys["up"]) vy -= 1;
-    if (keys["arrowdown"] || keys["s"] || keys["down"]) vy += 1;
+    var sp = 7.4, turnSp = 2.25;
     player.moving = false;
-    if (vx || vy) {
-      var gx = (vx / 0.866 + vy / 0.5) / 2, gy = (vy / 0.5 - vx / 0.866) / 2;
-      var len = Math.hypot(gx, gy) || 1;
-      movePlayer(gx / len * sp * dt, gy / len * sp * dt);
-      player.moving = true;
+    var turn = 0, fwd = 0;
+    if (keys["arrowleft"] || keys["a"] || keys["left"]) turn -= 1;
+    if (keys["arrowright"] || keys["d"] || keys["right"]) turn += 1;
+    if (keys["arrowup"] || keys["w"] || keys["up"]) fwd += 1;
+    if (keys["arrowdown"] || keys["s"] || keys["down"]) fwd -= 1;
+    if (turn || fwd) {
+      player.heading += turn * turnSp * dt;
+      if (fwd) {
+        var fx = Math.sin(player.heading), fy = -Math.cos(player.heading);
+        movePlayer(fx * fwd * sp * dt, fy * fwd * sp * dt);
+        player.moving = true;
+      }
     } else if (walkTarget) {
       var dx = walkTarget.x - player.x, dy = walkTarget.y - player.y;
       var dist = Math.hypot(dx, dy);
-      if (dist < 0.35) {
+      if (dist < 0.5) {
         var doTalk = talkOnArrive;
         walkTarget = null; talkOnArrive = false;
         if (doTalk) interact();
       } else {
-        var ox = player.x, oy = player.y;
-        movePlayer(dx / dist * sp * dt, dy / dist * sp * dt);
-        player.moving = Math.hypot(player.x - ox, player.y - oy) > 0.001;
-        if (!player.moving) {
-          // Blocked on the way: slide south around the obstacle once, else stop.
-          movePlayer(0, sp * dt * 0.8);
+        var want = Math.atan2(dx, -dy);
+        var rel = want - player.heading;
+        while (rel > Math.PI) rel -= Math.PI * 2;
+        while (rel < -Math.PI) rel += Math.PI * 2;
+        var maxTurn = turnSp * 1.5 * dt;
+        player.heading += Math.max(-maxTurn, Math.min(maxTurn, rel));
+        if (Math.abs(rel) < 1.15) {
+          var ox = player.x, oy = player.y;
+          var mx = Math.sin(player.heading), my = -Math.cos(player.heading);
+          movePlayer(mx * sp * dt, my * sp * dt);
           player.moving = Math.hypot(player.x - ox, player.y - oy) > 0.001;
-          if (!player.moving) { walkTarget = null; talkOnArrive = false; }
+          if (!player.moving) {
+            // Slide sideways around the obstacle, else give up on target.
+            movePlayer(my * sp * dt * 0.8, -mx * sp * dt * 0.8);
+            player.moving = Math.hypot(player.x - ox, player.y - oy) > 0.001;
+            if (!player.moving) { walkTarget = null; talkOnArrive = false; }
+          }
         }
       }
     }
@@ -342,19 +675,54 @@
       var jj = jamiePos(t); guide.x = jj.x; guide.y = jj.y;
     }
     if (speech && now > speechUntil) speech = null;
-    // Camera follows the player, section by section, like the main island.
-    var targetCamX = Math.max(-19, Math.min(19, player.x));
-    var targetCamY = Math.max(-11, Math.min(13, player.y - 2.2));
-    var ease = Math.min(1, dt * 4.5);
-    camX += (targetCamX - camX) * ease;
-    camY += (targetCamY - camY) * ease;
+    // Camera behind the bull at street level; pull in near walls.
+    camDist = 7.2;
+    while (camDist > 3.0) {
+      var cxp = player.x - Math.sin(player.heading) * camDist;
+      var cyp = player.y + Math.cos(player.heading) * camDist;
+      if (!blocked(cxp, cyp)) break;
+      camDist -= 0.6;
+    }
+    stepBall(dt);
+    if (pickupBtn) pickupBtn.style.display = (!ball.held && nearCourt()) ? "" : "none";
+    if (shootBtn) shootBtn.style.display = ball.held ? "" : "none";
+    VENDORS.forEach(function (v) {
+      var btn = vendorBtns[v.id];
+      if (btn) btn.style.display = Math.hypot(player.x - v.x, player.y - v.y) < v.r + 2.5 ? "" : "none";
+    });
+    if (loosieBtn) {
+      var jj2 = jamiePos(t);
+      loosieBtn.style.display = Math.hypot(player.x - jj2.x, player.y - jj2.y) < 7 ? "" : "none";
+    }
+    if (pawnBtn) pawnBtn.style.display = Math.hypot(player.x - 21.2, player.y - 4.6) < 8 ? "" : "none";
+    if (heldItem && now > heldUntil) heldItem = null;
+    if (effect && now > effectUntil) effect = null;
+    currentAction = nearestAction();
+    if (actionBtn) {
+      actionBtn.style.display = currentAction ? "" : "none";
+      if (currentAction && actionBtn.textContent !== currentAction.label)
+        actionBtn.textContent = currentAction.label;
+    }
+    if (now < taxiRideUntil) {
+      taxiOffset += dt * 7.5;
+      player.x = Math.min(27, player.x + dt * 7.5);
+      player.heading = Math.PI / 2; player.moving = true;
+      if (taxiOffset > 34) taxiOffset = 0;
+    } else if (taxiOffset !== 0) {
+      taxiOffset = 0;
+      say("Cab drops you off. Another lap around the hood, Bull.", player.x, player.y);
+    }
     var near = nearestPlace();
-    var promptText = near ? ("Talk: " + near.name + (near.dice ? "  •  rolls Cee-lo" : "")) : "";
+    var promptText = ball.held ? "Tap SHOOT to shoot the basketball"
+      : (!ball.flying && ballDist() < 2.4) ? "Tap PICK UP BALL"
+      : near ? ("Talk: " + near.name + (near.dice ? "  •  rolls Cee-lo" : "")) : "";
     if (prompt && promptText !== lastPrompt) { prompt.textContent = promptText; lastPrompt = promptText; }
     updateHud();
     window.HoodScene.draw(g, {
       t: t, player: player, jamie: jamiePos(t), speech: speech, dice: dice, bananas: bananas,
-      camX: camX, camY: camY, zoom: zoom, viewW: viewW, viewH: viewH, guide: guide
+      camDist: camDist, viewW: viewW, viewH: viewH, guide: guide, ball: ball, heldItem: heldItem,
+      smoking: now < smokingUntil, effect: effect, taxiOffset: taxiOffset,
+      camZ: now < camZUntil ? 9.5 : 3.15
     });
     drawMinimap(t);
     requestAnimationFrame(frame);
@@ -362,16 +730,24 @@
   resize();
   updateHud();
   requestAnimationFrame(frame);
-  say("Welcome to Bitcoin Bull Hood. Walk with arrows, WASD, buttons, or tap where you want to go. Talk at every spot.", 0, 6.4);
+  say("Welcome to Bitcoin Bull Hood. Click the street to walk there. Arrow keys walk and turn. Click a shop or person to talk.", 0, 13.8);
 
   // Test hooks for QA. No visitor data, just game state.
   window.HoodApp = {
     player: player, visited: visited, places: PLACES, solids: SOLIDS, total: TOTAL,
     ceelo: ceelo, blocked: blocked, nearestPlace: nearestPlace, interact: interact,
     rollDice: rollDice, jamiePos: jamiePos, guideNext: guideNext,
+    ball: ball, pickUpBall: pickUpBall, shootBall: shootBall, stepBall: stepBall, HOOP: HOOP,
+    buyFrom: buyFrom, buyLoosie: buyLoosie, pawnShitcoin: pawnShitcoin, VENDORS: VENDORS,
+    get sats() { return sats; }, get shitcoins() { return shitcoins; },
+    get heldItem() { return heldItem; },
+    get smoking() { return performance.now() < smokingUntil; },
+    ACTIONS: ACTIONS, ACTION_COVERED: ACTION_COVERED, doAction: doAction,
+    nearestAction: nearestAction,
+    get effect() { return effect; },
     get bananas() { return bananas; },
     get rolling() { return rolling; },
     get guide() { return guide; },
-    setPlayer: function (x, y) { player.x = x; player.y = y; camX = x; camY = y - 2.2; }
+    setPlayer: function (x, y, heading) { player.x = x; player.y = y; if (heading !== undefined) player.heading = heading; }
   };
 })();

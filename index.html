@@ -12,7 +12,7 @@
 <body>
 <header>
   <h1>₿ Bitcoin Bull Hood</h1>
-  <p>Wall Street alley, New York block, Bitcoin only. Walk the hood, talk at every spot, find all 18.</p>
+  <p>Wall Street alley, New York block, Bitcoin only. Street level, behind your gold bull. Walk the hood, talk at every spot, find all 18, shoot hoops at the streetball court.</p>
   <a href="https://oogabooga.land/" rel="noopener noreferrer" referrerpolicy="no-referrer">Return to Ooga Booga Land</a>
 </header>
 <main>
@@ -20,7 +20,7 @@
     <canvas id="hood" width="1280" height="800" aria-label="Bitcoin Bull Hood, an explorable Wall Street alley world"></canvas>
     <div id="hud" aria-live="polite"></div>
     <div id="prompt" aria-live="polite"></div>
-    <div id="help">CLICK the street to walk there. Arrow keys also walk. Click a shop or person to talk.</div>
+    <div id="help">You are the gold bull. CLICK the street to walk there. Arrow keys walk and turn. Click a shop or person to talk.</div>
   </div>
   <p id="status" role="status" aria-live="polite"></p>
   <div class="controls">
@@ -31,10 +31,19 @@
       <button data-dir="right" aria-label="Walk right">▶</button>
       <span></span><button data-dir="down" aria-label="Walk down">▼</button><span></span>
     </div>
+    <button id="pickup" class="roll" style="display:none">🏀 Pick Up Ball</button>
+    <button id="shoot" class="roll" style="display:none">🏀 Shoot</button>
+    <button id="spot-action" class="roll" style="display:none">✋ Do It</button>
+    <button id="buy-ice" class="roll" style="display:none">🍧 Buy Italian Ice (2,000 sats)</button>
+    <button id="buy-water" class="roll" style="display:none">💧 Buy Water (1,000 sats)</button>
+    <button id="buy-loosie" class="roll" style="display:none">🚬 Buy Loosie with Crypto (500 sats)</button>
+    <button id="buy-pizza" class="roll" style="display:none">🍕 Buy Pizza Slice (5,000 sats)</button>
+    <button id="buy-banana" class="roll" style="display:none">🍌 Buy Banana (500 sats)</button>
+    <button id="pawn" class="roll" style="display:none">♻️ Pawn Shitcoin for Bitcoin</button>
     <button id="roll" class="roll">🎲 Roll Cee-lo Dice (10 bananas)</button>
     <button id="guide" class="guide">🧭 Guide to Next Spot</button>
     <button id="fullscreen" class="guide">⛶ Full Screen</button>
-    <p class="keys">Keyboard: arrows or WASD to walk, E or Space to talk, G for guide. On phone, tap where you want to walk, or tap a spot to walk there and talk.</p>
+    <p class="keys">Keyboard: W or Up walks forward, S or Down backs up, A and D or Left and Right turn. E talks, G is guide, B picks up the basketball, Space shoots it. On phone, tap the street to walk there, tap a shop or person to talk.</p>
   </div>
   <section class="about">
     <h2>What is here</h2>
