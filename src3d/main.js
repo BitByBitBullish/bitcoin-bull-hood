@@ -82,6 +82,7 @@ const dialogueQueue = [];
 let dialogueOpen = false;
 let choicesOpen = false;
 let actionCam = null;
+let arrestCam = null; // clear side view of scalper arrest, Rob Dec 22 rule
 function renderDialogue() {
   const item = dialogueQueue[0];
   if (!item) {
@@ -514,7 +515,7 @@ const SPOTS = [
       say("You cheer under the Yankee lights. Bronx energy, Bitcoin Bull energy. Same thing."); } },
   { name: "Yankee Hat Seller", face: V(21.3, -7.6), stance: V(20.2, -5.9), r: 5.5, label: "🧢 Buy Yankee Hat (2,000 sats)",
     fn: () => buyVendor("Yankee Hat Seller", 2000, "hat", "Hat man: Fresh navy Yankee hat, white NY, two thousand sats. Look like a Bronx legend, Bull.", V(20.2, -5.9), V(21.3, -7.6)) },
-  { name: "Ticket Scalper", face: V(24.1, -5.4), stance: V(22.8, -4.3), r: 5.5, label: "🎟 Talk to Ticket Scalper",
+  { name: "Ticket Scalper", face: V(25.4, -8.0), stance: V(23.9, -6.6), r: 5.5, label: "🎟 Talk to Ticket Scalper",
     fn: () => say(arrest.phase === "sell"
       ? "Scalper: Tickets! Tickets! Best seats in the house, Bull, cash only, no questions. Hurry before the cops see me."
       : "Scalper is gone. The cop already hauled him off to jail for scalping.") },
@@ -1470,8 +1471,8 @@ function stepArrest(dt, t) {
     if (el > 0.7 && el <= 2.7) {                                        // into the back seat
       const k = (el - 0.7) / 2.0;
       sc.position.x += (car.position.x - 0.72 - sc.position.x) * Math.min(1, dt * 3.2);
-      sc.position.z += (car.position.z + 0.25 - sc.position.z) * Math.min(1, dt * 3.2);
-      sc.position.y = -0.42 * k;                                        // seated
+      sc.position.z += (car.position.z + 0.58 - sc.position.z) * Math.min(1, dt * 3.2);
+      sc.position.y = -0.3 * k;                                        // seated
       sc.rotation.y = 0.12;
       poseLeg(sc, 4, 5, V3(-0.13, 0.78, 0), V3(-0.2, 0.5, 0.55));
       poseLeg(sc, 9, 10, V3(0.13, 0.78, 0), V3(0.2, 0.5, 0.55));
@@ -1486,7 +1487,7 @@ function stepArrest(dt, t) {
     Y.rearDoor.rotation.y = 0;
     car.rotation.y += (Math.PI / 2 - car.rotation.y) * Math.min(1, dt * 1.6);
     car.position.z += dt * 7.5;                                         // drives south away
-    sc.position.set(car.position.x - 0.72, -0.42, car.position.z + 0.25);
+    sc.position.set(car.position.x - 0.72, -0.3, car.position.z + 0.58);
     walkGuy(cop, Y.carHome.x + 1.4, Y.carHome.z + 2.6, 3.0, dt, t);
     if (arrest.t <= 0) { arrest.phase = "gone"; arrest.t = 20; sc.visible = false; car.visible = false; }
   } else if (arrest.phase === "gone") {
@@ -1498,10 +1499,82 @@ function stepArrest(dt, t) {
     }
   }
 }
-window.__hoodArrest = (phase) => { arrest.phase = phase || "cuff"; arrest.t = phase === "load" ? 2.2 : 3.2;
+// Clear arrest view: when Rob is on the stadium side watching, frame the
+// cuffing, walk to the car, open rear door, seating and drive away from a
+// clear south side angle. Signs and poles on any sight line fade out below.
+function updateArrestCam() {
   const Y = refs.yankScene;
-  if (arrest.phase === "cuff") { Y.scalper.position.set(Y.scalpHome.x, 0, Y.scalpHome.z); }
-  if (arrest.phase === "load") { Y.scalper.position.set(Y.patrol.position.x - 0.4, 0, Y.patrol.position.z + 1.9); }
+  const phases = ["catch", "cuff", "walk", "load", "drive"];
+  const okLabels = [null, "Ticket Scalper", "Yankee Hat Seller", "Yankee Stadium", "Water Seller"];
+  if (!Y || !phases.includes(arrest.phase) || player.moving ||
+      !okLabels.includes(actionCam ? actionCam.label : null)) { arrestCam = null; return; }
+  const sc = Y.scalper.position, cop = Y.cop.position, car = Y.patrol.position;
+  let target, prefYaw, dist, pitch = 0.3;
+  if (arrest.phase === "catch" || arrest.phase === "cuff") {
+    target = new THREE.Vector3((sc.x + cop.x) / 2, 1.2, (sc.z + cop.z) / 2);
+    prefYaw = 0.38; dist = 5.3; // south-east: scalper back and cuffed hands face camera, cop beside him
+  } else if (arrest.phase === "walk") {
+    target = new THREE.Vector3((sc.x + cop.x) / 2, 1.2, (sc.z + cop.z) / 2);
+    prefYaw = 0.22; dist = 6.8;
+  } else if (arrest.phase === "load") {
+    target = new THREE.Vector3(car.x - 0.25, 1.15, car.z + 0.85);
+    prefYaw = -0.15; dist = 6.0; // due south: open rear door faces camera
+  } else {
+    target = new THREE.Vector3(car.x, 1.15, car.z);
+    prefYaw = 0.42; dist = 8.6; pitch = 0.34;
+  }
+  if (Math.hypot(player.pos.x - target.x, player.pos.z - target.z) > 19 || player.pos.x < 8) {
+    arrestCam = null; return;
+  }
+  // Pick the clearest nearby side angle, penalizing signs, poles and solids
+  // anywhere on the camera line, same as interaction framing.
+  const candidates = [0, -0.18, 0.18, -0.36, 0.36].map(o => prefYaw + o);
+  let yaw = prefYaw, best = 1e9;
+  for (const cand of candidates) {
+    const cx = target.x + Math.sin(cand) * dist, cz = target.z + Math.cos(cand) * dist;
+    let score = Math.abs(cand - prefYaw) * 12;
+    if (cx < -28 || cx > 28 || cz < -13 || cz > 20) score += 10;
+    // Never put Rob's own bull between camera and the arrest.
+    {
+      const abx = target.x - cx, abz = target.z - cz;
+      const tt = Math.max(0, Math.min(1, ((player.pos.x - cx) * abx + (player.pos.z - cz) * abz) / (abx * abx + abz * abz)));
+      const px = cx + abx * tt, pz = cz + abz * tt;
+      if (tt > 0.05 && tt < 0.95 && Math.hypot(player.pos.x - px, player.pos.z - pz) < 2.1) score += 40;
+    }
+    for (let k = 1; k < 14; k++) {
+      const x = cx + (target.x - cx) * k / 14, z = cz + (target.z - cz) * k / 14;
+      for (const sol of solids)
+        if (Math.hypot(x - sol.x, z - sol.z) < sol.r * 0.62) score += 2;
+      for (const occ of occluders) {
+        const op = occ.getWorldPosition(new THREE.Vector3());
+        if (occ.userData.occluderY) op.y = occ.userData.occluderY;
+        if (op.y > 0.8 && op.y < 7 && Math.hypot(x - op.x, z - op.z) < (occ.userData.occluderR || 1))
+          score += 6;
+      }
+    }
+    if (score < best) { best = score; yaw = cand; }
+  }
+  const door = new THREE.Vector3(car.x - 0.7, 1.1, car.z + 1.0);
+  arrestCam = { target, yaw, pitch, dist, label: "Scalper Arrest",
+    points: [target,
+      new THREE.Vector3(sc.x, 1.25, sc.z),
+      new THREE.Vector3(cop.x, 1.25, cop.z), door] };
+}
+window.__hoodArrest = (phase) => { arrest.phase = phase || "cuff";
+  arrest.t = phase === "load" ? 2.2 : phase === "cuff" ? 2.0 : 3.2;
+  const Y = refs.yankScene;
+  Y.tickets.visible = false; Y.scalpSign.visible = false;
+  Y.patrol.position.set(Y.carHome.x, 0, Y.carHome.z); Y.patrol.rotation.y = Y.carHome.ry;
+  Y.patrol.visible = true; Y.scalper.visible = true;
+  if (arrest.phase === "cuff") {
+    Y.scalper.position.set(Y.scalpHome.x, 0, Y.scalpHome.z);
+    player.pos.set(22.0, 0, -4.0);
+  }
+  if (arrest.phase === "load") {
+    Y.scalper.position.set(Y.patrol.position.x - 0.4, 0, Y.patrol.position.z + 1.9);
+    player.pos.set(20.4, 0, -4.2);
+  }
+  walkTarget = null; walkPath = []; pending = null; player.vel.set(0, 0, 0);
   return arrest.phase; };
 
 window.__hoodFrisk = () => { frisk.phase = "hands"; frisk.t = 0.01;
@@ -1727,6 +1800,7 @@ function frame(now) {
   (refs.sneakers || []).forEach((pair, i) => { pair.rotation.z = Math.sin(t * 1.1 + i * 2) * 0.09; });
   stepCops(dt, t);
   stepArrest(dt, t);
+  updateArrestCam();
   stepBall(dt / 2); stepBall(dt / 2);
 
   // smoking
@@ -1757,26 +1831,27 @@ function frame(now) {
   if (charging) powerFill.style.width = Math.min(100, (now - chargeStart) / 14) + "%";
 
   // camera behind the bull while walking; locked clear action view at activities
-  if (player.moving && !drag && !actionCam) camYaw = angleLerp(camYaw, player.heading + Math.PI, 1 - Math.exp(-2.2 * dt));
-  if (actionCam && !player.moving) {
-    camYaw = angleLerp(camYaw, actionCam.yaw, 1 - Math.exp(-5 * dt));
-    camPitch += (actionCam.pitch - camPitch) * Math.min(1, dt * 5);
-    camDist += (actionCam.dist - camDist) * Math.min(1, dt * 5);
+  const viewCam = arrestCam || actionCam;
+  if (player.moving && !drag && !viewCam) camYaw = angleLerp(camYaw, player.heading + Math.PI, 1 - Math.exp(-2.2 * dt));
+  if (viewCam && !player.moving) {
+    camYaw = angleLerp(camYaw, viewCam.yaw, 1 - Math.exp(-5 * dt));
+    camPitch += (viewCam.pitch - camPitch) * Math.min(1, dt * 5);
+    camDist += (viewCam.dist - camDist) * Math.min(1, dt * 5);
   }
   const climb = now < climbUntil ? 4.6 : 0;
-  const camTarget = actionCam && !player.moving
-    ? actionCam.target.clone()
+  const camTarget = viewCam && !player.moving
+    ? viewCam.target.clone()
     : player.pos.clone().add(new THREE.Vector3(0, 2.1 + climb * 0.5, 0));
   if (tourLook && jamieState.mode === "ride") camTarget.lerp(tourLook, 0.38);
   // pull the camera in rather than letting a statue/sign fill the screen
   let effDist = camDist;
-  const camAnchor = actionCam && !player.moving ? actionCam.target : player.pos;
+  const camAnchor = viewCam && !player.moving ? viewCam.target : player.pos;
   const camAt = (d) => new THREE.Vector3(
     camAnchor.x + Math.sin(camYaw) * Math.cos(camPitch) * d,
     Math.max(1.35, camTarget.y + Math.sin(camPitch) * d + climb),
     camAnchor.z + Math.cos(camYaw) * Math.cos(camPitch) * d);
   let camPos = camAt(effDist);
-  while (!actionCam && effDist > 3.1 && solids.some(s => {
+  while (!viewCam && effDist > 3.1 && solids.some(s => {
     const dx = camPos.x - s.x, dz = camPos.z - s.z, rr = s.r * 0.82;
     return dx * dx + dz * dz < rr * rr;
   })) { effDist -= 0.45; camPos = camAt(effDist); }
@@ -1793,24 +1868,34 @@ function frame(now) {
   // Clear interaction view (Rob Dec 21 rule): any sign, awning or pole
   // between camera and bull/person fades out during dialogue/activities.
   {
-    const active = !!(actionCam || dialogueBusy());
+    const active = !!(viewCam || dialogueBusy());
+    // During the arrest, check sight lines to scalper, cop and car door too,
+    // not only the frame center, so no sign covers any of them.
+    const sightPoints = arrestCam ? arrestCam.points : [camTarget];
     for (const occ of occluders) {
       let block = false;
       if (active) {
         const op = occ.getWorldPosition(new THREE.Vector3());
         if (occ.userData.occluderY) op.y = occ.userData.occluderY;
-        const a = camera.position, b = camTarget;
-        const ab = new THREE.Vector3().subVectors(b, a);
-        const tt = Math.max(0, Math.min(1, new THREE.Vector3().subVectors(op, a).dot(ab) / ab.lengthSq()));
-        const closest = a.clone().addScaledVector(ab, tt);
-        block = tt > 0.08 && tt < 0.92 && closest.distanceTo(op) < (occ.userData.occluderR || 1);
+        const a = camera.position;
+        for (const b of sightPoints) {
+          const ab = new THREE.Vector3().subVectors(b, a);
+          const tt = Math.max(0, Math.min(1, new THREE.Vector3().subVectors(op, a).dot(ab) / ab.lengthSq()));
+          const closest = a.clone().addScaledVector(ab, tt);
+          // Ground-plane distance: a pole or sign in the sight line blocks
+          // the view even when its registered height differs from the line.
+          if (tt > (arrestCam ? 0.02 : 0.08) && tt < 0.92 &&
+              Math.hypot(closest.x - op.x, closest.z - op.z) < (occ.userData.occluderR || 1) * (arrestCam ? 1.7 : 1)) { block = true; break; }
+        }
       }
       const want = block ? 0.1 : 1;
       occ.traverse(m => {
         if (m.isMesh && m.material && "opacity" in m.material) {
           if (m.userData.occMat !== true) { m.material = m.material.clone(); m.userData.occMat = true; }
-          m.material.transparent = want < 1 || m.material.opacity < 0.99;
-          m.material.opacity += (want - m.material.opacity) * Math.min(1, dt * 9);
+          const tr = want < 1 || m.material.opacity < 0.99;
+          if (m.material.transparent !== tr) { m.material.transparent = tr; m.material.needsUpdate = true; }
+          m.material.opacity = arrestCam && block ? want
+            : m.material.opacity + (want - m.material.opacity) * Math.min(1, dt * 9);
           m.castShadow = m.material.opacity > 0.5;
         }
       });
@@ -1825,7 +1910,9 @@ requestAnimationFrame(frame);
 window.__hood = {
   player, ball, SPOTS, visited,
   state: () => ({ bananas, sats, shitcoins, visited: Object.keys(visited), held: ball.held,
-    pos: player.pos.toArray(), heading: player.heading }),
+    pos: player.pos.toArray(), heading: player.heading, moving: player.moving,
+    arrestPhase: arrest.phase, arrestCam: arrestCam ? { yaw: arrestCam.yaw, dist: arrestCam.dist, target: arrestCam.target.toArray() } : null,
+    actionLabel: actionCam ? actionCam.label : null, camYaw, camDist, camPos: camera.position.toArray(), occFaded: occluders.filter(o=>{let f=false;o.traverse(m=>{if(m.isMesh&&m.material.opacity<0.5)f=true});return f}).length, occTotal: occluders.length }),
   teleport: (x, z, heading, yaw, pitch, dist) => {
     player.pos.set(x, 0, z); walkTarget = null; pending = null;
     if (heading !== undefined) player.heading = heading;

@@ -638,8 +638,11 @@ export function buildWorld(scene) {
   net.position.set(22.95, 2.82, 3.5); court.add(net);
   const courtSign = sign("STREETBALL", 3.6, "#0c2c18", "#7dff9a");
   courtSign.position.set(19.5, 4.9, -1.2); court.add(courtSign);
-  court.add(cyl(0.06, 0.06, 4.9, 0x39404f, 17.9, 2.45, -1.2, 8, 0.4, 0.7));
-  court.add(cyl(0.06, 0.06, 4.9, 0x39404f, 21.1, 2.45, -1.2, 8, 0.4, 0.7));
+  for (const px of [17.9, 21.1]) {
+    const pole = cyl(0.06, 0.06, 4.9, 0x39404f, px, 2.45, -1.2, 8, 0.4, 0.7);
+    pole.userData.occluderR = 1.1; pole.userData.occluderY = 2.4;
+    occluders.push(pole); court.add(pole);
+  }
   for (let i = 0; i < 3; i++) {
     const fan = person([0x2266aa, 0xb03a2a, 0xf2ead8][i], 0x2a2f3a, [0x6e4526, 0xa8734a, 0x8a5a34][i], null);
     fan.position.set(17 + i * 1.6, 0, 8.9); fan.rotation.y = Math.PI; scene.add(fan);
@@ -1115,7 +1118,7 @@ export function buildWorld(scene) {
   solid(21.3, -7.6, 1.7);
   // ticket scalper holding tickets up, calling out
   const scalper = person(0x7a2a6e, 0x2a2a33, 0x6e4526, 0xffd23e);
-  scalper.position.set(24.1, 0, -5.4); scalper.rotation.y = -2.2; scene.add(scalper);
+  scalper.position.set(25.4, 0, -8.0); scalper.rotation.y = -2.2; scene.add(scalper);
   const tickets = new THREE.Group();
   for (let i = 0; i < 4; i++) {
     const tk = box(0.34, 0.5, 0.02, i % 2 ? 0xf2ead8 : 0xcfe0ff, (i - 1.5) * 0.16, 0, i * 0.012, 0.7, 0);
@@ -1125,7 +1128,7 @@ export function buildWorld(scene) {
   tkSign.position.set(0, 0.05, 0.05); tkSign.scale.setScalar(0.7); tickets.add(tkSign);
   tickets.position.set(0.42, 2.15, 0.25); tickets.rotation.z = -0.3; scalper.add(tickets);
   const scalpSign = sign("TICKETS! TICKETS!", 2.4, "#14100c", "#ffd23e");
-  scalpSign.position.set(24.1, 3.15, -5.4); scalpSign.rotation.y = -0.6; scene.add(scalpSign);
+  scalpSign.position.set(25.4, 3.15, -8.0); scalpSign.rotation.y = -0.6; scene.add(scalpSign);
   // arrest officer + patrol car with opening rear door
   const copYank = officer(0x8a5a34); copYank.position.set(18.6, 0, -9.8); scene.add(copYank);
   const patrol2 = new THREE.Group(); patrol2.position.set(17.2, 0, -10.6); patrol2.rotation.y = 0.12; scene.add(patrol2);
@@ -1149,7 +1152,7 @@ export function buildWorld(scene) {
   solid(17.2, -10.6, 2.4);
   refs.yankScene = { hatStand, hatSeller, scalper, tickets, scalpSign, cop: copYank,
     patrol: patrol2, rearDoor, lightR: lightR2, lightB: lightB2,
-    carHome: { x: 17.2, z: -10.6, ry: 0.12 }, scalpHome: { x: 24.1, z: -5.4 } };
+    carHome: { x: 17.2, z: -10.6, ry: 0.12 }, scalpHome: { x: 25.4, z: -8.0 } };
 
   return refs;
 }
