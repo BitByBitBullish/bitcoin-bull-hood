@@ -4,6 +4,7 @@ import { mat, bb, U, COL, bitcoinTexture } from "./bull.js";
 
 export const solids = [];   // {x,z,r} circles the player cannot enter
 export const clickables = []; // meshes with userData.spot
+export const occluders = []; // signs, awnings, lamp poles: faded when blocking an interaction view
 function solid(x, z, r) { solids.push({ x, z, r }); }
 function box(w, h, d, color, x, y, z, rough = 0.85, metal = 0.02) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color, rough, metal));
@@ -37,7 +38,9 @@ export function sign(text, w, bg = "#14100c", fg = "#ffd27a", sub = null) {
     c.font = `900 ${size}px Arial, sans-serif`;
     while (c.measureText(text).width > W - 70 && size > 18) { size -= 6; c.font = `900 ${size}px Arial, sans-serif`; }
     c.fillText(text, W / 2, sub ? H * 0.34 : H / 2);
-    if (sub) { c.font = `800 ${H * 0.26}px Arial, sans-serif`; c.fillText(sub, W / 2, H * 0.74); }
+    if (sub) { let ss = H * 0.26; c.font = `800 ${ss}px Arial, sans-serif`;
+      while (c.measureText(sub).width > W - 70 && ss > 14) { ss -= 4; c.font = `800 ${ss}px Arial, sans-serif`; }
+      c.fillText(sub, W / 2, H * 0.74); }
   });
   const g = new THREE.Group();
   const matS = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.32 });
@@ -46,7 +49,10 @@ export function sign(text, w, bg = "#14100c", fg = "#ffd27a", sub = null) {
   const back = front.clone(); back.rotation.y = Math.PI; back.position.z = -0.03;
   const board = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.05), mat(0x1a140c, 0.85, 0.02));
   board.castShadow = true;
+  board.material = board.material.clone();
   g.add(board, front, back);
+  g.userData.occluderR = Math.max(w, h) * 0.62;
+  occluders.push(g);
   return g;
 }
 function windowTex(base, litRatio = 0.45) {
@@ -78,6 +84,8 @@ function awning(w, c1, c2) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.08, 1.7),
     new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8, side: THREE.DoubleSide }));
   m.rotation.x = 0.42; m.castShadow = true;
+  m.userData.occluderR = w * 0.55;
+  occluders.push(m);
   return m;
 }
 export function person(shirt, pants, skin = 0x8a5a34, hat = null) {
@@ -117,6 +125,8 @@ function lamp(x, z) {
   bulb.position.y = 4.55; g.add(bulb);
   const glow = new THREE.PointLight(0xffc46b, 14, 13, 1.8); glow.position.y = 4.5; g.add(glow);
   solid(x, z, 0.35);
+  g.userData.occluderR = 1.25; g.userData.occluderY = 2.4;
+  occluders.push(g);
   return g;
 }
 // Bronze Charging Bull statue, head down, facing +z. Elongated profile
@@ -209,6 +219,58 @@ export function chargingBull() {
   ell(0.16, 0.3, 0.16, BD, 0.98, 4.18, -1.98);      // tuft
   // famous anatomy, polished bright by tourist hands
   for (const sx of [-0.3, 0.3]) ell(0.34, 0.44, 0.36, BL, sx, 1.28, -2.62);
+  return g;
+}
+
+// Realistic ASIC bitcoin miner: long metal chassis, two front cooling fans
+// with blades and grills, side vents, top handle, cable, status lights, label.
+export const minerFans = [];
+function asicMiner(label, bodyC = 0xb9bec6, accent = 0xf7931a) {
+  const g = new THREE.Group();
+  g.add(box(1.6, 1.0, 1.9, bodyC, 0, 0.56, 0, 0.38, 0.75));            // metal chassis
+  g.add(box(1.66, 1.06, 0.08, 0x2a2e36, 0, 0.56, 0.96, 0.45, 0.6));    // front plate
+  for (const fx of [-0.41, 0.41]) {                                     // two front fans
+    const recess = cyl(0.35, 0.35, 0.06, 0x0c0e12, fx, 0.52, 1.0, 28, 0.6, 0.3);
+    recess.rotation.x = Math.PI / 2; g.add(recess);
+    const blades = new THREE.Group(); blades.position.set(fx, 0.52, 1.04);
+    for (let b = 0; b < 7; b++) {
+      const blade = box(0.13, 0.3, 0.02, 0x3d434e, 0, 0.17, 0, 0.5, 0.4);
+      const holder = new THREE.Group(); holder.rotation.z = b * Math.PI * 2 / 7;
+      blade.rotation.y = 0.55; holder.add(blade); blades.add(holder);
+    }
+    const hub = cyl(0.11, 0.11, 0.07, accent, 0, 0, 0.01, 18, 0.4, 0.5);
+    hub.rotation.x = Math.PI / 2; blades.add(hub);
+    g.add(blades); minerFans.push(blades);
+    for (const r of [0.36, 0.27, 0.18]) {                               // protective grill rings
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.016, 8, 36),
+        new THREE.MeshStandardMaterial({ color: 0xd7dbe2, roughness: 0.35, metalness: 0.8 }));
+      ring.position.set(fx, 0.52, 1.09); g.add(ring);
+    }
+    for (let sp = 0; sp < 4; sp++) {                                    // grill spokes
+      const spoke = box(0.03, 0.72, 0.02, 0xd7dbe2, fx, 0.52, 1.09, 0.35, 0.8);
+      spoke.rotation.z = sp * Math.PI / 4; g.add(spoke);
+    }
+  }
+  for (const sx of [-0.82, 0.82])                                       // side vents
+    for (let v = 0; v < 6; v++)
+      g.add(box(0.03, 0.07, 1.3, 0x22262e, sx, 0.28 + v * 0.12, -0.1, 0.5, 0.5));
+  const handle = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.045, 10, 24, Math.PI),
+    new THREE.MeshStandardMaterial({ color: 0x22262e, roughness: 0.45, metalness: 0.6 }));
+  handle.position.set(0, 1.06, 0.35); g.add(handle);                    // top carry handle
+  const cablePts = [new THREE.Vector3(0.55, 0.75, -0.95), new THREE.Vector3(0.85, 0.45, -1.35),
+    new THREE.Vector3(0.7, 0.08, -1.7), new THREE.Vector3(1.05, 0.05, -2.0)];
+  const cable = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cablePts), 20, 0.045, 8),
+    mat(0x111318, 0.7, 0.1));
+  cable.castShadow = true; g.add(cable);                                // power cable
+  const ledG = sph(0.045, 0x39d353, -0.68, 0.97, 1.02);                 // status lights
+  ledG.material = new THREE.MeshStandardMaterial({ color: 0x39d353, emissive: 0x39d353, emissiveIntensity: 1.6 });
+  const ledR = sph(0.045, 0xff4444, -0.52, 0.97, 1.02);
+  ledR.material = new THREE.MeshStandardMaterial({ color: 0xff4444, emissive: 0xff2222, emissiveIntensity: 1.2 });
+  g.add(ledG, ledR);
+  const lab = sign(label, 1.45, "#101318", "#ffffff");                  // model label
+  lab.position.set(0.18, 0.97, 1.03); lab.scale.setScalar(0.62); g.add(lab);
+  for (const [fx, fz] of [[-0.65, 0.75], [0.65, 0.75], [-0.65, -0.75], [0.65, -0.75]])
+    g.add(box(0.16, 0.12, 0.16, 0x1a1d23, fx, 0.06, fz, 0.7, 0.3));     // feet
   return g;
 }
 
@@ -471,24 +533,25 @@ export function buildWorld(scene) {
   }
   solid(-10, 2.5, 1.6); refs.ceelo = ceelo;
 
+
+
   // ---- Bitcoin mining facility storefront (west side, facing the plaza) ----
   const mineShop = new THREE.Group(); mineShop.position.set(-23.5, 0, 0.5); mineShop.rotation.y = Math.PI / 2; scene.add(mineShop);
   mineShop.add(building(8.4, 6.6, 4.8, "#26303e", 0, -2.4));
   mineShop.children[mineShop.children.length - 1].position.y = 3.3;
-  const mineSign = sign("BITCOIN MINING", 7.2, "#14100c", "#f7931a", "MINERS + PARTS FOR BITCOIN");
+  const mineSign = sign("BITCOIN MINING", 10.2, "#14100c", "#f7931a", "MINERS + PARTS FOR BITCOIN");
   mineSign.position.set(0, 5.15, 0.18); mineShop.add(mineSign);
   const mineAwning = awning(7.4, "#f7931a", "#14100c"); mineAwning.position.set(0, 3.95, 0.8); mineShop.add(mineAwning);
   mineShop.add(box(7.6, 3.4, 0.25, 0x0e141c, 0, 1.7, 0.02, 0.9, 0));                 // dark interior
-  // display window: different miners on shelves + parts
-  const minerModels = [[0x2c3140, 0xf7931a], [0xd8d8de, 0x2266aa], [0x1c1c22, 0x39d353], [0x8a5a20, 0xffd23e]];
-  minerModels.forEach(([bodyC, fanC], i) => {
+  // display window: real ASIC miners on shelves + parts
+  const minerModels = [["ANTMINER S21", 0xb9bec6, 0xf7931a], ["WHATSMINER M60", 0x9aa4b5, 0x2266aa],
+    ["AVALON Q", 0xd8d8de, 0x39d353], ["ANTMINER S19", 0x8f97a3, 0xffd23e]];
+  minerModels.forEach(([label, bodyC, accent], i) => {
     const mx = -2.85 + i * 1.9;
-    mineShop.add(box(1.55, 0.95, 0.8, bodyC, mx, 1.15, 0.55, 0.45, 0.55));
-    const fan = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.07, 10, 24),
-      new THREE.MeshStandardMaterial({ color: fanC, emissive: fanC, emissiveIntensity: 0.8 }));
-    fan.position.set(mx, 1.18, 0.98); mineShop.add(fan);
-    mineShop.add(box(1.55, 0.5, 0.7, bodyC, mx, 2.15, 0.5, 0.45, 0.55));
-    const fan2 = fan.clone(); fan2.position.set(mx, 2.16, 0.88); fan2.scale.setScalar(0.7); mineShop.add(fan2);
+    const low = asicMiner(label, bodyC, accent);
+    low.scale.setScalar(0.78); low.position.set(mx, 0.67, 0.35); mineShop.add(low);
+    const high = asicMiner(label, bodyC, accent);
+    high.scale.setScalar(0.62); high.position.set(mx, 1.91, 0.3); mineShop.add(high);
   });
   mineShop.add(box(7.4, 0.1, 0.9, 0x39404f, 0, 0.62, 0.55, 0.5, 0.6));               // shelf
   mineShop.add(box(7.4, 0.1, 0.85, 0x39404f, 0, 1.86, 0.52, 0.5, 0.6));
@@ -504,14 +567,12 @@ export function buildWorld(scene) {
   refs.mineShop = mineShop;
   // heater miners in a row in front of the mining store, bums warming hands
   const miners = new THREE.Group(); miners.position.set(-19.6, 0, 0.5); miners.rotation.y = Math.PI / 2; scene.add(miners);
-  for (let i = 0; i < 3; i++) {
-    const m = box(1.5, 1.1, 1.9, 0x2c3140, (i - 1) * 1.85, 0.62, 0, 0.5, 0.6); miners.add(m);
-    const fan = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.09, 10, 24),
-      new THREE.MeshStandardMaterial({ color: 0xf7931a, emissive: 0xf7931a, emissiveIntensity: 0.85 }));
-    fan.position.set((i - 1) * 1.85, 0.68, 0.98); miners.add(fan);
-    const hub = cyl(0.14, 0.14, 0.1, 0x14100c, (i - 1) * 1.85, 0.68, 1.0, 12, 0.5, 0.4);
-    hub.rotation.x = Math.PI / 2; miners.add(hub);
-  }
+  const heaterModels = [["AVALON Q HEATER", 0xd8d8de, 0xff8a3a], ["ANTMINER S21", 0xb9bec6, 0xf7931a],
+    ["WHATSMINER M60", 0x9aa4b5, 0x2266aa]];
+  heaterModels.forEach(([label, bodyC, accent], i) => {
+    const m = asicMiner(label, bodyC, accent);
+    m.scale.setScalar(1.05); m.position.set((i - 1) * 1.95, 0.02, 0); miners.add(m);
+  });
   const heat = new THREE.PointLight(0xff8a3a, 16, 10, 1.9); heat.position.set(0, 1.2, 1.8); miners.add(heat);
   const minerSign = sign("MINER HEATERS", 3.4, "#2c1408", "#ffb35c", "HOT HASH");
   minerSign.position.set(0, 2.2, 0.6); miners.add(minerSign);
@@ -575,10 +636,10 @@ export function buildWorld(scene) {
   const net = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.19, 0.42, 10, 3, true),
     new THREE.MeshBasicMaterial({ color: 0xf2ead8, wireframe: true, transparent: true, opacity: 0.85 }));
   net.position.set(22.95, 2.82, 3.5); court.add(net);
-  const courtSign = sign("STREETBALL", 4.6, "#0c2c18", "#7dff9a");
-  courtSign.position.set(19.5, 3.4, -1.2); court.add(courtSign);
-  court.add(cyl(0.06, 0.06, 3.4, 0x39404f, 17.6, 1.7, -1.2, 8, 0.4, 0.7));
-  court.add(cyl(0.06, 0.06, 3.4, 0x39404f, 21.4, 1.7, -1.2, 8, 0.4, 0.7));
+  const courtSign = sign("STREETBALL", 3.6, "#0c2c18", "#7dff9a");
+  courtSign.position.set(19.5, 4.9, -1.2); court.add(courtSign);
+  court.add(cyl(0.06, 0.06, 4.9, 0x39404f, 17.9, 2.45, -1.2, 8, 0.4, 0.7));
+  court.add(cyl(0.06, 0.06, 4.9, 0x39404f, 21.1, 2.45, -1.2, 8, 0.4, 0.7));
   for (let i = 0; i < 3; i++) {
     const fan = person([0x2266aa, 0xb03a2a, 0xf2ead8][i], 0x2a2f3a, [0x6e4526, 0xa8734a, 0x8a5a34][i], null);
     fan.position.set(17 + i * 1.6, 0, 8.9); fan.rotation.y = Math.PI; scene.add(fan);
@@ -794,34 +855,80 @@ export function buildWorld(scene) {
     refs.robotaxis.push({ car, lane, offset: lane * 38 });
   }
 
-  // ---- Charging Bull tourists: front line, back line, one under the back ----
+  // ---- Charging Bull tourists: front horn line + bigger back balls line ----
+  // Rob Dec 22, 2026: tourists line up at the FRONT of the bull to touch the
+  // horns for luck photos, and a BIGGER line at the BACK where the front
+  // person sits under the rear, faces up, and touches the balls for luck.
+  // Positions are in statue-local space (head +z, rear -z), then rotated
+  // into the plaza with the statue so the lines stay glued to head/rear.
   refs.tourists = [];
-  const touristFits = [[0xff5a8a,0x2266aa,0xf2c9a0],[0x39d353,0x222222,0x8a5a34],[0xffd23e,0xb03a2a,0x6e4526],[0x3ec6ff,0xf2ead8,0xf2c9a0],
-    [0xf2ead8,0x1c2a4a,0xa8734a],[0xb03a2a,0x222222,0xf2c9a0],[0x2266aa,0x3a3f4a,0x8a5a34],[0xff8a3a,0x14532d,0x6e4526]];
-  touristFits.forEach(([shirt, pants, skin], i) => {
-    const front = i < 4, k = i % 4;
-    const guy = person(shirt, pants, skin, i % 3 ? 0xf2ead8 : null);
-    const bx = front ? 2.6 + k * 0.35 : 1.8 - k * 0.35;
-    const bz = front ? 5.4 + k * 1.15 : -4.6 - k * 1.15;
-    guy.position.set(bx, 0, bz);
-    guy.rotation.y = front ? Math.PI : 0;
-    // phone held up for the photo
-    guy.add(box(0.2, 0.34, 0.05, 0x14161c, 0.3, 1.55, 0.42, 0.4, 0.4));
+  const stRot = 1.25, stScale = 1.08, stCos = Math.cos(stRot), stSin = Math.sin(stRot);
+  const stWorld = (lx, lz) => [stScale * (stCos * lx + stSin * lz),
+    1.5 + stScale * (-stSin * lx + stCos * lz)];
+  const poseArm = (guy, side, tx, ty, tz) => {
+    // person() children: 2/3 left arm+hand, 7/8 right arm+hand
+    const arm = guy.children[side < 0 ? 2 : 7], hand = guy.children[side < 0 ? 3 : 8];
+    const shoulder = new THREE.Vector3(side * 0.33, 1.4, 0);
+    const target = new THREE.Vector3(tx, ty, tz);
+    const dir = target.clone().sub(shoulder), len = dir.length();
+    arm.position.copy(shoulder).add(target).multiplyScalar(0.5);
+    arm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+    arm.scale.set(1, len / 0.68, 1);
+    hand.position.copy(target);
+  };
+  const addPhone = (guy, flashPhase) => {
+    guy.add(box(0.2, 0.34, 0.05, 0x14161c, 0, 1.62, 0.52, 0.4, 0.4));
+    poseArm(guy, -1, -0.14, 1.55, 0.48);
+    poseArm(guy, 1, 0.14, 1.55, 0.48);
     const flash = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8),
       new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 }));
-    flash.position.set(0.3, 1.62, 0.5); guy.add(flash);
+    flash.position.set(0, 1.72, 0.6); guy.add(flash);
+    return flash;
+  };
+  const touristFits = [[0xff5a8a,0x2266aa,0xf2c9a0],[0x39d353,0x222222,0x8a5a34],[0xffd23e,0xb03a2a,0x6e4526],[0x3ec6ff,0xf2ead8,0xf2c9a0],
+    [0xf2ead8,0x1c2a4a,0xa8734a],[0xb03a2a,0x222222,0xf2c9a0],[0x2266aa,0x3a3f4a,0x8a5a34],[0xff8a3a,0x14532d,0x6e4526],
+    [0x7a4ae4,0x222222,0xf2c9a0],[0x2ab7a6,0xf2ead8,0x8a5a34],[0xe45a2a,0x1c2a4a,0x6e4526],[0x4a7ae4,0x222222,0xa8734a]];
+  let fitIdx = 0;
+  const addTourist = (lx, lz, faceLx, faceLz, front, opts = {}) => {
+    const [shirt, pants, skin] = touristFits[fitIdx++ % touristFits.length];
+    const guy = person(shirt, pants, skin, fitIdx % 3 ? 0xf2ead8 : null);
+    const [bx, bz] = stWorld(lx, lz);
+    guy.position.set(bx, opts.y || 0, bz);
+    guy.rotation.order = "YXZ";
+    guy.rotation.y = stRot + Math.atan2(faceLx - lx, faceLz - lz);
+    if (opts.lean) guy.rotation.x = opts.lean;
+    let flash = null;
+    if (opts.phone) flash = addPhone(guy);
+    if (opts.touch) poseArm(guy, opts.touch[0], opts.touch[1], opts.touch[2], opts.touch[3]);
+    if (opts.sit) {
+      // seated on the cobblestones, legs stretched forward, leaning back
+      guy.position.y = -0.52;
+      for (const [legI, shoeI, sx] of [[4, 5, -0.13], [9, 10, 0.13]]) {
+        const leg = guy.children[legI], shoe = guy.children[shoeI];
+        leg.rotation.x = Math.PI / 2 - 0.12; leg.position.set(sx, 0.62, 0.38);
+        shoe.position.set(sx, 0.58, 0.82);
+      }
+    }
     scene.add(guy);
-    refs.tourists.push({ guy, flash, bx, bz, front, phase: i * 1.31 });
-  });
-  // one tourist underneath the back, holding the statue balls for the photo
-  const under = person(0x7a4ae4, 0x222222, 0xf2c9a0, 0xffd23e);
-  under.position.set(0.55, -0.25, -2.55); under.rotation.y = 0; under.rotation.x = -0.3;
-  under.add(box(0.2, 0.34, 0.05, 0x14161c, -0.35, 1.5, 0.3, 0.4, 0.4));
-  const underFlash = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8),
-    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 }));
-  underFlash.position.set(-0.35, 1.58, 0.38); under.add(underFlash);
-  scene.add(under);
-  refs.tourists.push({ guy: under, flash: underFlash, bx: 0.55, bz: -2.55, front: false, phase: 9 });
+    refs.tourists.push({ guy, flash, bx, bz, front, still: !!opts.still, phase: fitIdx * 1.31 });
+    return guy;
+  };
+  // FRONT line (5 people): toucher at the horn, photographer, 3 waiting
+  addTourist(1.72, 4.05, 1.7, 3.2, true, { still: true, touch: [1, 0.28, 2.88, 0.62] });
+  addTourist(-2.1, 5.9, 1.2, 3.6, true, { phone: true });
+  addTourist(0.35, 6.35, 0.4, 3.4, true);
+  addTourist(0.68, 7.55, 0.4, 3.4, true);
+  addTourist(1.0, 8.75, 0.4, 3.4, true);
+  // BACK line (7 people, bigger): sitter under the rear touching the balls,
+  // photographer, 5 waiting behind
+  addTourist(0.45, -3.62, 0.15, -2.62, false,
+    { still: true, sit: true, lean: -0.32, touch: [1, 0.3, 2.02, 0.68] });
+  addTourist(-2.2, -5.1, 0, -3.0, false, { phone: true });
+  addTourist(0.45, -5.35, 0, -2.8, false);
+  addTourist(0.78, -6.6, 0, -2.8, false);
+  addTourist(1.1, -7.85, 0, -2.8, false);
+  addTourist(1.42, -9.1, 0, -2.8, false);
+  addTourist(1.74, -10.35, 0, -2.8, false);
 
   // ---- shell game crate (three shells, one ball) ----
   const shellG = new THREE.Group(); shellG.position.set(6.5, 0, 9.8); shellG.rotation.y = Math.PI; scene.add(shellG);
@@ -924,16 +1031,125 @@ export function buildWorld(scene) {
   basketG.add(deliveryKid);
   refs.basket = { group: basketG, basket, bag, stringMesh, kid: deliveryKid, topY: 6.9, botY: 1.15 };
 
-  // ---- cops on patrol (respectful, stylized) ----
-  refs.cops = [];
-  for (let i = 0; i < 2; i++) {
-    const cop = person(0x1c2a4a, 0x141c2e, i ? 0x8a5a34 : 0xf2c9a0, 0x141c2e);
-    const badge = sph(0.07, 0xffd23e, -0.14, 1.32, 0.24, 1, 1, 0.5, 0.3, 0.8); cop.add(badge);
-    cop.add(box(0.5, 0.09, 0.34, 0x14100c, 0, 0.82, 0, 0.7, 0.1));   // duty belt
-    cop.position.set(i ? 26 : -26, 0, 13.5);
-    scene.add(cop);
-    refs.cops.push({ guy: cop, mode: "wait", t: 18 + i * 26, x: cop.position.x, z: 13.5, tx: 0, tz: 0, targetName: "" });
+  // ---- NYPD-style officer wall frisk scene (north wall) ----
+  const friskWall = box(6.4, 3.4, 0.35, 0x6e3b2e, -6.5, 1.7, -11.7, 0.95, 0.02);
+  scene.add(friskWall);
+  for (let r = 0; r < 7; r++) scene.add(box(6.4, 0.05, 0.04, 0x4a2a20, -6.5, 0.35 + r * 0.47, -11.5, 0.95, 0));
+  const friskSign = sign("NYPD", 1.6, "#101c33", "#ffffff");
+  friskSign.position.set(-9.2, 2.9, -11.48); scene.add(friskSign);
+  solid(-6.5, -11.7, 2.6);
+  // patrol car with flashing light bar
+  const patrol = new THREE.Group(); patrol.position.set(-2.2, 0, -8.6); patrol.rotation.y = 0.35; scene.add(patrol);
+  patrol.add(box(4.4, 0.85, 1.9, 0xf2f4f7, 0, 0.72, 0, 0.35, 0.25));
+  patrol.add(box(4.42, 0.34, 1.92, 0x14264a, 0, 0.62, 0, 0.4, 0.3));
+  patrol.add(box(2.3, 0.8, 1.72, 0x16202e, -0.15, 1.5, 0, 0.2, 0.4));
+  const polSign = sign("POLICE", 2.2, "#14264a", "#ffffff");
+  polSign.position.set(0, 0.78, 0.98); patrol.add(polSign);
+  const polSign2 = polSign.clone(); polSign2.position.z = -0.98; polSign2.rotation.y = Math.PI; patrol.add(polSign2);
+  const lightR = box(0.85, 0.22, 0.55, 0xff2222, -0.55, 2.02, 0, 0.3, 0.2);
+  lightR.material = new THREE.MeshStandardMaterial({ color: 0xff2222, emissive: 0xff2222, emissiveIntensity: 2 });
+  const lightB = box(0.85, 0.22, 0.55, 0x2255ff, 0.35, 2.02, 0, 0.3, 0.2);
+  lightB.material = new THREE.MeshStandardMaterial({ color: 0x2255ff, emissive: 0x2255ff, emissiveIntensity: 2 });
+  patrol.add(lightR, lightB);
+  for (const [wx, wz] of [[-1.55, 0.92], [1.55, 0.92], [-1.55, -0.92], [1.55, -0.92]]) {
+    const wheel = cyl(0.42, 0.42, 0.28, 0x14161c, wx, 0.42, wz, 18, 0.7, 0.2);
+    wheel.rotation.x = Math.PI / 2; patrol.add(wheel);
   }
+  solid(-2.2, -8.6, 2.4);
+  function officer(skin) {
+    const cop = person(0x1c2f57, 0x16233f, skin, null);               // dark blue uniform
+    cop.children[12] && cop.remove(cop.children[12]);
+    const capTop = cyl(0.23, 0.25, 0.17, 0x14264a, 0, 1.98, 0, 18, 0.6, 0.1); cop.add(capTop);
+    cop.add(box(0.42, 0.05, 0.3, 0x0d1830, 0, 1.9, 0.3, 0.5, 0.2));   // cap brim
+    cop.add(sph(0.06, 0xffd23e, 0, 2.0, 0.24, 1, 1, 0.5, 0.3, 0.8));  // cap badge
+    cop.add(sph(0.085, 0xffd23e, -0.15, 1.34, 0.25, 1, 1.15, 0.45, 0.3, 0.85)); // chest badge
+    cop.add(box(0.2, 0.07, 0.04, 0xd7dbe2, 0.15, 1.34, 0.26, 0.4, 0.6));        // nameplate
+    cop.add(box(0.09, 0.42, 0.04, 0x0d1830, 0, 1.18, 0.27, 0.7, 0.1));          // tie
+    for (const sd of [-1, 1]) {
+      cop.add(box(0.05, 0.24, 0.3, 0x7fb2e8, sd * 0.36, 1.36, 0, 0.6, 0.1));     // shoulder patches
+      cop.add(box(0.04, 0.72, 0.05, 0x7fb2e8, sd * 0.24, 0.4, 0, 0.6, 0.1));     // trouser stripes
+    }
+    cop.add(box(0.2, 0.3, 0.12, 0x111318, 0.24, 1.22, 0.26, 0.6, 0.2));         // radio
+    const ant = cyl(0.015, 0.015, 0.42, 0x111318, 0.3, 1.6, 0.26, 6, 0.6, 0.2); cop.add(ant);
+    cop.add(box(0.56, 0.11, 0.38, 0x14100c, 0, 0.84, 0, 0.65, 0.15));           // duty belt
+    cop.add(box(0.16, 0.3, 0.12, 0x1a1d23, 0.34, 0.68, 0.05, 0.65, 0.15));      // holster
+    cop.add(box(0.14, 0.18, 0.1, 0x1a1d23, -0.34, 0.72, 0.08, 0.65, 0.15));     // pouch
+    cop.add(box(0.05, 0.26, 0.05, 0xd7dbe2, -0.28, 0.66, -0.16, 0.35, 0.8));    // cuffs
+    return cop;
+  }
+  const copMain = officer(0xf2c9a0); copMain.position.set(-3.6, 0, -7.2); scene.add(copMain);
+  const copBackup = officer(0x8a5a34); copBackup.position.set(-0.6, 0, -7.4); copBackup.rotation.y = -0.7; scene.add(copBackup);
+  const friskGuy = person(0xb03a2a, 0x2a2f3a, 0x8a5a34, 0x14100c);
+  friskGuy.position.set(-8.6, 0, -9.2); scene.add(friskGuy);
+  refs.cops = [{ guy: copMain, mode: "wait", t: 2, x: -3.6, z: -7.2, tx: 0, tz: 0, targetName: "" }];
+  refs.frisk = { officer: copMain, backup: copBackup, guy: friskGuy, patrol, lightR, lightB,
+    wall: { x: -6.5, z: -11.05 } };
+
+  // ---- Yankee Stadium hat seller + ticket scalper + arrest scene ----
+  function nyCap(scale = 1) {
+    const cap = new THREE.Group();
+    const dome = sph(0.24, 0x101c33, 0, 0.02, 0, 1, 0.72, 1, 0.65, 0.05); cap.add(dome);
+    cap.add(box(0.4, 0.045, 0.3, 0x101c33, 0, -0.02, 0.3, 0.65, 0.05));       // brim
+    const ny = sign("NY", 0.34, "#101c33", "#ffffff");
+    ny.position.set(0, 0.05, 0.23); ny.scale.setScalar(0.8); cap.add(ny);
+    cap.scale.setScalar(scale);
+    return cap;
+  }
+  const hatStand = new THREE.Group(); hatStand.position.set(21.3, 0, -7.6); hatStand.rotation.y = -0.5; scene.add(hatStand);
+  hatStand.add(box(2.6, 0.12, 1.1, 0x39404f, 0, 0.95, 0, 0.6, 0.4));          // display table
+  for (const [lx, lz] of [[-1.15, 0.42], [1.15, 0.42], [-1.15, -0.42], [1.15, -0.42]])
+    hatStand.add(cyl(0.05, 0.05, 0.95, 0x22262e, lx, 0.48, lz, 8, 0.5, 0.6));
+  for (let i = 0; i < 6; i++) {
+    const cap = nyCap(1.05);
+    cap.position.set(-1.0 + (i % 3) * 1.0, 1.08 + Math.floor(i / 3) * 0.34, (i % 2) * 0.25 - 0.12);
+    cap.rotation.y = (i - 2) * 0.22; hatStand.add(cap);
+  }
+  hatStand.add(box(2.6, 0.1, 0.8, 0x39404f, 0, 1.42, -0.32, 0.6, 0.4));       // back rack shelf
+  const hatSign = sign("YANKEE HATS", 2.6, "#101c33", "#ffffff", "2,000 SATS");
+  hatSign.position.set(0, 2.35, -0.2); hatStand.add(hatSign);
+  hatStand.add(cyl(0.045, 0.045, 2.3, 0x39404f, -1.2, 1.15, -0.2, 8, 0.5, 0.6));
+  hatStand.add(cyl(0.045, 0.045, 2.3, 0x39404f, 1.2, 1.15, -0.2, 8, 0.5, 0.6));
+  const hatSeller = person(0x101c33, 0x2a2f3a, 0xa8734a, null);
+  hatSeller.position.set(0, 0, -1.05); hatStand.add(hatSeller);
+  const sellerCap = nyCap(1.15); sellerCap.position.set(0, 1.92, 0); hatSeller.add(sellerCap);
+  solid(21.3, -7.6, 1.7);
+  // ticket scalper holding tickets up, calling out
+  const scalper = person(0x7a2a6e, 0x2a2a33, 0x6e4526, 0xffd23e);
+  scalper.position.set(24.1, 0, -5.4); scalper.rotation.y = -2.2; scene.add(scalper);
+  const tickets = new THREE.Group();
+  for (let i = 0; i < 4; i++) {
+    const tk = box(0.34, 0.5, 0.02, i % 2 ? 0xf2ead8 : 0xcfe0ff, (i - 1.5) * 0.16, 0, i * 0.012, 0.7, 0);
+    tk.rotation.z = (i - 1.5) * 0.28; tickets.add(tk);
+  }
+  const tkSign = sign("TICKETS", 0.85, "#f2ead8", "#101c33");
+  tkSign.position.set(0, 0.05, 0.05); tkSign.scale.setScalar(0.7); tickets.add(tkSign);
+  tickets.position.set(0.42, 2.15, 0.25); tickets.rotation.z = -0.3; scalper.add(tickets);
+  const scalpSign = sign("TICKETS! TICKETS!", 2.4, "#14100c", "#ffd23e");
+  scalpSign.position.set(24.1, 3.15, -5.4); scalpSign.rotation.y = -0.6; scene.add(scalpSign);
+  // arrest officer + patrol car with opening rear door
+  const copYank = officer(0x8a5a34); copYank.position.set(18.6, 0, -9.8); scene.add(copYank);
+  const patrol2 = new THREE.Group(); patrol2.position.set(17.2, 0, -10.6); patrol2.rotation.y = 0.12; scene.add(patrol2);
+  patrol2.add(box(4.4, 0.85, 1.9, 0xf2f4f7, 0, 0.72, 0, 0.35, 0.25));
+  patrol2.add(box(4.42, 0.34, 1.92, 0x14264a, 0, 0.62, 0, 0.4, 0.3));
+  patrol2.add(box(2.3, 0.8, 1.72, 0x16202e, -0.15, 1.5, 0, 0.2, 0.4));
+  const polSign3 = sign("POLICE", 2.2, "#14264a", "#ffffff");
+  polSign3.position.set(0, 0.78, 0.98); patrol2.add(polSign3);
+  const lightR2 = box(0.85, 0.22, 0.55, 0xff2222, -0.55, 2.02, 0, 0.3, 0.2);
+  lightR2.material = new THREE.MeshStandardMaterial({ color: 0xff2222, emissive: 0xff2222, emissiveIntensity: 0.3 });
+  const lightB2 = box(0.85, 0.22, 0.55, 0x2255ff, 0.35, 2.02, 0, 0.3, 0.2);
+  lightB2.material = new THREE.MeshStandardMaterial({ color: 0x2255ff, emissive: 0x2255ff, emissiveIntensity: 0.3 });
+  patrol2.add(lightR2, lightB2);
+  for (const [wx, wz] of [[-1.55, 0.92], [1.55, 0.92], [-1.55, -0.92], [1.55, -0.92]]) {
+    const wheel = cyl(0.42, 0.42, 0.28, 0x14161c, wx, 0.42, wz, 18, 0.7, 0.2);
+    wheel.rotation.x = Math.PI / 2; patrol2.add(wheel);
+  }
+  const rearDoor = new THREE.Group(); rearDoor.position.set(-1.25, 0.95, 0.97); patrol2.add(rearDoor);
+  rearDoor.add(box(1.05, 1.15, 0.07, 0xf2f4f7, 0.52, 0, 0, 0.35, 0.25));
+  rearDoor.add(box(0.9, 0.5, 0.08, 0x16202e, 0.52, 0.32, 0, 0.2, 0.4));
+  solid(17.2, -10.6, 2.4);
+  refs.yankScene = { hatStand, hatSeller, scalper, tickets, scalpSign, cop: copYank,
+    patrol: patrol2, rearDoor, lightR: lightR2, lightB: lightB2,
+    carHome: { x: 17.2, z: -10.6, ry: 0.12 }, scalpHome: { x: 24.1, z: -5.4 } };
 
   return refs;
 }

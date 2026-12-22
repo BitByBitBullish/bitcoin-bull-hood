@@ -1,7 +1,7 @@
 // Bitcoin Bull Hood, true 3D. Camera behind Rob's Ooga bull, street level.
 import * as THREE from "three";
 import { buildBull, mat, COL } from "./bull.js";
-import { buildWorld, solids, person } from "./world.js";
+import { buildWorld, solids, person, minerFans, occluders } from "./world.js";
 
 const canvas = document.getElementById("hood");
 const hud = document.getElementById("hud");
@@ -172,6 +172,14 @@ function itemMesh(kind) {
       const pep = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.03, 10), mat(0xa02818, 0.8, 0));
       pep.position.set(x, y, 0.09); pep.rotation.x = Math.PI / 2 - 0.7; g.add(pep);
     }
+  } else if (kind === "hat") {
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.26, 18, 12), mat(0x101c33, 0.65, 0.05));
+    dome.scale.y = 0.72; g.add(dome);
+    const brim = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.045, 0.32), mat(0x101c33, 0.65, 0.05));
+    brim.position.set(0, -0.03, 0.32); g.add(brim);
+    const ny = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.14),
+      new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    ny.position.set(0, 0.03, 0.255); g.add(ny);
   } else if (kind === "banana") {
     const ban = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.085, 8, 16, 2.1), mat(0xffd23e, 0.55, 0));
     ban.rotation.z = 2.2; g.add(ban);
@@ -321,7 +329,7 @@ function frameAction(face, label = "") {
   const backYaw = Math.atan2(player.pos.x - faceV.x, player.pos.z - faceV.z);
   // Wide three-quarter side angle, and pick the side whose whole camera
   // line is clear of lamp poles, signs, carts and buildings.
-  const candidates = [0.72, 0.95, 1.18, 1.42].flatMap(o => [backYaw + o, backYaw - o]);
+  const candidates = [0.5, 0.72, 0.95, 1.18, 1.42, 1.7].flatMap(o => [backYaw + o, backYaw - o]);
   const camProbe = (yaw) => {
     const d = Math.max(6.6, Math.min(9.6, 5.9 + sep * 0.72));
     return {
@@ -338,13 +346,19 @@ function frameAction(face, label = "") {
       const z = p.z + (target.z - p.z) * k / 14;
       for (const sol of solids)
         if (Math.hypot(x - sol.x, z - sol.z) < sol.r * 0.72) score++;
+      for (const occ of occluders) {
+        const op = occ.getWorldPosition(new THREE.Vector3());
+        if (occ.userData.occluderY) op.y = occ.userData.occluderY;
+        if (op.y > 0.8 && op.y < 7 && Math.hypot(x - op.x, z - op.z) < (occ.userData.occluderR || 1))
+          score += 6; // sign, awning or pole would block faces
+      }
     }
     if (p.x < -28 || p.x > 28 || p.z < -13 || p.z > 20) score += 8;
     return score;
   };
   let yaw = candidates[0], bestScore = 1e9;
   for (const cand of candidates) {
-    const score = blockScore(cand) + Math.abs(Math.abs(cand - backYaw) - 0.95) * 2;
+    const score = blockScore(cand) + Math.abs(Math.abs(cand - backYaw) - 1.05) * 3;
     if (score < bestScore) { bestScore = score; yaw = cand; }
   }
   const dist = camProbe(yaw).d;
@@ -498,6 +512,12 @@ const SPOTS = [
   { name: "Yankee Stadium", face: V(25.5, -12), stance: V(21.8, -9.4), r: 7, label: "⚾ Cheer at Yankee Stadium",
     fn: () => { ding(1046, 700); burst(V(23, 4), 0xcfe0ff, 22, 3);
       say("You cheer under the Yankee lights. Bronx energy, Bitcoin Bull energy. Same thing."); } },
+  { name: "Yankee Hat Seller", face: V(21.3, -7.6), stance: V(20.2, -5.9), r: 5.5, label: "🧢 Buy Yankee Hat (2,000 sats)",
+    fn: () => buyVendor("Yankee Hat Seller", 2000, "hat", "Hat man: Fresh navy Yankee hat, white NY, two thousand sats. Look like a Bronx legend, Bull.", V(20.2, -5.9), V(21.3, -7.6)) },
+  { name: "Ticket Scalper", face: V(24.1, -5.4), stance: V(22.8, -4.3), r: 5.5, label: "🎟 Talk to Ticket Scalper",
+    fn: () => say(arrest.phase === "sell"
+      ? "Scalper: Tickets! Tickets! Best seats in the house, Bull, cash only, no questions. Hurry before the cops see me."
+      : "Scalper is gone. The cop already hauled him off to jail for scalping.") },
   { name: "Bull Mural", face: V(-11.5, -11.8), stance: V(-11.5, -8.7), r: 5.5, label: "🎨 Spray the Mural Higher",
     fn: () => { burst(V(-11.5, 3.4), 0xf7931a, 20, 1.4);
       say("You spray the Bitcoin mural fresh and bright. Bitcoin only, written on the wall for everybody."); } },
@@ -1286,60 +1306,214 @@ async function playShellGame() {
   shellBusy = false;
 }
 
-// ---------- cops: occasional respectful pat-downs ----------
-const COP_TARGETS = [
-  [-7.5, 15.4, "window washer"], [8.5, 15.2, "window washer"],
-  [-17.9, -1.6, "bum by the miners"], [20.6, -5.6, "cooler man"],
-  [12.5, 5.2, "banana man"], [-10, 4.6, "Cee-lo player"]
-];
+// ---------- police wall frisk: full visible sequence, repeats ----------
+// Phases: wait -> approach -> order (guy to wall) -> hands (hands flat on
+// wall, feet spread) -> frisk (pat arms, torso, waistband, pockets, legs)
+// -> release (let go, officer steps back) -> reset.
+const frisk = { phase: "wait", t: 2.5, said: false };
+function poseLimb(guy, armIdx, handIdx, shoulder, hand) {
+  const arm = guy.children[armIdx], handM = guy.children[handIdx];
+  const dir = new THREE.Vector3().subVectors(hand, shoulder);
+  const len = dir.length();
+  arm.position.copy(shoulder).addScaledVector(dir, 0.5);
+  arm.scale.set(1, len / 0.68, 1);
+  arm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+  handM.position.copy(hand);
+}
+function poseLeg(guy, legIdx, shoeIdx, hip, foot) {
+  const leg = guy.children[legIdx], shoe = guy.children[shoeIdx];
+  const dir = new THREE.Vector3().subVectors(foot, hip);
+  leg.position.copy(hip).addScaledVector(dir, 0.5);
+  leg.scale.set(1, dir.length() / 0.78, 1);
+  leg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+  shoe.position.set(foot.x, 0.045, foot.z + 0.05);
+}
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+function walkGuy(guy, tx, tz, sp, dt, t) {
+  const dx = tx - guy.position.x, dz = tz - guy.position.z, d = Math.hypot(dx, dz);
+  if (d < 0.12) { guy.position.y = 0; return true; }
+  guy.position.x += dx / d * sp * dt; guy.position.z += dz / d * sp * dt;
+  guy.rotation.y = Math.atan2(dx, dz);
+  guy.position.y = Math.abs(Math.sin(t * 10)) * 0.07;
+  return false;
+}
+function resetPose(guy) {
+  poseLimb(guy, 2, 3, V3(-0.33, 1.42, 0), V3(-0.36, 0.74, 0.02));
+  poseLimb(guy, 7, 8, V3(0.33, 1.42, 0), V3(0.36, 0.74, 0.02));
+  poseLeg(guy, 4, 5, V3(-0.13, 0.78, 0), V3(-0.14, 0.06, 0));
+  poseLeg(guy, 9, 10, V3(0.13, 0.78, 0), V3(0.14, 0.06, 0));
+  guy.rotation.x = 0;
+}
+function handsOnWall(guy, k) { // k 0..1 raise into wall pose
+  const L = (a, b) => a + (b - a) * k;
+  guy.rotation.order = "YXZ"; guy.rotation.y = Math.PI; guy.rotation.x = 0.22 * k;
+  poseLimb(guy, 2, 3, V3(-0.33, 1.42, 0), V3(L(-0.36, -0.58), L(0.74, 1.92), L(0.02, 0.52)));
+  poseLimb(guy, 7, 8, V3(0.33, 1.42, 0), V3(L(0.36, 0.58), L(0.74, 1.92), L(0.02, 0.52)));
+  poseLeg(guy, 4, 5, V3(-0.13, 0.78, 0), V3(L(-0.14, -0.42), 0.06, L(0, -0.38)));
+  poseLeg(guy, 9, 10, V3(0.13, 0.78, 0), V3(L(0.14, 0.42), 0.06, L(0, -0.38)));
+}
 function stepCops(dt, t) {
-  for (const cop of refs.cops || []) {
-    cop.t -= dt;
-    const g = cop.guy;
-    if (cop.mode === "wait") {
-      g.position.y = 0;
-      if (cop.t <= 0) {
-        const [tx, tz, name] = COP_TARGETS[Math.floor(Math.random() * COP_TARGETS.length)];
-        cop.tx = tx + 0.85; cop.tz = tz + 0.4; cop.targetName = name; cop.mode = "run";
-      }
-    } else if (cop.mode === "run" || cop.mode === "leave") {
-      const dx = cop.tx - cop.x, dz = cop.tz - cop.z, d = Math.hypot(dx, dz);
-      if (d < 0.25) {
-        if (cop.mode === "run") {
-          cop.mode = "pat"; cop.t = 4.2;
-          g.rotation.y = Math.atan2(cop.tx - 0.85 - cop.x, cop.tz - 0.4 - cop.z);
-          if (Math.hypot(player.pos.x - cop.x, player.pos.z - cop.z) < 15 && !dialogueBusy()) {
-            (async () => {
-              await say(`Officer: Evening. Quick pat-down, hands where I can see them. Just checking, nothing personal.`);
-              await say(`${cop.targetName === "bum by the miners" ? "Bum" : "Hood regular"}: I ain't got nothing, officer. Just trying to stay warm out here.`);
-              await say("Officer: You're good. Stay safe, have a good night.");
-            })();
-          }
-        } else { cop.mode = "wait"; cop.t = 34 + Math.random() * 30; }
-      } else {
-        const sp = cop.mode === "run" ? 4.6 : 3.2;
-        cop.x += dx / d * sp * dt; cop.z += dz / d * sp * dt;
-        g.rotation.y = Math.atan2(dx, dz);
-        g.position.y = Math.abs(Math.sin(t * 11 + cop.x)) * 0.09;
-      }
-      g.position.x = cop.x; g.position.z = cop.z;
-    } else if (cop.mode === "pat") {
-      g.position.y = Math.abs(Math.sin(t * 5)) * 0.03;
-      g.rotation.x = 0.16 + Math.sin(t * 5) * 0.05;
-      if (cop.t <= 0) {
-        g.rotation.x = 0;
-        cop.mode = "leave";
-        cop.tx = cop.x > 0 ? 26 : -26; cop.tz = 13.5;
-      }
+  const F = refs.frisk; if (!F) return;
+  const cop = F.officer, guy = F.guy;
+  const flash = Math.sin(t * 9) > 0;
+  F.lightR.material.emissiveIntensity = flash ? 2.6 : 0.25;
+  F.lightB.material.emissiveIntensity = flash ? 0.25 : 2.6;
+  frisk.t -= dt;
+  const nearPlayer = Math.hypot(player.pos.x + 6.5, player.pos.z + 10) < 17;
+  if (frisk.phase === "wait") {
+    cop.rotation.y = -0.9; guy.rotation.y = 1.2;
+    if (frisk.t <= 0) { frisk.phase = "approach"; frisk.said = false; }
+  } else if (frisk.phase === "approach") {
+    if (walkGuy(cop, -7.7, -8.6, 3.4, dt, t)) {
+      frisk.phase = "order"; frisk.t = 1.6;
+      if (nearPlayer && !dialogueBusy()) say("Officer: Hold up. Hands where I can see them. Face the wall, hands flat on the wall.");
+    }
+  } else if (frisk.phase === "order") {
+    cop.rotation.y = Math.atan2(guy.position.x - cop.position.x, guy.position.z - cop.position.z);
+    poseLimb(cop, 7, 8, V3(0.33, 1.42, 0), V3(0.42, 1.25, 0.55)); // pointing hand
+    if (walkGuy(guy, F.wall.x, F.wall.z, 2.2, dt, t) && frisk.t <= 0) {
+      frisk.phase = "hands"; frisk.t = 1.4; resetPose(cop);
+    }
+  } else if (frisk.phase === "hands") {
+    guy.position.set(F.wall.x, 0, F.wall.z);
+    handsOnWall(guy, Math.min(1, 1.4 - frisk.t) );
+    walkGuy(cop, F.wall.x + 0.62, F.wall.z + 0.95, 2.6, dt, t);
+    if (frisk.t <= 0) { frisk.phase = "frisk"; frisk.t = 9; }
+  } else if (frisk.phase === "frisk") {
+    guy.position.set(F.wall.x, 0, F.wall.z);
+    handsOnWall(guy, 1);
+    cop.position.set(F.wall.x + 0.62, 0, F.wall.z + 0.95);
+    cop.rotation.order = "YXZ"; cop.rotation.y = Math.PI + 0.35;
+    const el = 9 - frisk.t;                       // pat sequence, 9 seconds
+    const pats = [ // [time, hand target in officer space, crouch]
+      [0.0, V3(-0.25, 1.75, 0.55), 0], [1.1, V3(0.15, 1.7, 0.55), 0],      // arms / shoulders
+      [2.2, V3(-0.3, 1.3, 0.6), 0], [3.3, V3(0.1, 1.25, 0.6), 0],          // torso sides
+      [4.4, V3(-0.35, 0.95, 0.62), 0.08], [5.5, V3(0.05, 0.9, 0.62), 0.08],// waistband / pockets
+      [6.6, V3(-0.3, 0.55, 0.6), 0.34], [7.7, V3(0.0, 0.35, 0.58), 0.45],  // legs down
+      [8.6, V3(-0.1, 1.0, 0.5), 0.05]];
+    let cur = pats[0];
+    for (const p of pats) if (el >= p[0]) cur = p;
+    const patBob = Math.sin(t * 13) * 0.045;
+    cop.position.y = -cur[2];
+    cop.rotation.x = 0.14 + cur[2] * 0.5;
+    poseLimb(cop, 7, 8, V3(0.33, 1.42, 0),
+      V3(cur[1].x, cur[1].y + patBob + cur[2], cur[1].z));                  // patting hand
+    poseLimb(cop, 2, 3, V3(-0.33, 1.42, 0), V3(-0.45, 1.55, 0.5));         // hand on his back
+    if (!frisk.said && el > 4.5 && nearPlayer && !dialogueBusy()) {
+      frisk.said = true; say("Guy: I ain't got nothing on me, officer. Check for yourself.");
+    }
+    if (frisk.t <= 0) {
+      frisk.phase = "release"; frisk.t = 2.2; resetPose(cop); cop.position.y = 0; cop.rotation.x = 0;
+      if (nearPlayer && !dialogueBusy()) say("Officer: You're clean. Hands down, you're good to go. Stay safe.");
+    }
+  } else if (frisk.phase === "release") {
+    handsOnWall(guy, Math.max(0, frisk.t / 2.2));
+    walkGuy(cop, -4.6, -8.2, 2.4, dt, t);
+    if (frisk.t <= 0) { frisk.phase = "reset"; resetPose(guy); }
+  } else if (frisk.phase === "reset") {
+    const a = walkGuy(guy, -8.6, -9.2, 2.4, dt, t);
+    const b = walkGuy(cop, -3.6, -7.2, 2.8, dt, t);
+    if (a && b) { frisk.phase = "wait"; frisk.t = 16 + Math.random() * 14; }
+  }
+}
+// ---------- scalper arrest: cuff, load into patrol car, drive to jail ----------
+const arrest = { phase: "sell", t: 26, said: false };
+function stepArrest(dt, t) {
+  const Y = refs.yankScene; if (!Y) return;
+  const cop = Y.cop, sc = Y.scalper, car = Y.patrol;
+  arrest.t -= dt;
+  const nearPlayer = Math.hypot(player.pos.x - 22, player.pos.z + 7) < 18;
+  const lightsOn = ["load", "drive"].includes(arrest.phase);
+  const flash = Math.sin(t * 10) > 0;
+  Y.lightR.material.emissiveIntensity = lightsOn ? (flash ? 2.8 : 0.25) : 0.3;
+  Y.lightB.material.emissiveIntensity = lightsOn ? (flash ? 0.25 : 2.8) : 0.3;
+  if (arrest.phase === "sell") {
+    sc.position.set(Y.scalpHome.x, Math.abs(Math.sin(t * 3.2)) * 0.06, Y.scalpHome.z);
+    sc.rotation.y = -2.2 + Math.sin(t * 0.9) * 0.45;
+    poseLimb(sc, 7, 8, V3(0.33, 1.42, 0), V3(0.48, 2.05 + Math.sin(t * 6) * 0.07, 0.2)); // tickets up
+    poseLimb(sc, 2, 3, V3(-0.33, 1.42, 0), V3(-0.55, 1.15, 0.35));                       // waving people over
+    Y.tickets.visible = true; Y.scalpSign.visible = true;
+    cop.rotation.y = 0.8;
+    if (arrest.t <= 0) { arrest.phase = "catch"; arrest.said = false; }
+  } else if (arrest.phase === "catch") {
+    if (walkGuy(cop, sc.position.x - 1.15, sc.position.z + 0.5, 4.4, dt, t)) {
+      arrest.phase = "cuff"; arrest.t = 3.4; resetPose(sc);
+      Y.tickets.visible = false; Y.scalpSign.visible = false;
+      if (nearPlayer && !dialogueBusy()) say("Officer: Got you. Scalping tickets outside the stadium. Turn around, hands behind your back.");
+    }
+  } else if (arrest.phase === "cuff") {
+    sc.rotation.y = 2.4;                                            // facing away
+    const k = Math.min(1, (3.4 - arrest.t) / 1.2);
+    poseLimb(sc, 2, 3, V3(-0.33, 1.42, 0), V3(-0.36 + 0.28 * k, 1.1 - 0.28 * k, -0.02 - 0.3 * k));
+    poseLimb(sc, 7, 8, V3(0.33, 1.42, 0), V3(0.36 - 0.28 * k, 1.1 - 0.28 * k, -0.02 - 0.3 * k));
+    cop.position.set(sc.position.x - 0.85, 0, sc.position.z + 0.55);
+    cop.rotation.y = Math.atan2(sc.position.x - cop.position.x, sc.position.z - cop.position.z);
+    poseLimb(cop, 7, 8, V3(0.33, 1.42, 0), V3(0.3, 0.95 + Math.sin(t * 9) * 0.03, 0.62)); // cuffing hands
+    poseLimb(cop, 2, 3, V3(-0.33, 1.42, 0), V3(-0.4, 1.3, 0.5));
+    if (!arrest.said && arrest.t < 1.6 && nearPlayer && !dialogueBusy()) {
+      arrest.said = true; say("Scalper: Come on, officer, I was just helping fans out. Officer: Tell it to the judge. You are under arrest.");
+    }
+    if (arrest.t <= 0) { arrest.phase = "walk"; resetPose(cop); }
+  } else if (arrest.phase === "walk") {
+    // cuffed hands stay behind back, officer walks him to the patrol car
+    poseLimb(sc, 2, 3, V3(-0.33, 1.42, 0), V3(-0.08, 0.82, -0.32));
+    poseLimb(sc, 7, 8, V3(0.33, 1.42, 0), V3(0.08, 0.82, -0.32));
+    const doorX = car.position.x - 0.4, doorZ = car.position.z + 1.9;
+    const done = walkGuy(sc, doorX, doorZ, 2.5, dt, t);
+    walkGuy(cop, sc.position.x - 0.8, sc.position.z + 0.45, 2.9, dt, t);
+    poseLimb(cop, 7, 8, V3(0.33, 1.42, 0), V3(0.45, 1.2, 0.45));   // guiding his arm
+    if (done) { arrest.phase = "load"; arrest.t = 3.6; }
+  } else if (arrest.phase === "load") {
+    const el = 3.6 - arrest.t;
+    Y.rearDoor.rotation.y = el < 0.7 ? -1.85 * (el / 0.7)               // door opens
+      : el > 2.7 ? -1.85 * Math.max(0, 1 - (el - 2.7) / 0.6) : -1.85;   // then closes
+    if (el > 0.7 && el <= 2.7) {                                        // into the back seat
+      const k = (el - 0.7) / 2.0;
+      sc.position.x += (car.position.x - 0.72 - sc.position.x) * Math.min(1, dt * 3.2);
+      sc.position.z += (car.position.z + 0.25 - sc.position.z) * Math.min(1, dt * 3.2);
+      sc.position.y = -0.42 * k;                                        // seated
+      sc.rotation.y = 0.12;
+      poseLeg(sc, 4, 5, V3(-0.13, 0.78, 0), V3(-0.2, 0.5, 0.55));
+      poseLeg(sc, 9, 10, V3(0.13, 0.78, 0), V3(0.2, 0.5, 0.55));
+    }
+    cop.position.set(car.position.x + 0.9, 0, car.position.z + 1.75);
+    cop.rotation.y = Math.PI + 0.4;
+    if (arrest.t <= 0) {
+      arrest.phase = "drive"; arrest.t = 7;
+      if (nearPlayer && !dialogueBusy()) say("Officer: In you go. Next stop, jail. No more scalping outside Yankee Stadium.");
+    }
+  } else if (arrest.phase === "drive") {
+    Y.rearDoor.rotation.y = 0;
+    car.rotation.y += (Math.PI / 2 - car.rotation.y) * Math.min(1, dt * 1.6);
+    car.position.z += dt * 7.5;                                         // drives south away
+    sc.position.set(car.position.x - 0.72, -0.42, car.position.z + 0.25);
+    walkGuy(cop, Y.carHome.x + 1.4, Y.carHome.z + 2.6, 3.0, dt, t);
+    if (arrest.t <= 0) { arrest.phase = "gone"; arrest.t = 20; sc.visible = false; car.visible = false; }
+  } else if (arrest.phase === "gone") {
+    if (arrest.t <= 0) {                                                // reset for next time
+      car.position.set(Y.carHome.x, 0, Y.carHome.z); car.rotation.y = Y.carHome.ry; car.visible = true;
+      sc.position.set(Y.scalpHome.x, 0, Y.scalpHome.z); sc.visible = true; resetPose(sc);
+      cop.position.set(18.6, 0, -9.8); resetPose(cop);
+      arrest.phase = "sell"; arrest.t = 30 + Math.random() * 20;
     }
   }
 }
+window.__hoodArrest = (phase) => { arrest.phase = phase || "cuff"; arrest.t = phase === "load" ? 2.2 : 3.2;
+  const Y = refs.yankScene;
+  if (arrest.phase === "cuff") { Y.scalper.position.set(Y.scalpHome.x, 0, Y.scalpHome.z); }
+  if (arrest.phase === "load") { Y.scalper.position.set(Y.patrol.position.x - 0.4, 0, Y.patrol.position.z + 1.9); }
+  return arrest.phase; };
+
+window.__hoodFrisk = () => { frisk.phase = "hands"; frisk.t = 0.01;
+  const F = refs.frisk; F.guy.position.set(F.wall.x, 0, F.wall.z);
+  F.officer.position.set(F.wall.x + 0.62, 0, F.wall.z + 0.95); return frisk.phase; };
 
 // ---------- main loop ----------
 let last = performance.now(), walkPhase = 0;
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - last) / 1000) * timeScale; last = now;
+  for (const f of minerFans) f.rotation.z -= dt * 14; // ASIC fans spinning
   const t = (now - start) / 1000;
 
   // input direction relative to camera
@@ -1512,12 +1686,16 @@ function frame(now) {
     lid.rotation.x = cycle < 0.45 ? -Math.sin(cycle / 0.45 * Math.PI) * 1.85 : 0;
   });
   for (const tr of refs.tourists || []) {
-    const shuffle = Math.sin(t * 0.45 + tr.phase) * 0.22;
-    tr.guy.position.x = tr.bx + shuffle * 0.4;
-    tr.guy.position.z = tr.bz + (tr.front ? shuffle : -shuffle);
-    const cyc = (t * 0.4 + tr.phase) % 1;
-    tr.flash.material.opacity = cyc < 0.05 ? 0.95 : 0;
-    tr.flash.scale.setScalar(cyc < 0.05 ? 2.4 : 1);
+    if (!tr.still) {   // horn toucher + seated balls toucher stay in contact
+      const shuffle = Math.sin(t * 0.45 + tr.phase) * 0.22;
+      tr.guy.position.x = tr.bx + shuffle * 0.4;
+      tr.guy.position.z = tr.bz + (tr.front ? shuffle : -shuffle);
+    }
+    if (tr.flash) {
+      const cyc = (t * 0.4 + tr.phase) % 1;
+      tr.flash.material.opacity = cyc < 0.05 ? 0.95 : 0;
+      tr.flash.scale.setScalar(cyc < 0.05 ? 2.4 : 1);
+    }
   }
   for (const g of refs.gangsters || []) {
     g.guy.position.y = (g.crouch ? -0.42 : 0) + Math.abs(Math.sin(t * 2.2 + g.phase)) * 0.05;
@@ -1548,6 +1726,7 @@ function frame(now) {
   }
   (refs.sneakers || []).forEach((pair, i) => { pair.rotation.z = Math.sin(t * 1.1 + i * 2) * 0.09; });
   stepCops(dt, t);
+  stepArrest(dt, t);
   stepBall(dt / 2); stepBall(dt / 2);
 
   // smoking
@@ -1609,6 +1788,33 @@ function frame(now) {
     hoverRing.scale.setScalar(pulse);
     if (now > hoverUntil && now > walkMarkerUntil) hoverRing.visible = false;
     if (walkTarget && player.pos.distanceTo(walkTarget) < 0.7) hoverRing.visible = false;
+  }
+
+  // Clear interaction view (Rob Dec 21 rule): any sign, awning or pole
+  // between camera and bull/person fades out during dialogue/activities.
+  {
+    const active = !!(actionCam || dialogueBusy());
+    for (const occ of occluders) {
+      let block = false;
+      if (active) {
+        const op = occ.getWorldPosition(new THREE.Vector3());
+        if (occ.userData.occluderY) op.y = occ.userData.occluderY;
+        const a = camera.position, b = camTarget;
+        const ab = new THREE.Vector3().subVectors(b, a);
+        const tt = Math.max(0, Math.min(1, new THREE.Vector3().subVectors(op, a).dot(ab) / ab.lengthSq()));
+        const closest = a.clone().addScaledVector(ab, tt);
+        block = tt > 0.08 && tt < 0.92 && closest.distanceTo(op) < (occ.userData.occluderR || 1);
+      }
+      const want = block ? 0.1 : 1;
+      occ.traverse(m => {
+        if (m.isMesh && m.material && "opacity" in m.material) {
+          if (m.userData.occMat !== true) { m.material = m.material.clone(); m.userData.occMat = true; }
+          m.material.transparent = want < 1 || m.material.opacity < 0.99;
+          m.material.opacity += (want - m.material.opacity) * Math.min(1, dt * 9);
+          m.castShadow = m.material.opacity > 0.5;
+        }
+      });
+    }
   }
   renderer.render(scene, camera);
 }
