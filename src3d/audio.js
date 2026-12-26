@@ -1,9 +1,11 @@
 // All sound is made on the spot with simple synths. No recordings, nothing loud, nothing plays before the first tap.
+import { strike, ring, hall } from "./bell.js";
+let bellB = null; function bellParts() { if (bellB) return bellB; const sr = ac.sampleRate, buf = (...c) => { const b = ac.createBuffer(c.length, c[0].length, sr); c.forEach((d, i) => b.copyToChannel(d, i)); return b; }; return (bellB = { one: [0, 1].map(k => buf(strike(sr, k))), room: buf(hall(sr, 0), hall(sr, 1)) }); }
 let ac = null, out = null, noiseB = null, muted = false, amb = null;
 function init() {
   if (ac) return ac; const A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
   ac = new A(); const comp = ac.createDynamicsCompressor(); out = ac.createGain(); out.gain.value = muted ? 0 : .55; out.connect(comp); comp.connect(ac.destination);
-  noiseB = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noiseB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; ambience(); return ac;
+  noiseB = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noiseB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; ambience(); setTimeout(() => { try { bellParts(); } catch (e) { /* made later */ } }, 1500); return ac;
 }
 export function unlock() { try { const a = init(); if (a && a.state !== "running") a.resume(); } catch (e) { /* no sound on this device */ } }
 export function mute(m) { muted = m; if (out) out.gain.setTargetAtTime(m ? 0 : .55, ac.currentTime, .05); }
@@ -15,7 +17,7 @@ function ambience() { // far away city: a low hush, no melody
   const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseB; s.loop = true; b.type = "lowpass"; b.frequency.value = 240; g.gain.value = .05; s.connect(b); b.connect(g); g.connect(out); s.start(); amb = g;
 }
 const S = {
-  bell(t) { for (const [f, v] of [[523, .20], [1046, .13], [1318, .09], [2093, .05], [2637, .03]]) tone(f, t, 2.4, v); noise(t, .05, .10, 3000); },
+  bell(t, secs = 4.4) { ring(ac, bellParts(), out, t, secs, 1.15); },
   coin(t) { tone(988, t, .10, .10, "square"); tone(1319, t + .07, .32, .09, "square"); },
   buy(t) { noise(t, .06, .10, 5200, 2); tone(1568, t + .05, .25, .07); tone(2093, t + .09, .35, .06); },
   no(t) { tone(196, t, .18, .10, "sawtooth", 150); tone(147, t + .16, .28, .10, "sawtooth", 110); },

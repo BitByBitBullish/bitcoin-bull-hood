@@ -65,7 +65,7 @@ edit `hood3d.js` by hand.
 | `src3d/play.js` | the bull: walking, charging, poses, the camera |
 | `src3d/city.js`, `props.js`, `windows.js` | buildings, street, things on it |
 | `src3d/people.js`, `cast.js`, `cars.js`, `bull.js` | everybody and everything that moves |
-| `src3d/gfx.js`, `kit.js`, `fx.js`, `audio.js` | light, materials, signs, smoke, sound |
+| `src3d/gfx.js`, `kit.js`, `fx.js`, `audio.js`, `bell.js` | light, materials, signs, smoke, sound, the exchange bell |
 | `src3d/world.js`, `core.js` | what is solid, finding a path, talking, the meter |
 | `sculpt/` | makes the 3D models |
 
