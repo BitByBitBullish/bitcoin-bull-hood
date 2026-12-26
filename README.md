@@ -42,8 +42,8 @@ The bronze bull is an original sculpture made for this hood.
 ## Privacy
 
 No accounts, no cookies, no storage, no tracking, nothing collected. The page loads its own files and
-nothing else. The one exception is the record store window: if you tap it, the artists' official music
-videos play in YouTube's own player, and YouTube's rules apply there. Your Ooga Booga Land account and
+nothing else. The one exception is the record store window: if you open it, the artists' official music
+videos load in YouTube's own player, and YouTube's rules apply there. Your Ooga Booga Land account and
 game state are never read or changed.
 
 ## Run it yourself
@@ -66,6 +66,7 @@ edit `hood3d.js` by hand.
 | `src3d/city.js`, `props.js`, `windows.js` | buildings, street, things on it |
 | `src3d/people.js`, `cast.js`, `cars.js`, `bull.js` | everybody and everything that moves |
 | `src3d/gfx.js`, `kit.js`, `fx.js`, `audio.js`, `bell.js` | light, materials, signs, smoke, sound, the exchange bell |
+| `src3d/tv.js` | the record store TV with the YouTube players |
 | `src3d/world.js`, `core.js` | what is solid, finding a path, talking, the meter |
 | `sculpt/` | makes the 3D models |
 
@@ -77,7 +78,7 @@ Python with `numpy` and `fast_simplification`, and a C compiler:
     python3 build.py
 
 **Testing:** add `?quality=fast` for the light version older phones get by themselves. Add `?qa=1` to turn off the
-automatic quality changes. `window.__hood` has hooks for walking, talking and stepping time in tests.
+automatic quality changes, `?qa=tv` to open just the TV. `window.__hood` has hooks for walking, talking and stepping time in tests.
 
 ## Connection record
 

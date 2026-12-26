@@ -1,6 +1,7 @@
 // Every spot, every scene, every joke.
 import * as THREE from "three";
 import { G, $, say, ask, wait, until, tween, toast, bubble, pay, earn, hud, pick, rand, clamp, lerp, angDiff, holdMeter, holdLong, inGreen, meter, ease } from "./core.js";
+import * as tv from "./tv.js";
 import { player, bull, view, shot, freeCam, twoShot, run, hold, walkTo, goTo, face, headPos, mouthPos, stop, onBump, camera } from "./play.js";
 import { cast, npcs } from "./cast.js";
 import { P, paintMural, sliceMesh } from "./props.js";
@@ -137,9 +138,10 @@ async function diamond() {
    await say("Desk guy on the phone", "Diamond hands challenge. You hold the button while everything falls apart. Let go early and you got paper hands."); const scare = ["Your cousin says sell.", "The news says Bitcoin is dead. Again.", "Your barber says it's a bubble.", "A guy named Chad is screaming.", "Jamie says buy XRP.", "Your mother is calling.", "It's down 40 percent. HOLD.", "The candle is touching the FLOOR.", "HOLD! HOLD! HOOOOLD!"]; let i = 0; player.pose = "trade"; P.chart.mode = "crash"; P.chart.t = 0; const r = await holdLong("Hold it. Do not let go.", "💎 HOLD", 9, (t) => { P.chart.t = t; if (t > i * 1.0) { toast(scare[i++ % scare.length], false, 1.3); view.shake = Math.min(.5, .1 + t * .05); sfx(t > 6 ? "no" : "tick"); } }); player.pose = null;
   if (r === true) { P.chart.mode = "moon"; earn(21000); player.pose = "flex"; fx.spark(headPos(), "#8affff", 30); sfx("win"); await say("Desk guy on the phone", "HE HELD! HE HELD! It's up a thousand percent! Somebody get this bull a chair that fits!"); await say("", "Diamond hands. 21,000 game sats. You didn't even blink. You don't have eyelids.", true); } else { P.chart.mode = "paper"; sfx("boo"); await say("Desk guy on the phone", "Aaaand he sold. At the bottom. The exact bottom. Frame that."); await say("", "Paper hands. It went up the second you let go. It always does.", true); } P.chart.mode = null;
 }
-async function records() { face(-30, 8.0); player.pose = "dance"; visit("Yonkers Records"); await say("DJ Halving", "Yonkers built this sound. DMX, Mary J. Blige, The LOX. Official videos, big screen, right here in the window.", true); openTv("ThlhSnRk21E"); await until(() => !$("tv").classList.contains("show"), 1e9); player.pose = null; }
-export function openTv(id) { $("tv").classList.add("show"); $("tv-frame").src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1`; document.querySelectorAll("#tv-songs [data-song]").forEach(b => b.classList.toggle("on", b.dataset.song === id)); beat(false); pauseAll(true); }
-export function closeTv() { $("tv").classList.remove("show"); $("tv-frame").src = "about:blank"; pauseAll(false); }
+async function records() { face(-30, 8.0); player.pose = "dance"; visit("Yonkers Records"); await say("DJ Halving", "Yonkers built this sound. DMX, Mary J. Blige, The LOX. Official videos, big screen, right here in the window.", true); openTv(); await until(() => !$("tv").classList.contains("show"), 1e9); player.pose = null; }
+export function openTv() { tv.open(); beat(false); pauseAll(true); }
+export function closeTv() { tv.close(); pauseAll(false); }
+export function tvBack() { tv.playing() ? tv.back() : closeTv(); }
 async function blockParty() { beat(true); G.party = G.T + 24; player.pose = "dance"; party("dance", 22, 30); shout(["AYYY!", "That's my JAM!", "My knees are going to hate me tomorrow!", "Somebody film this!", "Grandma, get down here!"], 4, 24); P.disco = G.T + 24; await wait(5); shot(-20.2, 4.6, -1.6, -26.0, 1.2, 4.6, 54); await wait(5.5); shot(-24.8, 1.6, 7.4, -26.4, 1.7, 4.4, 50); face(-24, 8); await wait(4); G.bananas += 10; hud("bananas"); await say("DJ Halving", "Bull got rhythm! Four left feet, but they're all on beat. Here, ten bananas from the crowd.", true); }
 export function endParty() { beat(false); G.party = 0; }
 async function subway(fromEast) {
