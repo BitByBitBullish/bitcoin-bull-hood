@@ -52,7 +52,7 @@ pitbull tribute, fire escape, and Jamie Shady Whiner.
 
 **The Up Elevator:** every floor is a price, and the doors open on what one whole Bitcoin bought at that price: a nod, 1/61 of a gumball, eleven pairs of sneakers, a month in Manhattan, a motorcycle, a small new car, a tiny house, a down payment, almost a kilo of gold. TODAY is a real floor with the live price, counted in dollar slices. The roof has the river, the bridge and the fireworks.
 
-**The Dip Pier:** walk down the hill at the west end of the avenue to the Hudson. A park, a walk along the water, a pier with the whole bridge in front of you, Mr. Rivera fishing for the dip, and a bench where the fireworks come to you. The cars take the tunnel to Jersey.
+**The Dip Pier:** walk down the hill at the west end of the avenue to the Hudson. A park, a walk along the water, a pier with the whole bridge in front of you, Mr. Rivera fishing for the dip, and a bench where the fireworks come to you. The cars take the tunnel to Jersey. Jamie's yacht sinks for good, he swims in, and he drives by in the next rental.
 
 **Timechains:** the boot shop. Pick a pair, then walk half a block without creasing them.
 

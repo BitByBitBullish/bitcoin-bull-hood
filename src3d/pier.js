@@ -70,7 +70,7 @@ export function shoreFronts(scene) {
 // ---------- the man who was here first ----------
 export function buildPier(scene) {
   const n = new Npc("rivera", RV, { head: "head_long", skin: "#c98f66", hair: null, hat: "hat_bucket", hatC: "#5a6a4a", stache: 1, stacheC: "#d8d4cc", hairC: "#d8d4cc", glasses: 1, top: "top_puffer", topC: "#d8a01e", pantC: "#3a4048", shoeC: "#1c3a2a" }, -111.25, 42.35, -PI / 2, "pockets", [
-    "Shh. You'll scare the dip.", "I caught one coin here in 2009. I threw it back. It was small.", "One bite every ten minutes. On average. Sometimes it's an hour. You don't yell at the river.", "The Brooklyn Bridge. In Yonkers. A guy named Jamie sold it to me. Twice.", "See that yacht? It says rented. The guy on it says something else.", "Everybody wants to buy the dip. Nobody wants to carry a chair down the hill.", "My wife says sell the rod. I said it's a LONG TERM rod."], { fixed: true }); scene.add(n.o);
+    "Shh. You'll scare the dip.", "I caught one coin here in 2009. I threw it back. It was small.", "One bite every ten minutes. On average. Sometimes it's an hour. You don't yell at the river.", "The Brooklyn Bridge. In Yonkers. A guy named Jamie sold it to me. Twice.", "See that yacht? It says rented. The guy on it says something else.", "Jamie sinks a boat, swims in, rents another one. I bring a chair now.", "Everybody wants to buy the dip. Nobody wants to carry a chair down the hill.", "My wife says sell the rod. I said it's a LONG TERM rod."], { fixed: true }); scene.add(n.o);
 }
 let seen = 0;
 export async function riverLook() {
