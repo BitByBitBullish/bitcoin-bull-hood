@@ -144,12 +144,12 @@ export const EXTRAS = [
 
   { id: "lift", label: "🛗 The elevator", at: [15.2, 22.2], r: 2.3, face: [15.2, 26], fn: lift },
 
-  { id: "boots", label: "🥾 Timechains", at: [-18.0, 22.2], r: 2.3, face: [-18, 26], fn: boots },
+  { id: "boots", label: "🥾 Timechains", at: [-20.75, 23.15], r: 2.3, face: [-20.4, 26], cam: [-22.4, 1.9, 19.2, -19.6, 1.5, 23.6, 48], fn: boots },
   { id: "robotaxi", label: "🤖 Hail a robotaxi", at: [17.6, 12.3], r: 4.6, face: [17.6, 16], cam: [14.7, 2.4, 10.4, 18.0, 1.2, 14.8, 54], fn: robotaxi, soft: 1 },
   { id: "uber", get label() { return P.towed ? "👮 Officer Merkle" : "🚕 Jamie's Uber-ish"; }, at: [5.0, 11.4], r: 2.4, face: [3.4, 12.9], cam: [.5, 1.95, 13.35, 4.6, 1.35, 12.0, 50], fn: uber },
 ];
 // still being built: they stay off the street until they are done
-for (const id of ["parade", "drop", "fight", "cypher", "park", "lift", "boots"]) { const i = EXTRAS.findIndex(e => e.id === id); if (i >= 0) EXTRAS.splice(i, 1); }
+for (const id of ["parade", "drop", "fight", "cypher", "park", "lift"]) { const i = EXTRAS.findIndex(e => e.id === id); if (i >= 0) EXTRAS.splice(i, 1); }
 export function doExtra(e) { if (G.busy) return; goTo(e.at[0], e.at[1], () => run(e.id, async () => { face(...e.face); if (e.cam) shot(...e.cam); else twoShot({ x: e.face[0], z: e.face[1], y: 0 }); await wait(.4); await e.fn(); }), e.face); }
 // ---------- scenes ----------
 async function bodega() {
