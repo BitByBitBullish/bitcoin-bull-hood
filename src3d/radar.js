@@ -1,6 +1,6 @@
-// Bitcoin Radar, a real app. One place draws it, so it looks the same everywhere and can be switched off in one line.
+// Ads for an app. Switched OFF since December 27, 2026: Ooga Booga Land allows no promotion. With it off, hood jokes go up in every one of those places.
 import { drawBitcoin, fit, F } from "./kit.js";
-export const RADAR = { on: true, name: "BITCOIN RADAR", url: "https://bitcoinradar.app/", line: "FREE TO DOWNLOAD", where: "IPHONE + ANDROID" };
+export const RADAR = { on: false, name: "BITCOIN RADAR", url: "https://bitcoinradar.app/", line: "FREE TO DOWNLOAD", where: "IPHONE + ANDROID" };
 // the app icon: orange tile, thin radar rings, white coin mark. x, y is the middle, s is the full width
 export function radarIcon(c, x, y, s) {
   c.save(); c.translate(x - s / 2, y - s / 2); const r = s * .224; c.beginPath(); c.moveTo(r, 0); c.arcTo(s, 0, s, s, r); c.arcTo(s, s, 0, s, r); c.arcTo(0, s, 0, 0, r); c.arcTo(0, 0, s, 0, r); c.closePath(); c.clip();

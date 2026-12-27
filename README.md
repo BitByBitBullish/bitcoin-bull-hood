@@ -91,7 +91,7 @@ two other places and that is all:
 The records talk with the voices already on your phone or computer. Only voices that work on the device itself are used, so no words are
 sent anywhere. No voice on your device, or the sound is off? The words still show up on the screen.
 
-The Bitcoin Radar billboard can open that app's own page in a new tab, only if you tap it and then say yes.
+There are no ads in it. The billboards only tell jokes and real Bitcoin numbers.
 
 Your Ooga Booga Land account and game state are never read or changed.
 
@@ -119,7 +119,7 @@ edit `hood3d.js` by hand.
 | `src3d/chain.js`, `blocks.js` | the live block feed, and 21 St station |
 | `src3d/taxi.js` | the time Juber, the tunnel and the five years |
 | `src3d/train.js`, `shops.js`, `tow.js`, `block.js` | the subway show, the Saylor Shop and barber, the towing, the summer block |
-| `src3d/sauce.js`, `radar.js`, `blimp.js` | Grandma's kitchen, the Bitcoin Radar signs, the blimp |
+| `src3d/sauce.js`, `radar.js`, `blimp.js` | Grandma's kitchen, an app sign that is switched off, the blimp |
 | `src3d/parade.js`, `balloon.js`, `folk.js`, `march.js`, `drop.js` | the parade and its band, big crowds, the Bitcoin drop |
 | `src3d/fight.js`, `fightbear.js`, `fightset.js`, `front_gym.js`, `blob.js` | fight night |
 | `src3d/cypher.js`, `bars.js` | the rap circle and its rhyme book |

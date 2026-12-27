@@ -5,7 +5,6 @@ import * as tv from "./tv.js";
 import { subway } from "./train.js";
 import { saylor, barber, slice } from "./shops.js";
 import { usd, dollar } from "./chain.js";
-import { RADAR } from "./radar.js";
 import { parade } from "./parade.js";
 import { drop } from "./drop.js";
 import { fight } from "./fight.js";
@@ -156,12 +155,15 @@ export const EXTRAS = [
   { id: "boots", label: "🥾 Timechains", at: [-20.75, 23.15], r: 2.3, face: [-20.4, 26], cam: [-22.4, 1.9, 19.2, -19.6, 1.5, 23.6, 48], fn: boots },
   { id: "down", label: "🌊 Walk down to the river", at: [-28.3, 17.6], r: 3.6, face: [-60, 17.6], go: [-108.1, 36], soft: 1 },
   { id: "river", label: "🌊 Sit and watch the river", at: [-108.1, 36], r: 2.6, face: [-140, 36], fn: riverLook },
-  { id: "radar", label: "📡 The billboard", at: [16.6, -8.2], r: 1.4, face: [21.6, -14], cam: [23.4, 2.0, -.4, 21.7, 13.2, -14.2, 52], fn: radarLook },
+  { id: "radar", label: "🪧 The billboard", at: [16.6, -8.2], r: 1.4, face: [21.6, -14], cam: [23.4, 2.0, -.4, 21.7, 13.2, -14.2, 52], fn: radarLook },
   { id: "robotaxi", label: "🤖 Hail a robotaxi", at: [17.6, 12.3], r: 4.6, face: [17.6, 16], cam: [14.7, 2.4, 10.4, 18.0, 1.2, 14.8, 54], fn: robotaxi, soft: 1 },
   { id: "uber", get label() { return P.towed ? "👮 Officer Merkle" : "🚙 Jamie's Juber"; }, at: [5.0, 11.4], r: 2.4, face: [3.4, 12.9], cam: [.5, 1.95, 13.35, 4.6, 1.35, 12.0, 50], fn: uber },
 ];
 let looks = 0; async function radarLook() {
-  player.pose = "hips"; await wait(.8); if (!looks++) await say("Ice cold water guy", pick(["They keep the lights on all night up there. I sleep facing the other way.", "Everybody looks up at that thing. Nobody looks down at my water."])); const w = await ask("", "Bitcoin Radar. It's a real app, free to download on iPhone and Android.", [["📱 Open its page", 1], ["Just looking", 0, true]]); if (w) window.open(RADAR.url, "_blank", "noopener"); player.pose = null;
+  player.pose = "hips"; await wait(.8); const W = "Ice cold water guy";
+  if (!looks++) { await say(W, "Everybody tried to buy that billboard. A bank. A casino. Jamie, twice."); await say(BB, "What did Jamie want up there?"); await say(W, "His face."); await say(BB, "And?"); await say(W, "They blocked his number.", true); }
+  else await say(W, pick(["They keep the lights on all night up there. I sleep facing the other way.", "Everybody looks up at that thing. Nobody looks down at my water.", "A guy offered them ten thousand dollars. They said call us when it's money."]), true);
+  player.pose = null;
 }
 export function doExtra(e) { if (G.busy) return; if (e.go) { goTo(...e.go, null, [-140, 36]); player.hurry = 7.6; return; } goTo(e.at[0], e.at[1], () => run(e.id, async () => { face(...e.face); if (e.cam) shot(...e.cam); else twoShot({ x: e.face[0], z: e.face[1], y: 0 }); await wait(.4); await e.fn(); }), e.face); }
 // ---------- scenes ----------

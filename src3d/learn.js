@@ -8,6 +8,7 @@ export const FACTS = {
   trading: "Four different times, Bitcoin fell more than 75%. Every one of those times it later passed its old high. Nobody can promise you the next one.",
   bodega: "You don't have to buy a whole Bitcoin. One Bitcoin is 100 million little pieces called sats. You can start with a few dollars.",
   pawn: "Anybody can make up a coin in a few minutes. There are millions of them. That's why the pawn man bites everything first.",
+  radar: "Bitcoin has no company, no boss and no money for ads. It spread because people told other people about it.",
   pizza: "On May 22, 2010, a man paid 10,000 Bitcoin for two pizzas. People still eat pizza every May 22 to remember it.",
   ices: "Cold storage means your keys live on something that never touches the internet. Same idea as the ice. Cold keeps it good.",
   banana: "Bananas go bad. Bitcoin can't. It's a number in a record book, so it doesn't rot, rust or get old.",
