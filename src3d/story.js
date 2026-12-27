@@ -132,9 +132,9 @@ export const EXTRAS = [
   { id: "icecream", label: "🍦 Soft Fork ice cream", at: [-14.4, -1.5], r: 2.1, face: [-12.1, -1.9], cam: [-16.4, 2.05, .9, -12.7, 2.15, -2.5, 56], fn: icecream },
   { id: "saylor", label: "📺 The Saylor shop", at: [-1.5, 22.3], r: 3.0, face: [-1.6, 26], cam: [-6.4, 1.9, 19.3, -1.3, 2.35, 24.6, 52], fn: saylor },
   { id: "barber", label: "💈 Fades by Sal", at: [-24.2, 22.3], r: 3.2, face: [-24.4, 26], cam: [-28.2, 2.0, 20.5, -24.8, 1.8, 24.4, 50], fn: barber },
-  { id: "parade", label: "🥁 Halving Day Parade", at: [-2.4, 11.95], r: 2.2, face: [-.7, 12.05], cam: [-1.5, 1.95, 8.35, -1.5, 1.5, 12.0, 44], fn: parade },
+  { id: "parade", label: "🥁 Halving Day Parade", at: [-9.25, 11.95], r: 2.0, face: [-7.55, 12.05], cam: [-8.4, 1.95, 8.35, -8.4, 1.5, 12.0, 44], fn: parade },
 
-  { id: "drop", label: "🎆 The Bitcoin drop", at: [6.2, -7.4], r: 2.3, face: [0, -13], fn: drop },
+  { id: "drop", label: "🎆 The Bitcoin drop", at: [6.2, -6.9], r: 2.3, face: [4.65, -6.55], get cam() { return innerHeight > innerWidth ? [6.3, 1.7, -2.9, 5.0, 2.7, -7.4, 48] : [6.0, 1.75, -2.6, 5.35, 1.75, -7, 46]; }, fn: drop },
 
   { id: "fight", label: "🥊 Fight night: Bull vs Bear", at: [32.4, 22.2], r: 2.3, face: [33.4, 26], fn: fight },
 
