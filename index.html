@@ -16,7 +16,7 @@
 <meta property="og:image" content="https://bitbybitbullish.github.io/bitcoin-bull-hood/preview.png">
 <meta property="og:url" content="https://bitbybitbullish.github.io/bitcoin-bull-hood/">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="./style.css?v=af5bcacde4">
+<link rel="stylesheet" href="./style.css?v=fc0028264a">
 </head>
 <body>
 <main id="stage">
@@ -30,6 +30,7 @@
   </div>
 
   <div id="utility">
+    <button id="mapb" type="button" aria-label="Map. Tap a place and walk there"><svg viewBox="0 0 24 24"><path d="M3.5 6.5l5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/></svg></button>
     <button id="guide" type="button" aria-label="Guide me to the next spot"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" class="f"/></svg></button>
     <button id="photo" type="button" aria-label="Take a photo"><svg viewBox="0 0 24 24"><path d="M4 8h3.2L9 5.5h6L16.8 8H20v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
     <button id="sound" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" class="f"/><path class="on" d="M15 9.2a4 4 0 010 5.6M17.6 6.8a7.5 7.5 0 010 10.4"/><path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button>
@@ -41,6 +42,7 @@
   <div id="timeboard" aria-hidden="true"><div><b>DATE</b><span id="tb-date"></span></div><div><b>BLOCK</b><span id="tb-block"></span></div><div><b>NEW COINS A BLOCK</b><span id="tb-reward"></span></div><div><b id="tb-what">1 BITCOIN IS</b><span id="tb-price"></span></div></div>
 
   <div id="talk" role="dialog" aria-live="polite" aria-labelledby="talk-who">
+    <button id="talk-x" class="x" type="button" aria-label="Leave this">✕</button>
     <div id="talk-who"></div>
     <div id="talk-text"></div>
     <div id="talk-choices"></div>
@@ -83,6 +85,11 @@
     <button id="charge" type="button" aria-label="Charge"><svg viewBox="0 0 32 32"><path d="M3 5c1 6 4 8 8 8.5h10c4-.5 7-2.5 8-8.5 1.5 7-1 12-6 13.5V22c0 4-3 7-7 7s-7-3-7-7v-3.5C4 17 1.5 12 3 5z" class="f"/></svg><span>Charge</span></button>
   </div>
 
+  <div id="map" role="dialog" aria-label="Map of the hood"><div id="map-in"><div id="map-top"><b>WHERE TO?</b><span>Tap a place. He walks there.</span><button id="map-x" class="x" type="button" aria-label="Close the map">✕</button></div><div id="map-box"><div id="map-pad"></div></div><div id="map-list"></div></div></div>
+
+  <button id="leave" class="x" type="button" aria-label="Leave this">✕</button>
+  <div id="curtain" aria-hidden="true"><span></span></div>
+
   <div id="tv" role="dialog" aria-label="Storefront TV">
     <div id="tv-bar"><button type="button" id="tv-back">◀ Other videos</button><div id="tv-title">Tap a picture. It starts right away.</div><button type="button" id="tv-close">Back to the hood</button></div>
     <div id="tv-list"></div>
@@ -99,6 +106,6 @@
   </div>
   <p id="status" class="sr-only" role="status" aria-live="polite"></p>
 </main>
-<script src="./hood3d.js?v=328dc0c3d7"></script>
+<script src="./hood3d.js?v=b80e4ac5f7"></script>
 </body>
 </html>

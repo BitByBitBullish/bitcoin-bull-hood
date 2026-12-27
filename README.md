@@ -15,6 +15,9 @@ money, no wallet, no trading, nothing to buy. Jamie Shady Whiner is not a broker
 | | Phone | Computer |
 |---|---|---|
 | Walk | Tap the street | Click the street, or WASD / arrows |
+| Walk, the other way | Push the circle | Drag the circle |
+| Go somewhere far | Map button, tap a place | Map button, click a place |
+| Get out of anything | The X | The X, or Esc |
 | Do the thing | Tap a shop, a person or a car, or the orange button | Click it, or E |
 | Look around | Drag | Drag |
 | Zoom | Pinch | Mouse wheel |
@@ -23,7 +26,7 @@ money, no wallet, no trading, nothing to buy. Jamie Shady Whiner is not a broker
 | Take a photo | Camera button | P |
 | Sound | Speaker button | M |
 
-There is also a small joystick on phones if you like that better. People keep talking until you tap
+Something close by: a tap does it. Something far away: he just walks there. The X never breaks a scene, it says no thanks to everything, runs the clock fast behind a black screen and costs nothing. People keep talking until you tap
 Next, and number keys pick an answer.
 
 ## What is in it
@@ -48,6 +51,8 @@ pitbull tribute, fire escape, and Jamie Shady Whiner.
 **A carriage to Central Park:** Miss Birdie and the Lightning pigeons (real routing, more feathers), Proof of Toys with a claw machine that only ever had 21 prizes, and the Hodltel.
 
 **The Up Elevator:** every floor is a price, and the doors open on what one whole Bitcoin bought at that price: a nod, 1/61 of a gumball, eleven pairs of sneakers, a month in Manhattan, a motorcycle, a small new car, a tiny house, a down payment, almost a kilo of gold. TODAY is a real floor with the live price, counted in dollar slices. The roof has the river, the bridge and the fireworks.
+
+**The Dip Pier:** walk down the hill at the west end of the avenue to the Hudson. A park, a walk along the water, a pier with the whole bridge in front of you, Mr. Rivera fishing for the dip, and a bench where the fireworks come to you. The cars take the tunnel to Jersey.
 
 **Timechains:** the boot shop. Pick a pair, then walk half a block without creasing them.
 
@@ -100,6 +105,7 @@ edit `hood3d.js` by hand.
 | `src3d/cypher.js`, `bars.js` | the rap circle and its rhyme book |
 | `src3d/park.js`, `park_set.js`, `park_kit.js`, `park_sound.js`, `pigeons.js`, `toys.js`, `hotel.js` | Central Park, the pigeons, the toy store, the hotel |
 | `src3d/lift.js`, `front_lift.js`, `river.js`, `hill.js` | the elevator, the roof, the Hudson, the boats and the fireworks |
+| `src3d/pier.js`, `map.js` | the pier, the tunnel, both shores, Mr. Rivera, and the map |
 | `src3d/boots.js`, `bootmodel.js`, `bootset.js`, `bootwalk.js`, `front_boots.js` | the boot shop and the walk |
 | `src3d/world.js`, `core.js` | what is solid, finding a path, talking, the meter |
 | `sculpt/` | makes the 3D models |

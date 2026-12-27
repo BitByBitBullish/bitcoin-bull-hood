@@ -13,7 +13,7 @@ export function el(tag, cls, text, parent) { const e = document.createElement(ta
 let nt = null; export function note(text, s = 4.2) { if (nt) nt.remove(); if (!text) { nt = null; return; } const e = nt = el("div", "pk-note", text); wait(s).then(() => { if (nt === e) nt = null; e.remove(); }); }
 let btn = null;
 export function wayOut(text) {
-  X.out = false; X.wake = null; note(null); if (btn) { btn.remove(); btn = null; removeEventListener("keydown", esc, true); } if (!text) return; btn = el("button", "pk-out", text); btn.addEventListener("click", () => { sfx("pop"); leaveNow(); }); addEventListener("keydown", esc, true);
+  X.out = false; X.wake = null; note(null); if (btn) { btn.remove(); btn = null; removeEventListener("keydown", esc, true); } document.body.classList.toggle("pkout", !!text); if (!text) return; btn = el("button", "pk-out", text); btn.addEventListener("click", () => { sfx("pop"); leaveNow(); }); addEventListener("keydown", esc, true);
 }
 const esc = (e) => { if (e.key === "Escape") { e.preventDefault(); leaveNow(); } };
 export function leaveNow() { if (X.out) return; X.out = true; if (btn) btn.style.display = "none"; if (talkState.open) { if (talkState.pick) { const l = document.querySelectorAll("#talk-choices button"); talkState.lock = false; if (l.length) l[l.length - 1].click(); } else { nextTalk(); nextTalk(); } } if (meter.on) { pressMeter(); releaseMeter(); } if (X.wake) { const w = X.wake; X.wake = null; w(); } }

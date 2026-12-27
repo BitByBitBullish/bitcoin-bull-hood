@@ -8,7 +8,7 @@ import { radarSign } from "./radar.js";
 import bootsFront from "./front_boots.js";
 import liftFront from "./front_lift.js";
 import gymFront from "./front_gym.js";
-import { hill, openWest, dip } from "./hill.js";
+import { hill, openWest, shoreY } from "./hill.js";
 
 export const solids = []; // {x,z,hx,hz,ry,h} boxes and {x,z,r,h} rounds nobody walks through
 export const lamps = [];  // places a real light can sit: {x,y,z,color,power,reach}
@@ -20,7 +20,7 @@ const lamp = (x, y, z, color, power, reach) => lamps.push({ x, y, z, color: new 
 const HDR = (c, k) => new THREE.Color(c).multiplyScalar(k);
 export const refs = {};
 export const STREET = { z0: 13.2, z1: 21.2, y: -.14, west: 16.35, east: 19.1 };
-export const groundY = (x, z) => { const q = Math.hypot(x, z); if (x < -47) return STREET.y - dip(x); if (q < 3.75) return .24 * Math.min(1, (3.75 - q) / .25); const s = Math.min(1, Math.max(0, (z - 13.05) / .3)) * Math.min(1, Math.max(0, (21.35 - z) / .3)); return STREET.y * s; };
+export const groundY = (x, z) => { const q = Math.hypot(x, z); if (x < -47) return shoreY(x, z); if (q < 3.75) return .24 * Math.min(1, (3.75 - q) / .25); const s = Math.min(1, Math.max(0, (z - 13.05) / .3)) * Math.min(1, Math.max(0, (21.35 - z) / .3)); return STREET.y * s; };
 
 // ---------- sign styles ----------
 function board(b, x, y, z, w, h, o) { // solid lightbox sign, looks right from every side
@@ -179,7 +179,7 @@ export function buildCity(scene, step) {
     const R = rnd(21), cc = ["#e4572e", "#f2c84b", "#3d8a5a", "#2d6fb8", "#d84a8a", "#f2ead8", "#7a3aa0", "#1c1c20"]; for (let r = 0; r < 3; r++) for (let i = 0; i < 11; i++) w.box("paint", .42, .42, .02, cc[Math.floor(R() * 8)], -3.0 + i * .5, 1.15 + r * .55, -4.5, { glow: .55 }).cyl("paint", .10, .10, .012, cc[Math.floor(R() * 8)], -3.0 + i * .5, 1.15 + r * .55, -4.47, { rx: Math.PI / 2, n: 14, glow: .55 }); for (let k = 0; k < 2; k++) { w.box("wood", 2.0, .8, .7, "#7a5434", -2.0 + k * 2.4, .55, -2.6, { glow: .25 }); for (let i = 0; i < 22; i++) w.box("paint", .02, .34, .56, cc[Math.floor(R() * 8)], -2.9 + k * 2.4 + i * .083, 1.05, -2.6, { rz: .12, glow: .5 }); }
     w.box("paint", 4.6, 2.62, .16, "#08080a", -1.3, 1.95, -.22).box("metal", 4.7, .10, .5, "#2a2a30", -1.3, .60, -.25); }); solidBox(W0 - 2.3, 6.8, 2.35, 4.3, 0, 13); hit("records", W0 + .2, 2.2, 6.8, 1.0, 2.2, 4.2); lamp(W0 + 1.6, 2.6, 6.8, "#c49aff", 28, 9);
   w.at(-30.1, 0, 11.12, 0, () => { }); // south end wall of the record building, with a big painted ad
-  w.face(8.2, 5.2, 60, (c, W, H) => { c.fillStyle = "#c8542a"; c.fillRect(0, 0, W, H); c.fillStyle = "#f2d8a0"; fit(c, "HAVE FUN", W / 2, H * .2, W * .9, H * .26, F.fat); fit(c, "STAYING HERE", W / 2, H * .45, W * .9, H * .22, F.fat); c.fillStyle = "#2a1208"; fit(c, "YONKERS, NEW YORK", W / 2, H * .68, W * .9, H * .15, F.ui); drawBitcoin(c, W / 2, H * .86, H * .10); }, -34.4, 6.6, 11.13, { glow: .18 });
+  w.box("wood", 8.5, 5.5, .30, "#3a2418", -34.4, 6.6, 11.24); w.face(8.2, 5.2, 60, (c, W, H) => { c.fillStyle = "#c8542a"; c.fillRect(0, 0, W, H); c.fillStyle = "#f2d8a0"; fit(c, "HAVE FUN", W / 2, H * .2, W * .9, H * .26, F.fat); fit(c, "STAYING HERE", W / 2, H * .45, W * .9, H * .22, F.fat); c.fillStyle = "#2a1208"; fit(c, "YONKERS, NEW YORK", W / 2, H * .68, W * .9, H * .15, F.ui); drawBitcoin(c, W / 2, H * .86, H * .10); }, -34.4, 6.6, 11.40, { glow: .18 });
   step(.32);
   // ---------- south side, across the avenue ----------
   const S0 = 24.6, sAt = (x, fn) => s.at(x, 0, S0, Math.PI, fn);
