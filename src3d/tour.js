@@ -24,7 +24,7 @@ const SAY = {
   domino: "Dominoes. Don't touch the table. Don't LOOK at the table.", hydrant: "The open hydrant. That's my shower. Tuesdays.", dutch: "Double dutch. I tried it once. They had to cut me out.",
   fireescape: "The fire escape. My old penthouse.", bodega: "AK's bodega. Tell him Jamie sent you. He'll charge you extra. We have history.",
   mural: "The mural. I offered to pose for it. They said no. They said it fast.", icecream: "Soft Fork ice cream. It still works with your old spoon.",
-  exchange: "Bitcoin Stock Exchange. I rang that bell once. Got tased.", drop: "See the ball on the roof? It drops at New Year's. Like everything I ever bought.", statue: "And that's the bull. The OTHER bull. Look at that line. They could be buying loosies.",
+  exchange: "Bitcoin Stock Exchange. I rang that bell once. Got tased.", drop: "See the ball on the roof? Tell Mike you wanna watch it drop. Any night. It drops like everything I ever bought.", statue: "And that's the bull. The OTHER bull. Look at that line. They could be buying loosies.",
   trading: "The trading desk. It's in a cave. Diamond hands only. Mine are more like napkins.", cypher: "The Cypher Punks. I rapped for them once. They gave me a moment of silence.",
   pawn: "Pawn shop. I pawned a meme coin in there. He gave me a sandwich. HALF a sandwich.", radar: "Big billboard. I asked them to put my face on it. They blocked my number.",
   water: "Ice cold water, a thousand sats. I used to sell the ice separate.", stadium: "Yankee Stadium! I got banned for selling hot dogs. They weren't hot. Or dogs.", hat: "Yankee hats. REAL ones. That's how you know I'm not involved.", scalper: "That guy's got tickets. To the parking lot.",
