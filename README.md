@@ -49,6 +49,8 @@ Dead Coin Memorial, fire escape, and Jamie Shady Whiner.
 
 **The Bitcoin drop:** a ball on the roof of the exchange with a live countdown to New Year's in your own time zone. Walk up to the lit sign on the plaza and watch it drop any night you want, with fireworks.
 
+**Lou's blanket:** fake bags, fake movies, fake gold and Bitcoin number 21,000,001, all on one blanket on the sidewalk. No real brands. Ask about the coin and everybody's computer checks it, one by one, and says no. Then somebody yells cops, and the whole store is gone in two seconds. Jamie is the lookout.
+
 **The moon rocket:** it stands on a pad in the river, across from the pier. The way up is the whole history of Bitcoin: how high it is, is the block number, and it flies through four rings, one for every halving. The bottom half comes back and two big arms catch it. The top half puts the Bitcoin sign on the moon, and it stays up there. Professor Maybe has a theory about who Satoshi is and never says a name. Nobody knows who Satoshi is, and the fact card says so.
 
 **Fight night, Bull vs Bear:** the basement of the gym on Maybe Monday. Dodge, hit back, and do not listen to Jamie.
