@@ -52,7 +52,7 @@ pitbull tribute, fire escape, and Jamie Shady Whiner.
 
 **The Up Elevator:** every floor is a price, and the doors open on what one whole Bitcoin bought at that price: a nod, 1/61 of a gumball, eleven pairs of sneakers, a month in Manhattan, a motorcycle, a small new car, a tiny house, a down payment, almost a kilo of gold. TODAY is a real floor with the live price, counted in dollar slices. The roof has the river, the bridge and the fireworks.
 
-**Jamie's hood tour:** ask Jamie for a ride. All 43 places, one stop, one look and one line each, down the hill and right onto the pier. Or only the big ones. A new place needs a line in `src3d/tour.js`.
+**Jamie's hood tour:** open the map and tap Take Jamie's tour, or wait till he offers. All 43 places, one stop, one look and one line each, down the hill and right onto the pier. Or only the big ones. A new place needs a line in `src3d/tour.js`.
 
 **The Dip Pier:** walk down the hill at the west end of the avenue to the Hudson. A park, a walk along the water, a pier with the whole bridge in front of you, Mr. Rivera fishing for the dip, and a bench where the fireworks come to you. The cars take the tunnel to Jersey. Jamie's yacht sinks for good, he swims in, and he drives by in the next rental.
 
@@ -120,7 +120,7 @@ Python with `numpy` and `fast_simplification`, and a C compiler:
     gcc -O3 -march=native -ffast-math -shared -fPIC -o sculpt.so sculpt.c -lm
     python3 build.py
 
-**Straight to one place:** add `?go=cab` or `?go=elevator` to the link, or `?go=` and any spot's id from `story.js`.
+**Straight to one place:** add `?go=tour`, `?go=cab` or `?go=elevator` to the link, or `?go=` and any spot's id from `story.js`.
 
 **Testing:** add `?quality=fast` for the light version older phones get by themselves. Add `?qa=1` to turn off the
 automatic quality changes, `?qa=tv` to open just the TV, `?qa=chain` to see just the block feed. `window.__hood` has hooks for walking, talking and stepping time in tests.
