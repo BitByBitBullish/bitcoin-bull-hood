@@ -111,6 +111,8 @@ Python with `numpy` and `fast_simplification`, and a C compiler:
     gcc -O3 -march=native -ffast-math -shared -fPIC -o sculpt.so sculpt.c -lm
     python3 build.py
 
+**Straight to one place:** add `?go=cab` or `?go=elevator` to the link, or `?go=` and any spot's id from `story.js`.
+
 **Testing:** add `?quality=fast` for the light version older phones get by themselves. Add `?qa=1` to turn off the
 automatic quality changes, `?qa=tv` to open just the TV, `?qa=chain` to see just the block feed. `window.__hood` has hooks for walking, talking and stepping time in tests.
 
