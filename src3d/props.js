@@ -5,7 +5,7 @@ import { solidBox, solidRound, lamps, hits, hit, refs as city, groundY } from ".
 import { staticGeo } from "./models.js";
 import { see, U, tex } from "./gfx.js";
 import { coinMesh } from "./bull.js";
-import { makeCar } from "./cars.js";
+import { makeCar, juber } from "./cars.js";
 
 export const P = {};
 const V = (x, y, z) => new THREE.Vector3(x, y, z), std = (o) => see(new THREE.MeshStandardMaterial(o), null, "p" + JSON.stringify(o).length);
@@ -98,12 +98,7 @@ export function buildProps(scene, step) {
   P.robo = lane(makeCar("robo", "#d8dce2", { metal: .5, rough: .28 }), 24, -1, 6.2, "robo"); lane(makeCar("taxi", "#f0a818"), -30, 1, 6.6, "taxi"); lane(makeCar("robo", "#1a1c22", { metal: .6 }), 8, 1, 5.8, "robo2"); lane(makeCar("sedan", "#7a1c22", { metal: .4 }), -14, -1, 6.4, "sedan"); lane(makeCar("taxi", "#f0a818", { ad: 1 }), 52, -1, 6.0, "taxi2");
   P.uber = makeCar("sedan", "#14161b", { rough: .30, metal: .3 }); P.uber.position.set(5.2, -.14, 14.25); P.uber.rotation.y = Math.PI; add(P.uber);
   { // Jamie drives people around. A black car with a lit sign in the windshield, his own brand, and one door from some other car
-    const lit = (c, W, H) => { c.fillStyle = "#07080b"; c.fillRect(0, 0, W, H); c.strokeStyle = "#ff9a2a"; c.lineWidth = H * .07; c.strokeRect(H * .07, H * .07, W - H * .14, H - H * .14); c.fillStyle = "#fff4dc"; fit(c, "JUBER", W / 2, H * .56, W * .80, H * .72, F.fat); };
-    const magnet = (c, W, H) => { c.fillStyle = "#f4efe2"; c.fillRect(0, 0, W, H); c.fillStyle = "#14161b"; c.fillRect(0, 0, W, H * .60); c.fillStyle = "#fff4dc"; fit(c, "JUBER", W / 2, H * .325, W * .80, H * .50, F.fat); c.fillStyle = "#a81c14"; fit(c, "1.2 STARS", W * .5, H * .81, W * .84, H * .30, F.fat); };
-    P.uber.userData.body.add(thing(b => {
-      b.box("paint", .05, .22, .66, "#07080b", 1.045, 1.205, .30, { rz: .30 }).face(.62, .19, 420, lit, 1.076, 1.212, .30, { ry: Math.PI / 2, rx: -.30, glow: 1.7 });
-      for (const s of [-1, 1]) b.face(.98, .40, 300, magnet, .34, .70, s * .938, { ry: s < 0 ? Math.PI : 0, glow: .35 });
-      b.face(.62, .16, 300, lit, -1.80, 1.115, 0, { ry: -Math.PI / 2, rx: -.95, glow: 1.4 });
+    P.uber.userData.body.add(thing(b => { juber(b, { rear: 1 });
       b.box("paint", .92, .52, .012, "#8a7a4a", -.72, .70, -.930).box("paint", .30, .12, .014, "#b8b8b8", 1.95, .70, .838, { rz: .4, ry: .1 }).box("paint", .30, .12, .014, "#b8b8b8", 1.95, .70, .841, { rz: -.6, ry: .1 }); }));
   } hits.push({ id: "uber", x: 5.2, y: .7, z: 14.25, hx: 2.3, hy: .9, hz: 1, ry: 0 }); P.uberSolid = solidBox(5.2, 14.25, 2.35, .95, 0, 1.3);
   P.cop1 = makeCar("police", "#eef0f4"); P.cop1.position.set(12.4, 0, 22.55); P.cop1.rotation.y = -.05; add(P.cop1); solidBox(12.4, 22.55, 2.35, .95, 0, 1.4); hit("car:police", 12.4, .7, 22.55, 2.3, .9, 1); P.cop2 = makeCar("police", "#eef0f4"); P.cop2.position.set(33.7, 0, -5.4); P.cop2.rotation.y = -Math.PI / 2; add(P.cop2); solidBox(33.7, -5.4, .95, 2.35, 0, 1.4); P.cop2solid = null; P.cop2.userData.sol = true;

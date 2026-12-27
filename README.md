@@ -35,7 +35,7 @@ pitbull tribute, fire escape, and Jamie Shady Whiner.
 
 **The real block train:** the train at 21 St only pulls in when somebody really finds a Bitcoin block, live from mempool.space. The board shows the last block, who found it, how many transactions rode it and what they paid. When a real one lands while you are playing, the whole hood knows.
 
-**The time cab:** Halvin Calvin's yellow cab drives you through a tunnel of blocks to five days in Bitcoin history: the first block in 2009, pizza day in 2010, the 2017 pump, the 2021 JPEG year, and 2140 when the last bitcoin comes out. The board shows the real date, block height, coins per block and price for each stop.
+**The time Juber:** Jamie takes off his sign, says this is his job too, and drives you through a tunnel of blocks to five days in Bitcoin history: the first block in 2009, pizza day in 2010, the 2017 pump, the 2021 JPEG year, and 2140 when the last bitcoin comes out. The board shows the real date, block height, coins per block and price for each stop.
 
 **The Halving Day Parade:** giant balloons down the avenue and you lead the band. Every time around, half of them go home, just like the coins in a block, until one man with a triangle is left. Real dates, block heights and prices for each halving.
 
@@ -92,7 +92,7 @@ edit `hood3d.js` by hand.
 | `src3d/gfx.js`, `kit.js`, `fx.js`, `audio.js`, `bell.js` | light, materials, signs, smoke, sound, the exchange bell |
 | `src3d/tv.js` | the TVs with the YouTube players |
 | `src3d/chain.js`, `blocks.js` | the live block feed, and 21 St station |
-| `src3d/taxi.js` | the time cab, the tunnel and the five years |
+| `src3d/taxi.js` | the time Juber, the tunnel and the five years |
 | `src3d/train.js`, `shops.js`, `tow.js`, `block.js` | the subway show, the Saylor Shop and barber, the towing, the summer block |
 | `src3d/sauce.js`, `radar.js`, `blimp.js` | Grandma's kitchen, the Bitcoin Radar signs, the blimp |
 | `src3d/parade.js`, `balloon.js`, `folk.js`, `march.js`, `drop.js` | the parade and its band, big crowds, the Bitcoin drop |

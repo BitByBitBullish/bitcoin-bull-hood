@@ -28,6 +28,14 @@ export function makeTow() {
   const sh = new THREE.Mesh(geo.plane(), m.shade); sh.rotation.x = -Math.PI / 2; sh.position.y = .012; sh.scale.set(8.4, 3.2, 1); sh.renderOrder = 1; g.add(sh); const pl = new THREE.Mesh(geo.plane(), m.pool); pl.rotation.x = -Math.PI / 2; pl.position.set(6.9, .03, 0); pl.scale.set(8, 4.6, 1); pl.renderOrder = 5; g.add(pl);
   const wheels = addWheels(g, [2.30, -1.75], .86, 1.24); g.userData = { body, wheels, spin: 0, roll: (d) => { g.userData.spin -= d / .436; for (const [w, s] of wheels) w.rotation.y = g.userData.spin * s * -1; }, blink: (t) => amber.forEach(([q, h], i) => { const k = Math.max(0, Math.sin(t * 7 + i * Math.PI)); q.material.emissiveIntensity = .4 + k * 8; h.material.opacity = k * .75; }) }; return g;
 }
+// Jamie's own ride company: a lit sign in the windshield, magnets on the doors. rear: a lit sign in the back glass too
+export function juber(b, o = {}) {
+  const lit = (t) => (c, W, H) => { c.fillStyle = "#07080b"; c.fillRect(0, 0, W, H); c.strokeStyle = "#ff9a2a"; c.lineWidth = H * .07; c.strokeRect(H * .07, H * .07, W - H * .14, H - H * .14); c.fillStyle = "#fff4dc"; fit(c, t, W / 2, H * .56, W * .82, H * .72, F.fat); };
+  const magnet = (c, W, H) => { c.fillStyle = "#f4efe2"; c.fillRect(0, 0, W, H); c.fillStyle = "#14161b"; c.fillRect(0, 0, W, H * .60); c.fillStyle = "#fff4dc"; fit(c, "JUBER", W / 2, H * .325, W * .80, H * .50, F.fat); c.fillStyle = "#a81c14"; fit(c, "1.2 STARS", W * .5, H * .81, W * .84, H * .30, F.fat); };
+  b.box("paint", .05, .22, .66, "#07080b", 1.045, 1.205, .30, { rz: .30 }).face(.62, .19, 420, lit(o.name || "JUBER"), 1.076, 1.212, .30, { ry: Math.PI / 2, rx: -.30, glow: 1.7 });
+  for (const s of [-1, 1]) b.face(.98, .40, 300, magnet, .34, o.low ? .62 : .70, s * .938, { ry: s < 0 ? Math.PI : 0, glow: .35 });
+  if (o.rear) b.face(.62, .16, 300, lit("JUBER"), -1.80, 1.115, 0, { ry: -Math.PI / 2, rx: -.95, glow: 1.4 });
+}
 export function makeCar(kind, color, opt = {}) {
   const m = shared(), k = kind === "robo" ? "robo" : "sedan", g = new THREE.Group(), body = new THREE.Group(); g.add(body); const paint = see(new THREE.MeshPhysicalMaterial({ color, vertexColors: true, roughness: opt.rough ?? .32, metalness: opt.metal ?? .15, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: 1.2 }), null, "cp"); g.userData.paint = paint;
   for (const [n, mm] of [["paint", paint], ["glass", m.glass], ["gasket", m.black], ["trim", m.black], ["lf", m.lf], ["lr", m.lr]]) { const q = new THREE.Mesh(gg(k + "_" + n), mm); q.castShadow = n === "paint"; q.receiveShadow = true; body.add(q); }
