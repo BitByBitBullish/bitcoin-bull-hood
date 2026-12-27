@@ -72,6 +72,15 @@ export function stepPlayer(dt, t) {
   if (p.y !== null) p.pos.y = p.y; else if (!p.ride) p.pos.y += (groundY(p.pos.x, p.pos.z) - p.pos.y) * Math.min(1, dt * 14);
   bull.root.position.copy(p.pos); bull.root.rotation.y = p.ry; stepPose(dt, t); const s = 1 + S(t * 5) * .10; p.ring.scale.setScalar(s); if (p.speed > 1 && p.charge <= 0) { const k = Math.floor(p.ph / Math.PI); if (k !== p.lk) { p.lk = k; sfx("hoof"); } }
 }
+// The bull is never allowed to stand between the camera and what the scene is showing. If the camera is right on top of him
+// and he covers the thing being looked at, he steps out of the picture until the view is clear again.
+const _h = new THREE.Vector3(), _d = new THREE.Vector3(), _q = new THREE.Vector3();
+function inTheWay(v) {
+  if (!v.shot || !bull) return false; const c = camera.position, p = bull.root.position, flat = Math.hypot(c.x - p.x, c.z - p.z); if (flat > 2.5 || c.y - p.y > 6) return false;
+  const T = v.shot.t, away = Math.hypot(T.x - p.x, T.z - p.z); bull.head.getWorldPosition(_h); if (away < .62) return flat < .75; // a close up of the bull himself
+  _d.copy(T).sub(c); const L = _d.length(); _d.divideScalar(L); const covers = (x, y, z, r) => { _q.set(x - c.x, y - c.y, z - c.z); const t = _q.dot(_d), near = _q.length(); if (near < r + .35) return true; if (t < 0 || t > L - .25) return false; return Math.sqrt(Math.max(0, near * near - t * t)) < r * .92; };
+  return covers(_h.x, _h.y + .25, _h.z, .62) || covers(p.x, p.y + 1.55, p.z, .72) || covers(p.x, p.y + .8, p.z, .55);
+}
 export function stepCamera(dt, w, h) {
   const v = view, p = player, asp = w / h; let P1, T1, fov, k;
   if (v.shot) { P1 = v.shot.p; T1 = v.shot.t; fov = v.shot.fov; k = 1 - Math.exp(-4.2 * dt); if (asp < .8 && P1.y > -20) { const q = P1.clone().sub(T1).multiplyScalar(1.24).add(T1); if (camFree(q.x, q.y, q.z) && camFree((q.x + P1.x) / 2, q.y, (q.z + P1.z) / 2)) P1 = q; } }
@@ -81,5 +90,5 @@ export function stepCamera(dt, w, h) {
   if (v.cut) { v.pos.copy(P1); v.tgt.copy(T1); v.cut = false; v.fov = fov; } v.pos.lerp(P1, k); v.tgt.lerp(T1, k); v.fov = lerp(v.fov, fov + (p.charge > 0 ? 9 : 0), k);
   const vf = asp < 1.35 ? 2 * Math.atan(Math.tan(v.fov * Math.PI / 360) * Math.min(1.72, 1.35 / asp)) * 180 / Math.PI : v.fov; camera.fov = Math.min(76, vf); camera.aspect = asp; const talk = document.body.classList.contains("talking"); if (talk && (v.cn = (v.cn || 0) + 1) % 6 === 1) v.card = document.getElementById("talk").offsetHeight / h; if (!talk) v.cn = 0; const up = talk ? (asp < 1 ? clamp((v.card || .3) * .36, .10, .17) : clamp((v.card || .3) * .40, .10, .25)) : meter.on ? .05 : 0; v.up = lerp(v.up, up, 1 - Math.exp(-6 * dt)); camera.setViewOffset(w, h, 0, v.up * h, w, h);
   v.shake = Math.max(0, v.shake - dt * 1.8); const sh = G.calm ? 0 : v.shake * v.shake * .30; camera.position.set(v.pos.x + (Math.random() - .5) * sh, v.pos.y + (Math.random() - .5) * sh, v.pos.z + (Math.random() - .5) * sh); camera.lookAt(v.tgt); camera.updateMatrixWorld();
-  U.focus.value.copy(v.shot ? T1 : V(p.pos.x, p.pos.y + 1.5, p.pos.z)); U.see.value = lerp(U.see.value, v.shot ? 1 : 1.2, Math.min(1, dt * 5));
+  bull.body.visible = !inTheWay(v); U.focus.value.copy(v.shot ? T1 : V(p.pos.x, p.pos.y + 1.5, p.pos.z)); U.see.value = lerp(U.see.value, v.shot ? 1 : 1.2, Math.min(1, dt * 5));
 }
