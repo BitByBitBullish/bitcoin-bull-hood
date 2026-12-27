@@ -47,7 +47,9 @@ Dead Coin Memorial, fire escape, and Jamie Shady Whiner.
 
 **The Halving Day Parade:** giant balloons down the avenue and you lead the band. Every time around, half of them go home, just like the coins in a block, until one man with a triangle is left. Real dates, block heights and prices for each halving.
 
-**The Bitcoin drop:** a ball on the roof of the exchange with a live countdown to New Year's in your own time zone, and a rehearsal any night you want.
+**The Bitcoin drop:** a ball on the roof of the exchange with a live countdown to New Year's in your own time zone. Walk up to the lit sign on the plaza and watch it drop any night you want, with fireworks.
+
+**The moon rocket:** it stands on a pad in the river, across from the pier. The way up is the whole history of Bitcoin: how high it is, is the block number, and it flies through four rings, one for every halving. The bottom half comes back and two big arms catch it. The top half puts the Bitcoin sign on the moon, and it stays up there. Professor Maybe has a theory about who Satoshi is and never says a name. Nobody knows who Satoshi is, and the fact card says so.
 
 **Fight night, Bull vs Bear:** the basement of the gym on Maybe Monday. Dodge, hit back, and do not listen to Jamie.
 
@@ -65,9 +67,9 @@ Dead Coin Memorial, fire escape, and Jamie Shady Whiner.
 
 **The candles on the corner:** a street shrine for coins that really died, with real dates and prices: BitConnect, Luna, the Squid coin and SafeMoon, and one empty frame reserved for Bitcoin since 2009. Light a candle, or hold a moment of silence and see who tiptoes by with the rug. Down the block, one man swears XRP is only resting.
 
-**Bitcoin, one fact at a time:** finish anything and a card with one true, plain thing about Bitcoin waits at the top till you tap it. 45 places, 45 facts, each one shows once. They live in `src3d/learn.js`.
+**Bitcoin, one fact at a time:** finish anything and a card with one true, plain thing about Bitcoin waits at the top till you tap it. Every place has one, each one shows once. They live in `src3d/learn.js`.
 
-**Jamie's hood tour:** open the map and tap Take Jamie's tour, or wait till he offers. All 45 places, one stop, one look and one line each, down the hill and right onto the pier. Or only the big ones. The tour keeps itself up to date: any new place on the map joins the road by itself. A new place should still get its own line in `src3d/tour.js` and a fact in `src3d/learn.js`.
+**Jamie's hood tour:** open the map and tap Take Jamie's tour, or wait till he offers. Every place, one stop, one look and one line each, down the hill and right onto the pier. Or only the big ones. The tour keeps itself up to date: any new place on the map joins the road by itself. A new place should still get its own line in `src3d/tour.js` and a fact in `src3d/learn.js`.
 
 **The Dip Pier:** walk down the hill at the west end of the avenue to the Hudson. A park, a walk along the water, a pier with the whole bridge in front of you, Mr. Rivera fishing for the dip, and a bench where the fireworks come to you. The cars take the tunnel to Jersey. Jamie's yacht sinks for good, he swims in, and he drives by in the next rental.
 

@@ -11,7 +11,8 @@ import { fight } from "./fight.js";
 import { cypher } from "./cypher.js";
 import { park } from "./park.js";
 import { lift } from "./lift.js";
-import { riverLook } from "./pier.js";
+import { riverLook, dockY } from "./pier.js";
+import { rocket } from "./rocket.js";
 import { tour, stops } from "./tour.js";
 import { boots } from "./boots.js";
 import { blockRecords } from "./vinyl.js";
@@ -155,6 +156,7 @@ export const EXTRAS = [
   { id: "boots", label: "🥾 Timechains", at: [-20.75, 23.15], r: 2.3, face: [-20.4, 26], cam: [-22.4, 1.9, 19.2, -19.6, 1.5, 23.6, 48], fn: boots },
   { id: "down", label: "🌊 Walk down to the river", at: [-28.3, 17.6], r: 3.6, face: [-60, 17.6], go: [-108.1, 36], soft: 1 },
   { id: "river", label: "🌊 Sit and watch the river", at: [-108.1, 36], r: 2.6, face: [-140, 36], fn: riverLook },
+  { id: "rocket", label: "🚀 Watch the moon rocket", at: [-105.8, 31.4], r: 2.7, face: [-104.4, 28.9], get cam() { const y = dockY(-104.4); return innerHeight > innerWidth ? [-101.6, y + 2.1, 34.2, -105.0, y + 1.75, 29.0, 46] : [-100.7, y + 1.95, 33.2, -104.6, y + 1.55, 28.9, 50]; }, fn: rocket },
   { id: "radar", label: "🪧 The billboard", at: [16.6, -8.2], r: 1.4, face: [21.6, -14], cam: [23.4, 2.0, -.4, 21.7, 13.2, -14.2, 52], fn: radarLook },
   { id: "robotaxi", label: "🤖 Hail a robotaxi", at: [17.6, 12.3], r: 4.6, face: [17.6, 16], cam: [14.7, 2.4, 10.4, 18.0, 1.2, 14.8, 54], fn: robotaxi, soft: 1 },
   { id: "uber", get label() { return P.towed ? "👮 Officer Merkle" : "🚙 Jamie's Juber"; }, at: [5.0, 11.4], r: 2.4, face: [3.4, 12.9], cam: [.5, 1.95, 13.35, 4.6, 1.35, 12.0, 50], fn: uber },

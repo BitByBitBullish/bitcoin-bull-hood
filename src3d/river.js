@@ -126,7 +126,7 @@ function stepYacht(dt, t) {
   else if (s.st === "swim") { gone = true; const tx = -88.2, tz = 23, dx = tx - s.sx, dz = tz - s.sz, d = Math.hypot(dx, dz), up = clamp(s.t / .8, 0, 1); if (s.t > 1.6) { s.sx += dx / d * 1.9 * dt; s.sz += dz / d * 1.9 * dt; } if (s.fo < 0) { s.fo = s.t < 4 ? .12 : .32; if (s.t < 4) foam(x, z0 + 2, 4 - s.t * .7, 4, 2.2); foam(s.sx, s.sz, .8, 2, 1.2); } if (!s.said && s.t > 5) { s.said = 1; const r = ashore(); if (r) r.bub(pick(["HEY JAMIE! YOU BOUGHT THE DIP!", "KICK YOUR LEGS, JAMIE!", "YOU WANT A TOWEL?"]), 3.4); }
     if (d < .6) { s.st = "gone"; s.t = 0; rename(); } else { const by = -.10 - (1 - up) * 2.4 + S(t * 2.6) * .10, w = swimmer(true); setBoat(6, s.sx, by, s.sz, S(t * 1.7) * .35 + .8, S(t * 3.1) * .10, S(t * 2.3) * .08); w.root.position.set(s.sx, waterY(s.sx) + by - 1.18, s.sz); w.root.rotation.set(S(t * 2.3) * .08, Math.atan2(dx, dz) + S(t * 1.3) * .3, S(t * 3.1) * .10); w.anim = s.t % 7 < 4.6 ? "wave" : "cheer"; w.update(dt, t); } }
   else { gone = true; const clearWay = led.r > 0 ? false : led.d > 0 ? led.z > -15 : led.z > 45; if (s.t > 9 && clearWay) { s.st = "drive"; s.t = 0; s.z = -165; } } // he is at the rental place. the billboard boat goes first
-  if (s.st !== "swim") { uni.uB.value[6].copy(NONE); swimmer(false); } if (gone || y < -9) { uni.uBr.value[3].z = 0; if (gone) { uni.uB.value[3].copy(NONE); return; } }
+  if (s.off) gone = true;  if (s.st !== "swim") { uni.uB.value[6].copy(NONE); swimmer(false); } if (gone || y < -9) { uni.uBr.value[3].z = 0; if (gone) { uni.uB.value[3].copy(NONE); return; } }
   setBoat(3, x, y + S(t * 1.2) * .14, s.z, ry, rx + S(t * .9) * .03, rz + S(t * .8) * .02, y < -9 ? 0 : 9, Math.max(.4, 5 + y * .8));
 }
 // ---------- the billboard boat ----------
@@ -199,6 +199,8 @@ function buildShow(scene) {
     fragmentShader: `varying vec3 vC; void main(){ float d = length(gl_PointCoord - .5) * 2.; float a = max(0., 1. - d); gl_FragColor = vec4(vC * (a * a * .5 + smoothstep(.5, .12, d)), 1.);${END}` })); fwM.name = "river:show"; fwM.renderOrder = 5; fwM.frustumCulled = false; fwM.visible = false; scene.add(fwM);
 }
 function put(o, v, c, birth, life, size, drag) { const a = fwG.attributes, i = fwI; a.position.setXYZ(i, o.x, o.y, o.z); a.aV.setXYZ(i, v.x, v.y, v.z); a.color.setXYZ(i, c.r, c.g, c.b); a.aT.setXYZW(i, birth, life, size, drag); fwI = (fwI + 1) % MAXP; fwOn = Math.max(fwOn, birth + life); }
+export function clearRiver(on) { yt.off = on; if (!on) return; if (boats[1].z > -150 && boats[1].z < 70) boats[1].z = 74; if (boats[2].z < 40) { boats[2].z = 44; boats[2].d = 1; boats[2].r = 0; } if (boats[4].z < 62) { boats[4].z = 66; boats[4].d = 1; boats[4].r = 0; } } // everybody out of the way, it is a rocket
+export function lightWater(x, y, z, r, g, b, k) { const f = FL[5]; f.p.set(x, y - waterY(x), z, 0); f.c.set(r, g, b); f.k = Math.sqrt(clamp(k, 0, 1)); f.life = .7; } // something bright over the river: call it every frame while it burns
 export function coinBurst(x, y, z, size = 1) { // the Bitcoin sign in sparks over the plaza, facing the street
   if (!built) return; const c1 = new THREE.Color("#ff8a14").multiplyScalar(2.6), c2 = new THREE.Color("#ffd27a").multiplyScalar(1.7), o = V(x, y, z), v = V(0, 0, 0), s = 30 * size; for (const [a, b] of coinPoints()) { const rim = Math.hypot(a, b) > .95; v.set(a * s, b * s + 1.2, (Math.random() - .5) * .8); for (let j = 0; j < 2; j++) put(o, v, rim ? c2 : c1, G.T + j * .05, 3.6 - j * .1, .62 * size, 2.6); } flushP(); sfx("fwk", 1, 1);
 }

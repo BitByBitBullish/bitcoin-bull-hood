@@ -48,6 +48,7 @@ export const FACTS = {
   xrp: "XRP isn't Bitcoin. All 100 billion XRP were made at the start by the people who built it. Bitcoin has to be mined, one block at a time.",
   robotaxi: "Bitcoin has no driver either. Since 2009 it only broke down twice, in 2010 and 2013, for a few hours each. It's been rolling ever since.",
   uber: "Your Bitcoin address is like your street address. You can give it out. Your private key is like your house key. Never hand it to anybody.",
+  rocket: "Nobody knows who Satoshi is. He wrote nine pages in 2008, turned Bitcoin on in January 2009, and by 2011 he was gone. It never stopped for one day to look for him.",
   river: "When somebody loses their keys, that Bitcoin sinks for good. People who study it think a few million are at the bottom already."
 };
 const seen = new Set(); let up = null;

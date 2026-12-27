@@ -94,18 +94,18 @@ export function texMat(name, opt = {}) {
 
 // ---------- sky ----------
 export function makeSky() {
-  const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { uTime: U.time, uMood: U.mood = { value: new THREE.Vector3(0, 0, 0) } },
+  const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { uTime: U.time, uMood: U.mood = { value: new THREE.Vector3(0, 0, 0) }, uCoin: U.moonCoin = { value: 0 }, uGlyph: U.glyph = { value: null }, uNear: U.moonNear = { value: 0 } },
     vertexShader: "varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position, 1.); gl_Position.z = gl_Position.w * .99999; }",
-    fragmentShader: `precision highp float; varying vec3 vD; uniform float uTime; uniform vec3 uMood;
+    fragmentShader: `precision highp float; varying vec3 vD; uniform float uTime, uCoin, uNear; uniform vec3 uMood; uniform sampler2D uGlyph;
       float h(vec3 p){ p = fract(p * .3183 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
       float n(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z); }
       void main(){ vec3 d = normalize(vD); float y = max(d.y, 0.); vec3 zen = vec3(.010, .020, .060), mid = vec3(.045, .070, .165), hor = vec3(.36, .20, .20);
         vec3 c = mix(mid, zen, smoothstep(.10, .75, y)); c = mix(hor, c, smoothstep(-.02, .30, y)); c += vec3(.30, .14, .04) * exp(-y * 14.) * (.7 + .3 * d.x);
         vec3 M = normalize(vec3(.42, .50, -.76)); float md = dot(d, M); 
         vec3 p = d / max(d.y + .12, .06); float cl = 0., a = .5; vec3 q = vec3(p.xz * .9 + uTime * .004, 1.); for (int i = 0; i < 5; i++) { cl += a * n(q); q *= 2.03; a *= .5; } cl = smoothstep(.44, .80, cl) * smoothstep(.02, .22, y);
-        vec3 s = floor(d * 190.); float st = step(.9972, h(s)) * smoothstep(.12, .5, y) * (.5 + .5 * sin(uTime * 2. + h(s + 3.) * 40.)); c += st * vec3(.8, .85, 1.) * .8 * (1. - cl);
+        vec3 s = floor(d * 190.); float st = step(.9972, h(s)) * smoothstep(.12, .5, y) * (.5 + .5 * sin(uTime * 2. + h(s + 3.) * 40.)); st *= 1. - smoothstep(.975, .988, md); c += st * vec3(.8, .85, 1.) * .8 * (1. - cl);
         c = mix(c, vec3(.17, .15, .20) + vec3(.30, .16, .09) * exp(-y * 5.), cl * .55); c += vec3(.55, .60, .75) * pow(max(md, 0.), 60.) * .35 * (1. - cl * .5);
-        float disc = smoothstep(.99895, .99920, md); vec3 mp = (d - M) * 40.; float cr = .82 + .25 * n(mp * 3. + 5.) - .18 * n(mp * 7.); c = mix(c, vec3(2.0, 1.92, 1.72) * cr, disc * (1. - cl * .55)); c = mix(c, c * uMood * 2.4 + uMood * .06, clamp(length(uMood), 0., .75)); gl_FragColor = vec4(c, 1.); }` });
+        float disc = smoothstep(.99895, .99920, md); vec3 mp = (d - M) * 40.; float cr = .82 + .25 * n(mp * 3. + 5.) - .18 * n(mp * 7.); c = mix(c, vec3(2.0, 1.92, 1.72) * cr * mix(1., .30, uNear), disc * (1. - cl * .55)); if (uCoin > .001 && md > .9985) { vec3 rt = normalize(cross(M, vec3(0., 1., 0.))), up = cross(rt, M); vec2 mu = vec2(dot(d, rt), dot(d, up)) / .040; float g = texture2D(uGlyph, clamp(mu * .5 + .5, 0., 1.)).r * step(length(mu), .97); c = mix(c, vec3(1.35, .60, .05) * mix(1., .72, uNear), g * uCoin * .97); } c = mix(c, c * uMood * 2.4 + uMood * .06, clamp(length(uMood), 0., .75)); gl_FragColor = vec4(c, 1.); }` });
   const s = new THREE.Mesh(new THREE.SphereGeometry(100, 40, 24), m); s.frustumCulled = false; s.renderOrder = -10; return s;
 }
 
