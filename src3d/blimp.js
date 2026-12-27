@@ -6,8 +6,9 @@ import { see } from "./gfx.js";
 import { facts } from "./chain.js";
 import { radarSign } from "./radar.js";
 import { player } from "./play.js";
+import { showOn } from "./river.js";
 const S = Math.sin, C = Math.cos, PI = Math.PI, W = 1024, H = 320, SEC = 5.2;
-let g, prop, cv, c, tex, blink = [], u = .30, msg = -1, nextT = 0, order = 0;
+let g, prop, cv, c, tex, blink = [], u = .30, msg = -1, nextT = 0, order = 0, up = 0;
 const two = (a, b, bg = "#08080c", col = "#ffb03a") => () => { c.fillStyle = bg; c.fillRect(0, 0, W, H); c.fillStyle = col; fit(c, a, W / 2, H * .36, W * .92, H * .44, F.fat); c.fillStyle = "#fff"; fit(c, b, W / 2, H * .76, W * .92, H * .26, F.fat); };
 const JOKES = [["LOOK UP, YONKERS", "THEN STACK UP"], ["THIS BLIMP RUNS ON HOT AIR", "THANK YOU, JAMIE"], ["LOST? ZOOM OUT", "WE DID. NICE UP HERE"], ["IF YOU CAN READ THIS", "YOU'RE STILL EARLY"], ["HI GRANDMA CARMELA", "SAVE US A PLATE"], ["WE HAVE NO BRAKES", "WE HAVE NO PLANS"], ["21 MILLION", "WE COUNTED FROM UP HERE"], ["WHOEVER TOOK MY PARKING SPOT", "I CAN SEE YOU"], ["JAMIE OWES THIS BLIMP", "NINE THOUSAND DOLLARS"], ["GAS FEE: ACTUAL GAS", "HELIUM IS UP"]];
 let fi = 0; const real = () => { const f = facts(); if (!f.length) return two("NEXT BLOCK IN 10 MINUTES", "GIVE OR TAKE")(); const q = f[fi++ % f.length]; two(q.t, q.s, "#07090c", q.up ? "#5aff8a" : "#ff6a5a")(); };
@@ -38,6 +39,6 @@ export function buildBlimp(scene) {
 export const BLIMP = { x: 0, y: 0, z: 0 };
 export function stepBlimp(dt, t) {
   if (!g) return; const low = Math.abs(player.pos.y) > 45; g.visible = !low; if (low) return; u = (u + dt / 150) % 1; const at = (q) => { const a = q * 2 * PI; return [3 + C(a) * 58, 27.5 + S(a * 2) * 1.6 + Math.max(0, S(a)) * 9, 2 + S(a) * 46]; }; const p = at(u), n = at(u + .004);
-  g.position.set(p[0], p[1] + S(t * .5) * .35, p[2]); g.rotation.set(0, Math.atan2(n[2] - p[2], -(n[0] - p[0])), S(t * .37) * .025); BLIMP.x = p[0]; BLIMP.y = g.position.y; BLIMP.z = p[2];
+  up += ((showOn() ? 1 : 0) - up) * Math.min(1, dt * .9); /* it climbs out of the way of the fireworks */ g.position.set(p[0], p[1] + S(t * .5) * .35 + up * 30, p[2]); g.rotation.set(0, Math.atan2(n[2] - p[2], -(n[0] - p[0])), S(t * .37) * .025); BLIMP.x = p[0]; BLIMP.y = g.position.y; BLIMP.z = p[2];
   if (t > nextT) { nextT = t + SEC; next(); } const on = (t % 1.5) < .16; blink.forEach((s, i) => { s.material.opacity = i === 2 ? .55 : on ? 1 : .12; }); prop.forEach((q, i) => { q.material.opacity = .13 + S(t * 31 + i) * .05; });
 }
