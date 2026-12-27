@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { buildBull, coinMesh } from "./bull.js";
 import { G, $, clamp, lerp, angDiff, wait, say, bubble, toast, closeTalk, ease, tween, meter } from "./core.js";
 import { collide, findPath, nearestFree, blocked, camFree, BOUND } from "./world.js";
-import { groundY } from "./city.js";
+import { groundY, solids } from "./city.js";
 import { npcs } from "./cast.js";
 import { P } from "./props.js";
 import { U } from "./gfx.js";
@@ -18,7 +18,9 @@ export function initBull(scene) { bull = buildBull(); bull.root.scale.setScalar(
 export function shot(px, py, pz, tx, ty, tz, fov = 46, cut = false) { view.shot = { p: V(px, py, pz), t: V(tx, ty, tz), fov }; const a = view.pos, d = view.shot.p.clone().sub(a), h = V(player.pos.x, player.pos.y + 1.9, player.pos.z), k = clamp(h.clone().sub(a).dot(d) / (d.lengthSq() || 1), 0, 1); if (cut || (k > .02 && k < .98 && a.clone().addScaledVector(d, k).distanceTo(h) < 1.7) || d.length() > 16) view.cut = true; }
 export function freeCam(cut = false) { if (view.shot) { const s = view.shot; view.yaw = Math.atan2(view.pos.x - player.pos.x, view.pos.z - player.pos.z); view.pitch = .20; view.dist = 6.4; } view.shot = null; if (cut) view.cut = true; }
 // two shot of the bull and somebody, from the clearest side
-export function twoShot(o, h = 1.5, dist = 4.6) { const a = player.pos, b = o, mx = lerp(a.x, b.x, .60), mz = lerp(a.z, b.z, .60), base = Math.atan2(b.x - a.x, b.z - a.z); let best = null, bs = 1e9; for (const off of [1.38, -1.38, 1.65, -1.65, 1.1, -1.1, 2.0, -2.0]) for (const dd of [dist, dist * .82]) { const y = base + Math.PI + off, x = mx + Math.sin(y) * dd, z = mz + Math.cos(y) * dd; let s = Math.abs(Math.abs(off) - 1.38) * 2 + (dd < dist ? .5 : 0) + Math.abs(angDiff(y, view.yaw)) * .35; if (x < BOUND.x0 - .3 || x > BOUND.x1 + 1.5 || z < BOUND.z0 - .1 || z > BOUND.z1 + .5) s += 9; for (let k = 0; k < 7; k++) { const q = k / 8; if (!camFree(x + (mx - x) * q, 2, z + (mz - z) * q)) s += 5; if (blocked(x + (mx - x) * q, z + (mz - z) * q, 0)) s += .5; } if (s < bs) { bs = s; best = [x, z]; } } shot(best[0], (o.y || 0) + h + .62, best[1], mx, h, mz, 44); }
+// is a lamp post or a tree trunk between the lens and them (a tall phone screen stands further back)
+const post = (x, z, tx, tz) => { const k0 = innerWidth / innerHeight < .8 ? -.45 : -.05, dx = tx - x, dz = tz - z, l = dx * dx + dz * dz || 1; return solids.some(q => { if (q.r === undefined || (q.h || 0) < 4 || q.off) return false; const k = ((q.x - x) * dx + (q.z - z) * dz) / l; return k > k0 && k < .92 && Math.hypot(x + dx * k - q.x, z + dz * k - q.z) < q.r + .22; }); };
+export function twoShot(o, h = 1.5, dist = 4.6) { const a = player.pos, b = o, mx = lerp(a.x, b.x, .60), mz = lerp(a.z, b.z, .60), base = Math.atan2(b.x - a.x, b.z - a.z); let best = null, bs = 1e9; for (const off of [1.38, -1.38, 1.65, -1.65, 1.1, -1.1, 2.0, -2.0]) for (const dd of [dist, dist * .82]) { const y = base + Math.PI + off, x = mx + Math.sin(y) * dd, z = mz + Math.cos(y) * dd; let s = Math.abs(Math.abs(off) - 1.38) * 2 + (dd < dist ? .5 : 0) + Math.abs(angDiff(y, view.yaw)) * .35; if (x < BOUND.x0 - .3 || x > BOUND.x1 + 1.5 || z < BOUND.z0 - .1 || z > BOUND.z1 + .5) s += 9; for (let k = 0; k < 7; k++) { const q = k / 8; if (!camFree(x + (mx - x) * q, 2, z + (mz - z) * q)) s += 5; if (blocked(x + (mx - x) * q, z + (mz - z) * q, 0)) s += .5; } for (const w of [a, b]) if (post(x, z, w.x, w.z)) s += 2.6; if (s < bs) { bs = s; best = [x, z]; } } shot(best[0], (o.y || 0) + h + .62, best[1], mx, h, mz, 44); }
 export function face(x, z) { player.want = Math.atan2(x - player.pos.x, z - player.pos.z); }
 export const headPos = () => bull.head.getWorldPosition(V(0, 0, 0));
 export const mouthPos = () => bull.mouth.getWorldPosition(V(0, 0, 0));
