@@ -5,7 +5,7 @@ export const U = { time: { value: 0 }, focus: { value: new THREE.Vector3(0, 1, 0
 // Anything standing between the camera and the action melts away, so nothing ever blocks a view.
 const SEE_V = "varying vec3 vSeeW;\n", SEE_F = `varying vec3 vSeeW; uniform vec3 uFocus; uniform float uSee;
 float seeDither(vec2 p){ return fract(52.9829189 * fract(dot(floor(p), vec2(.06711056, .00583715)))); }
-void seeThrough(){ vec3 ab = uFocus - cameraPosition; float t = dot(vSeeW - cameraPosition, ab) / dot(ab, ab), lim = .72 + max(0., uSee - 1.) * .6;
+void seeThrough(){ vec3 ab = uFocus - cameraPosition; float t = dot(vSeeW - cameraPosition, ab) / dot(ab, ab), lim = min(.72, 1. - 1.1 / length(ab)) + max(0., uSee - 1.) * .6;
   if (uSee > .01 && t < lim && vSeeW.y > .12) { float d = length(vSeeW - (cameraPosition + ab * clamp(t, 0., 1.))); float R = mix(.50, 1.05, clamp(t, 0., 1.)) ;
     float a = smoothstep(R, R * .62, d) * smoothstep(lim, lim - .08, t) * min(1., uSee); if (a > seeDither(gl_FragCoord.xy) + .02) discard; } }
 `;

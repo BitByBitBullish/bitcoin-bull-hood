@@ -7,9 +7,11 @@ import { buildProps, P } from "./props.js";
 import { buildCast, npcs, cast } from "./cast.js";
 import { buildFx, stepFx, fx } from "./fx.js";
 import { bakeMap, touch, nearestFree, blocked, findPath } from "./world.js";
+import * as play from "./play.js";
 import { camera, player, view, bull, input, initBull, stepPlayer, stepCamera, goTo, stop, startCharge, run, face, headPos, freeCam } from "./play.js";
 import { G, $, hud, toast, stepTime, stepToast, stepTalk, stepBubbles, stepMeter, pressMeter, releaseMeter, meter, talkState, nextTalk, closeTalk, clamp, lerp, angDiff, rand, pick, bubble, earn, say, wait } from "./core.js";
 import { stepTrain, buildCrew } from "./train.js";
+import { buildShopCast } from "./shops.js";
 import * as story from "./story.js";
 import { sfx, unlock, mute, beat, pauseAll } from "./audio.js";
 
@@ -23,7 +25,7 @@ async function boot() {
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance", alpha: false }); } catch (e) { clearInterval(jt); if (qa.get("qa") === "tv") { $("loading").remove(); $("tv-back").addEventListener("click", () => story.tvBack()); $("tv-close").addEventListener("click", () => story.closeTv()); story.openTv(); return; } $("loading-joke").textContent = "This phone or browser can't show 3D. Try Safari or Chrome."; return; }
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.shadowMap.enabled = true; renderer.info.autoReset = false; const small = Math.min(screen.width, screen.height) < 700; if (qa.get("quality") === "fast") quality = 0;
   await loadFonts(); step(.05); await breathe(); bakeTextures(renderer, renderer.capabilities.maxTextureSize < 8192 ? .5 : 1); makeMaterials(); step(.08); await breathe();
-  scene = new THREE.Scene(); scene.fog = new THREE.FogExp2("#2a2636", .0080); scene.add(makeSky()); buildCity(scene, step); await breathe(); buildProps(scene, step); await breathe(); buildCast(scene); buildCrew(); step(.88); await breathe(); buildFx(scene); initBull(scene); bakeMap();
+  scene = new THREE.Scene(); scene.fog = new THREE.FogExp2("#2a2636", .0080); scene.add(makeSky()); buildCity(scene, step); await breathe(); buildProps(scene, step); await breathe(); buildCast(scene); buildShopCast(scene); buildCrew(); step(.88); await breathe(); buildFx(scene); initBull(scene); bakeMap();
   hemi = new THREE.HemisphereLight("#a8bcf4", "#6a5240", .95); scene.add(hemi); sun = new THREE.DirectionalLight("#c4d0ff", 1.55); sun.castShadow = true; const m = quality ? 2048 : 1024; sun.shadow.mapSize.set(m, m); Object.assign(sun.shadow.camera, { left: -19, right: 19, top: 19, bottom: -19, near: 4, far: 70 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .035; scene.add(sun, sun.target);
   spots = Array.from({ length: 5 }, () => { const p = new THREE.PointLight("#fff", 0, 10, 1.6); scene.add(p); return { p, l: null, k: 0 }; }); G.bullLight = new THREE.PointLight("#ffd9a0", 9, 7, 1.5); scene.add(G.bullLight);
   // photograph the finished street once, so gold, glass and wet stone reflect the real place
@@ -126,5 +128,5 @@ function tick(dt) {
 let shf = 0; function draw() { renderer.info.reset(); renderer.shadowMap.autoUpdate = false; if ((shf++ & 1) === 0 || view.cut || qa.get('qa')) renderer.shadowMap.needsUpdate = true; if (quality) post.render(scene, camera); else { renderer.setRenderTarget(null); renderer.render(scene, camera); } if (G.snap) snap(); }
 function frame(now) { requestAnimationFrame(frame); if (!ready) return; const ms = now - last; last = now; if (document.hidden) return; if ($("tv").classList.contains("show")) { tick(Math.min(.05, ms / 1000)); if ((P.sf || 0) % 6 === 0) draw(); return; } tune(ms); tick(Math.min(.05, ms / 1000)); draw(); }
 // ---------- hooks for testing, no secrets in here ----------
-window.__hood = { G, P, player, view, SPOTS, EXTRAS, npcs, cast, story, solids, hits, market, tick: (n = 1, dt = 1 / 30) => { for (let i = 0; i < n; i++) tick(dt); }, draw, camera, blocked, findPath, nearestFree, goTo, doSpot, doExtra, touchNpc, guide, meter, pressMeter, releaseMeter, talkState, nextTalk, startCharge, input, renderer: () => renderer, scene: () => scene, setQuality: (q) => { quality = q; resize(); }, isReady: () => ready, touchAt: (x, y) => { const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(x / W * 2 - 1, -(y / H) * 2 + 1), camera); return touch(rc.ray); } };
+window.__hood = { G, P, play,  player, view, SPOTS, EXTRAS, npcs, cast, story, solids, hits, market, tick: (n = 1, dt = 1 / 30) => { for (let i = 0; i < n; i++) tick(dt); }, draw, camera, blocked, findPath, nearestFree, goTo, doSpot, doExtra, touchNpc, guide, meter, pressMeter, releaseMeter, talkState, nextTalk, startCharge, input, renderer: () => renderer, scene: () => scene, setQuality: (q) => { quality = q; resize(); }, isReady: () => ready, touchAt: (x, y) => { const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(x / W * 2 - 1, -(y / H) * 2 + 1), camera); return touch(rc.ray); } };
 boot();
