@@ -48,21 +48,25 @@ Dead Coin Memorial, fire escape, and Jamie Shady Whiner.
 
 **The Cypher Punks:** a rap circle with a live beat. They drop a line, you land the last word.
 
-**A carriage to Central Park:** Miss Birdie and the Lightning pigeons (real routing, more feathers), Proof of Toys with a claw machine that only ever had 21 prizes, and the Hodltel.
+**The Trenches:** a hole in the sidewalk where people go to get rich on meme coins. Climb down and meet Private Keys, Corporal Cope, Doc Hopium and Diamond Dana, buy a coin on a made up website, watch it go up 23 times, try the SELL button, and leave in a barrel. Somebody always robs you (three different ways), and Grandma Carmela always asks you one Bitcoin question from the top of the wall. Nothing in there is real money. The coins and the website are made up. The lesson comes from real numbers: a 2025 report by Solidus Labs called about 98 out of 100 coins on the biggest meme coin website pump and dumps. That website disputes the report.
+
+**A carriage to Central Park:** the horse retired, so Jamie pulls it, and gets paid in a meme coin called HAYCOIN. Two gentlemen with cigars are always in the back. Miss Birdie and the Lightning pigeons (real routing, more feathers), Proof of Toys with a claw machine that only ever had 21 prizes, and the Hodltel.
 
 **The Up Elevator:** every floor is a price, and the doors open on what one whole Bitcoin bought at that price: a nod, 1/61 of a gumball, eleven pairs of sneakers, a month in Manhattan, a motorcycle, a small new car, a tiny house, a down payment, almost a kilo of gold. TODAY is a real floor with the live price, counted in dollar slices. The roof has the river, the bridge and the fireworks.
 
 **The block records:** in the back of Yonkers Records every jacket is a real Bitcoin block: the first one, the pizza block, all four halvings, and the three newest, live from mempool.space. Each one plays its own beat, made from the 64 characters of its fingerprint. The zeros up front are the quiet part. Then the cover wakes up and raps its own story, with the words on the screen: a grumpy old block 0, two coins arguing on block 170, a block that only gets to finish half of every line, one that's on mute. The newest ones read off their own real age, payments and tips. You can try to scratch them, and they talk back. One of them is Jamie's, and it gets rejected.
 
+**Jamie does every job:** horse, bellboy, hotel security, room service, robot driver, pigeon salesman, meme coin dev, fake customer support, lonely stranger online. Every time you catch him doing a new one it goes on his resume. They live in `src3d/jobs.js`.
+
 **The candles on the corner:** a street shrine for coins that really died, with real dates and prices: BitConnect, Luna, the Squid coin and SafeMoon, and one empty frame reserved for Bitcoin since 2009. Light a candle, or hold a moment of silence and see who tiptoes by with the rug. Down the block, one man swears XRP is only resting.
 
-**Bitcoin, one fact at a time:** finish anything and a card with one true, plain thing about Bitcoin waits at the top till you tap it. 44 places, 44 facts, each one shows once. They live in `src3d/learn.js`.
+**Bitcoin, one fact at a time:** finish anything and a card with one true, plain thing about Bitcoin waits at the top till you tap it. 45 places, 45 facts, each one shows once. They live in `src3d/learn.js`.
 
-**Jamie's hood tour:** open the map and tap Take Jamie's tour, or wait till he offers. All 44 places, one stop, one look and one line each, down the hill and right onto the pier. Or only the big ones. A new place needs a line in `src3d/tour.js` and a fact in `src3d/learn.js`.
+**Jamie's hood tour:** open the map and tap Take Jamie's tour, or wait till he offers. All 45 places, one stop, one look and one line each, down the hill and right onto the pier. Or only the big ones. The tour keeps itself up to date: any new place on the map joins the road by itself. A new place should still get its own line in `src3d/tour.js` and a fact in `src3d/learn.js`.
 
 **The Dip Pier:** walk down the hill at the west end of the avenue to the Hudson. A park, a walk along the water, a pier with the whole bridge in front of you, Mr. Rivera fishing for the dip, and a bench where the fireworks come to you. The cars take the tunnel to Jersey. Jamie's yacht sinks for good, he swims in, and he drives by in the next rental.
 
-**Timechains:** the boot shop. Pick a pair, then walk half a block without creasing them.
+**Timechains:** the boot shop. Pick a pair, then walk half a block without creasing them. The mark on the box is our own: a Merkle tree, the way a Bitcoin block packs all of its payments into one fingerprint.
 
 **Real numbers:** price, 24 hour change, difficulty, hashrate, fees and blocks on every screen come live from mempool.space. If they can't be read, the screens show no number instead of a made up one.
 

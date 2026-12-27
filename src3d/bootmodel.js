@@ -1,17 +1,16 @@
 // The TIMECHAINS boot, sculpted in code: one last, real panels, a padded collar, every stitch, eyelet and lug its own little shape.
-// Our own mark: three chain links that make a B.
+// Our own mark: a Merkle tree, the way every Bitcoin block packs all of its payments into one fingerprint.
 import * as THREE from "three";
 import { F, fit, rnd } from "./kit.js";
 const S = Math.sin, C = Math.cos, PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z), mix = (a, b, t) => a + (b - a) * t, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sm = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 
 // ---------- the mark ----------
 const marks = {};
-export function markCv(size, col, gap = .034) { // drawn once per size and colour, clear behind, links really go over and under
-  const k = size + col + gap; if (marks[k]) return marks[k]; const cv = document.createElement("canvas"), n = Math.ceil(size); cv.width = Math.ceil(n * .94); cv.height = n; const c = cv.getContext("2d"); c.translate(cv.width * .47, n / 2); c.scale(n * .97, n * .97); c.lineCap = "butt";
-  const w = .108, L = [[-.40, -.448, -.075, .448, .135], [-.237, -.288, .30, -.035, .122], [-.237, .075, .345, .325, .122]], path = (i, l) => { const q = L[i]; c.lineWidth = l; c.beginPath(); c.roundRect(q[0], q[1], q[2] - q[0], q[3] - q[1], i ? [.06, q[4], q[4], .06] : q[4]); c.stroke(); }, cut = (i) => { c.globalCompositeOperation = "destination-out"; path(i, w + gap * 2); c.globalCompositeOperation = "source-over"; }, clip = (x, i, ww, f) => { c.save(); c.beginPath(); c.rect(x, L[i][1] - w / 2 - gap, ww, w + gap * 2); c.clip(); f(); c.restore(); }; c.strokeStyle = col;
-  // each side link goes over the tall one on top and under it at the bottom, like real chain
-  path(1, w); cut(2); path(2, w); cut(0); path(0, w); for (const i of [1, 2]) { clip(-.14, i, .13, () => cut(i)); clip(-.19, i, .22, () => path(i, w)); }
-  return (marks[k] = cv);
+export function markCv(size, col) { // a Merkle tree: one block on top, two under it, four under those, and a trunk. Drawn once per size and colour
+  const k = size + col; if (marks[k]) return marks[k]; const cv = document.createElement("canvas"), n = Math.ceil(size); cv.width = Math.ceil(n * .94); cv.height = n; const c = cv.getContext("2d"); c.translate(cv.width * .47 / .94, n / 2); c.scale(n * .97, n * .97); c.fillStyle = c.strokeStyle = col; c.lineWidth = .050; c.lineJoin = "round"; c.lineCap = "butt";
+  const row = [[-.355, .225, [0]], [-.045, .185, [-.215, .215]], [.245, .165, [-.352, -.120, .120, .352]]], sq = (x, y, s) => { c.beginPath(); c.roundRect(x - s / 2, y - s / 2, s, s, s * .20); c.fill(); };
+  for (let i = 0; i < 2; i++) row[i][2].forEach((x, j) => { for (const e of [0, 1]) { const q = row[i + 1][2][j * 2 + e], m = (row[i][0] + row[i][1] / 2 + row[i + 1][0] - row[i + 1][1] / 2) / 2; c.beginPath(); c.moveTo(x, row[i][0]); c.lineTo(x, m); c.lineTo(q, m); c.lineTo(q, row[i + 1][0]); c.stroke(); } });
+  for (const [y, s, xs] of row) xs.forEach(x => sq(x, y, s)); c.beginPath(); c.roundRect(-.048, .345, .096, .130, .02); c.fill(); c.fillRect(-.030, .10, .060, .28); return (marks[k] = cv);
 }
 export const mark = (c, x, y, h, col = "#fff") => { const m = markCv(Math.max(24, Math.round(h)), col); c.drawImage(m, x - h * .47, y - h / 2, h * .94, h); };
 export function logo(c, W, H, col, y = .5, h = .7, word = "TIMECHAINS", font = F.fat) { // mark and name side by side
