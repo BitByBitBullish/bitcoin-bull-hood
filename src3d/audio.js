@@ -10,7 +10,7 @@ function init() {
 export function unlock() { try { const a = init(); if (a && a.state !== "running") a.resume(); } catch (e) { /* no sound on this device */ } }
 export function mute(m) { muted = m; if (out) out.gain.setTargetAtTime(m ? 0 : .55, ac.currentTime, .05); }
 export function pauseAll(p) { if (ac) p ? ac.suspend() : ac.resume(); }
-const ok = () => ac && ac.state === "running" && !muted;
+const ok = () => ac && ac.state === "running" && !muted; export const rig = () => ok() ? { ac, out, noise: noiseB } : null; // for scenes that bring their own band
 function tone(f, t, len, vol, type = "sine", f2 = null, dest = out) { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + len); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0004, t + len); o.connect(g); g.connect(dest); o.start(t); o.stop(t + len + .02); }
 function noise(t, len, vol, f, q = 1, type = "bandpass", f2 = null) { const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseB; s.loop = true; b.type = type; b.frequency.setValueAtTime(f, t); if (f2) b.frequency.exponentialRampToValueAtTime(f2, t + len); b.Q.value = q; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(.02, len * .2)); g.gain.exponentialRampToValueAtTime(.0004, t + len); s.connect(b); b.connect(g); g.connect(out); s.start(t, Math.random()); s.stop(t + len + .02); }
 function ambience() { // far away city: a low hush, no melody
