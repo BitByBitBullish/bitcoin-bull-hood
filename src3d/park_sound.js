@@ -1,7 +1,7 @@
 // The sounds of the park: pigeons, hooves that aren't, a saxophone, a tired hotel piano and a music box. All made on the spot.
 import { synth } from "./audio.js";
 const hz = (n) => 440 * Math.pow(2, (n - 69) / 12);
-const SN = {
+export const SN = {
   coo(s, t, v = 1) { const f = 330 + Math.random() * 70; for (const [a, l, b, c] of [[0, .16, 1, 1.10], [.20, .42, 1.06, .92], [.68, .22, .98, .90]]) { const o = s.ac.createOscillator(), g = s.ac.createGain(), l1 = s.ac.createOscillator(), lg = s.ac.createGain(); o.type = "sine"; o.frequency.setValueAtTime(f * b, t + a); o.frequency.linearRampToValueAtTime(f * c, t + a + l); l1.frequency.value = 21; lg.gain.value = .022 * v; l1.connect(lg); lg.connect(g.gain); g.gain.setValueAtTime(0, t + a); g.gain.linearRampToValueAtTime(.045 * v, t + a + .04); g.gain.linearRampToValueAtTime(0, t + a + l); o.connect(g); g.connect(s.out); o.start(t + a); l1.start(t + a); o.stop(t + a + l + .02); l1.stop(t + a + l + .02); } },
   flap(s, t, n = 5, v = 1) { for (let i = 0; i < n; i++) s.noise(t + i * .075, .06, .10 * v * (1 - i / n * .5), 700 + Math.random() * 300, .8, "bandpass", 380); },
   splat(s, t) { s.tone(300, t, .09, .20, "sine", 110); s.noise(t + .02, .20, .26, 900, .8, "lowpass", 240); s.noise(t + .05, .09, .08, 2600, 2); },
@@ -38,7 +38,7 @@ const BLUE = [[69, 1.5], [72, .5], [74, 2], [77, 1], [76, .5], [74, .5], [72, 1]
 const LOB = [[76, 1.5], [79, .5], [83, 1], [81, 1], [79, 2], [74, 1], [76, 1], [77, 1.5], [81, .5], [84, 1], [83, 1], [81, 3], [0, 1], [79, .5], [78, .5], [79, 1], [88, 1.5], [86, .5], [83, 1], [81, 1], [79, 1], [77, 1], [76, .5], [74, .5], [72, 3], [0, 2]], LC = [[48, 64, 67, 71], [45, 64, 67, 72], [50, 65, 69, 72], [43, 65, 71, 74]];
 const TOY = [[84, .5], [88, .5], [91, .5], [88, .5], [86, 1], [83, 1], [84, .5], [81, .5], [86, .5], [89, .5], [88, 2], [91, .5], [89, .5], [88, .5], [86, .5], [84, 1], [79, 1], [81, .5], [83, .5], [84, .5], [86, .5], [84, 2]], TC = [48, 55, 52, 55, 53, 57, 50, 55];
 function song(mel, beat, voice, back) { let k = 0, left = 0, b = 0, ev = []; void left; return (s, i, t, d) => { if (i === 0) { k = 0; b = 0; ev = []; } const [n, l] = mel[k++ % mel.length]; if (n) voice(s, n, t, l * beat, d); const e = b + l; for (let q = Math.ceil(b - 1e-6); q < e - 1e-6; q++) back(s, q, t + (q - b) * beat, d); b = e; return l * beat; }; }
-const TUNES = {
+export const TUNES = {
   sax: { echo: .55, play: song(BLUE, .78, (s, n, t, l, d) => sax(s, hz(n - 5), t + Math.random() * .02, l * .94, .085, d), (s, q, t, d) => { const c = CH[Math.floor(q / 4) % 4]; if (q % 4 === 0) c.slice(1).forEach((n, i) => { s.tone(hz(n - 5), t + i * .02, 2.9, .012, "triangle", null, d); }); s.tone(hz((q % 4 === 2 ? c[0] + 7 : c[0]) - 17), t, .7, q % 2 ? .035 : .075, "triangle", null, d); if (q % 2) s.noise(t, .09, .010, 6500, .7); }) },
   piano: { echo: .28, play: song(LOB, .56, (s, n, t, l, d) => keys(s, n - 5, t, Math.max(.7, l * 1.5), .075, d), (s, q, t, d) => { const c = LC[Math.floor(q / 4) % 4]; if (q % 2 === 0) keys(s, (q % 4 ? c[0] + 7 : c[0]) - 5, t, 1.1, .06, d); else c.slice(1).forEach((n, i) => keys(s, n - 5, t + i * .012, .5, .022, d)); }) },
   toys: { echo: .30, play: song(TOY, .40, (s, n, t, l, d) => box(s, n, t, .055, d), (s, q, t, d) => { box(s, TC[q % 8] + 12, t, .030, d); if (q % 2) s.noise(t, .014, .022, 4200, 4); }) }
