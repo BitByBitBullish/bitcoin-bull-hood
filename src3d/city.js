@@ -8,6 +8,7 @@ import { radarSign } from "./radar.js";
 import bootsFront from "./front_boots.js";
 import liftFront from "./front_lift.js";
 import gymFront from "./front_gym.js";
+import { hill, openWest, dip } from "./hill.js";
 
 export const solids = []; // {x,z,hx,hz,ry,h} boxes and {x,z,r,h} rounds nobody walks through
 export const lamps = [];  // places a real light can sit: {x,y,z,color,power,reach}
@@ -19,7 +20,7 @@ const lamp = (x, y, z, color, power, reach) => lamps.push({ x, y, z, color: new 
 const HDR = (c, k) => new THREE.Color(c).multiplyScalar(k);
 export const refs = {};
 export const STREET = { z0: 13.2, z1: 21.2, y: -.14, west: 16.35, east: 19.1 };
-export const groundY = (x, z) => { const q = Math.hypot(x, z); if (q < 3.75) return .24 * Math.min(1, (3.75 - q) / .25); const s = Math.min(1, Math.max(0, (z - 13.05) / .3)) * Math.min(1, Math.max(0, (21.35 - z) / .3)); return STREET.y * s; };
+export const groundY = (x, z) => { const q = Math.hypot(x, z); if (x < -47) return STREET.y - dip(x); if (q < 3.75) return .24 * Math.min(1, (3.75 - q) / .25); const s = Math.min(1, Math.max(0, (z - 13.05) / .3)) * Math.min(1, Math.max(0, (21.35 - z) / .3)); return STREET.y * s; };
 
 // ---------- sign styles ----------
 function board(b, x, y, z, w, h, o) { // solid lightbox sign, looks right from every side
@@ -101,9 +102,9 @@ export function buildCity(scene, step) {
   // ---------- ground ----------
   g.ground("cobble", -26.6, 31.5, -10.6, 10.6, 0, CB); g.ground("walk", -30, 40, -15.5, -10.6, .001, CW); g.ground("walk", -30, -26.6, -10.6, 10.6, .001, CW); g.ground("walk", 31.5, 40, -10.6, 10.6, .001, CW);
   // north sidewalk of the avenue, with two real holes for the subway stairs
-  for (const [a, b_] of [[-75, -26.75], [-22.45, 21.95], [26.25, 75]]) g.ground("walk", a, b_, 10.6, 13.2, .001, CW); for (const a of [-26.75, 21.95]) { g.ground("walk", a, a + 4.3, 10.6, 11.0, .001, CW); g.ground("walk", a, a + 4.3, 12.75, 13.2, .001, CW); }
-  g.ground("asphalt", -75, 75, 13.35, 21.05, STREET.y, AS); g.ground("walk", -75, 75, 21.2, 25, .001, CW); for (const z of [13.27, 21.13]) g.box("stone", 150, .20, .16, "#a8a49a", 0, -.095, z);
-  for (let x = -73; x < 74; x += 3.4) if (x < -2.6 || x > 5) g.box("paint", 1.7, .008, .12, "#d8b24a", x, STREET.y + .006, 17.72); for (let i = 0; i < 9; i++) g.box("paint", .42, .008, 3.9 * 1.9, "#c8c6be", -.55 + i * .82, STREET.y + .007, 17.2); for (const x of [-2.1, 7.4]) g.box("paint", .28, .008, 3.5, "#c8c6be", x, STREET.y + .007, x < 0 ? 19.3 : 15.4);
+  for (const [a, b_] of [[-47, -26.75], [-22.45, 21.95], [26.25, 75]]) g.ground("walk", a, b_, 10.6, 13.2, .001, CW); for (const a of [-26.75, 21.95]) { g.ground("walk", a, a + 4.3, 10.6, 11.0, .001, CW); g.ground("walk", a, a + 4.3, 12.75, 13.2, .001, CW); }
+  hill(g, KIT); g.ground("asphalt", -47, 75, 13.35, 21.05, STREET.y, AS); g.ground("walk", -47, 75, 21.2, 25, .001, CW); for (const z of [13.27, 21.13]) g.box("stone", 122, .20, .16, "#a8a49a", 14, -.095, z);
+  for (let x = -73 + 27.2; x < 74; x += 3.4) if (x < -2.6 || x > 5) g.box("paint", 1.7, .008, .12, "#d8b24a", x, STREET.y + .006, 17.72); for (let i = 0; i < 9; i++) g.box("paint", .42, .008, 3.9 * 1.9, "#c8c6be", -.55 + i * .82, STREET.y + .007, 17.2); for (const x of [-2.1, 7.4]) g.box("paint", .28, .008, 3.5, "#c8c6be", x, STREET.y + .007, x < 0 ? 19.3 : 15.4);
   for (const [x, z] of [[-9, 16.4], [12, 19], [-20, 18.8]]) { g.cyl("metal", .42, .42, .02, "#3a3a3e", x, STREET.y + .012, z, { n: 24 }); g.cyl("metal", .34, .34, .024, "#2c2c30", x, STREET.y + .014, z, { n: 24 }); }
   g.cyl("stone", 3.55, 3.7, .14, "#7c7a78", 0, .07, 0, { n: 48 }).cyl("stone", 3.1, 3.2, .12, "#8c8a86", 0, .18, 0, { n: 48 }); solidBox(0, 0, .80, 2.15, .9, 2.6); for (const [x, z] of [[2.9, 1.0], [1.0, 3.1], [-2.9, -.6]]) { g.cyl('metal', .12, .15, .10, '#22252a', x, .29, z).cyl('paint', .10, .10, .02, '#fff', x, .35, z, { glow: 6 }).halo(x, .5, z, 1.1, HDR('#ffd9a0', .25)); } lamp(2.6, 1.0, 2.9, '#ffdca8', 26, 6.5); lamp(-3.0, 1.0, -2.0, '#ffdca8', 20, 6);
   step(.08);
@@ -244,7 +245,7 @@ export function buildCity(scene, step) {
   for (const x of [-31, -14.6, 1.0 - 14 + 27.6, 31]) { p.cyl("wood", .10, .15, 8.6, "#6a4e38", x, 4.3, 12.85); p.box("wood", 2.2, .13, .13, "#5a4230", x, 7.9, 12.85, { ry: Math.PI / 2 }).box("wood", 1.7, .12, .12, "#5a4230", x, 7.2, 12.85, { ry: Math.PI / 2 }); solidRound(x, 12.85, .2, 8); } const px = [-31, -14.6, 14.6, 31]; refs.wires = []; for (let i = 0; i < 3; i++) for (const [dz, y] of [[-.9, 8.0], [.9, 8.0], [-.65, 7.3], [.65, 7.3]]) { const L = px[i + 1] - px[i], sag = L * .034, pts = []; for (let k = 0; k <= 10; k++) { const t = k / 10; pts.push([px[i] + L * t, y - Math.sin(t * Math.PI) * sag, 12.85 + dz]); } p.tube("paint", pts, .014, "#0c0d10", 14, 4); }
   // boring real life things that make it New York
   const hyd = (x, z) => { p.cyl("paint", .13, .15, .56, "#b8281c", x, .28, z).sph("paint", .135, "#b8281c", x, .57, z, { sy: .7 }).cyl("paint", .05, .05, .08, "#d8d8d0", x, .69, z).cyl("paint", .19, .19, .05, "#b8281c", x, .05, z); for (const s_ of [-1, 1]) p.cyl("paint", .065, .065, .12, "#d8d8d0", x + s_ * .17, .40, z, { rz: Math.PI / 2 }); p.cyl("paint", .085, .085, .12, "#d8d8d0", x, .38, z + .17, { rx: Math.PI / 2 }); solidRound(x, z, .24, .7); }; hyd(6.6, 12.62); hyd(-13.2, 21.9); hyd(-27.2, -7.6);
-  const bags = (b_, x, z, k, sd) => { const R = rnd(sd); for (let i = 0; i < k; i++) { const a = R() * 6.28, r = R() * .55; const q = new THREE.SphereGeometry(.34 + R() * .10, 16, 11), P = q.attributes.position; for (let j = 0; j < P.count; j++) { const m = 1 + Math.sin(P.getX(j) * 19 + i) * .05 + Math.sin(P.getY(j) * 23 + i) * .05 + Math.sin(P.getZ(j) * 21) * .05 + (P.getY(j) > .28 ? .25 : 0); P.setXYZ(j, P.getX(j) * m, P.getY(j) * m * .82, P.getZ(j) * m); } q.computeVertexNormals(); b_.shape("gloss", q, i % 4 === 3 ? "#dcdcd8" : "#101114", x + Math.cos(a) * r, .28 + (i > k * .6 ? .32 : 0), z + Math.sin(a) * r, { ry: a }); } solidRound(x, z, .7, .8); }; bags(p, 16.2, 23.3, 7, 4); bags(p, -15.2, 22.6, 6, 6); bags(w, -28.9, -5.6, 5, 9); bags(p, 28.6, 12.3, 5, 12);
+  const bags = (b_, x, z, k, sd) => { const R = rnd(sd); for (let i = 0; i < k; i++) { const a = R() * 6.28, r = R() * .55; const q = new THREE.SphereGeometry(.34 + R() * .10, 16, 11), P = q.attributes.position; for (let j = 0; j < P.count; j++) { const m = 1 + Math.sin(P.getX(j) * 19 + i) * .05 + Math.sin(P.getY(j) * 23 + i) * .05 + Math.sin(P.getZ(j) * 21) * .05 + (P.getY(j) > .28 ? .25 : 0); P.setXYZ(j, P.getX(j) * m, P.getY(j) * m * .82, P.getZ(j) * m); } q.computeVertexNormals(); b_.shape("gloss", q, i % 4 === 3 ? "#dcdcd8" : "#101114", x + Math.cos(a) * r, .28 + (i > k * .6 ? .32 : 0), z + Math.sin(a) * r, { ry: a }); } solidRound(x, z, .7, .8); }; bags(p, 23.0, 23.6, 6, 4); bags(p, -15.2, 22.6, 6, 6); bags(w, -28.9, -5.6, 5, 9); bags(p, 28.6, 12.3, 5, 12);
   p.at(-6.2, 0, 11.7, 0, () => { p.soft("paint", .62, 1.1, .56, .08, "#1c3f7a", 0, .72, 0).box("paint", .5, .05, .1, "#0e2448", 0, 1.08, .29); for (const s_ of [-1, 1]) p.box("metal", .06, .24, .06, "#222", s_ * .24, .1, .2).box("metal", .06, .24, .06, "#222", s_ * .24, .1, -.2); }); solidBox(-6.2, 11.7, .34, .32, 0, 1.2); for (let i = 0; i < 3; i++) { const c = ["#c8281c", "#e0a01e", "#2a6a3c"][i]; p.soft("paint", .46, .95, .42, .03, c, -4.6 + i * .56, .62, 11.75).box("glass", .36, .4, .02, "#dfeaf2", -4.6 + i * .56, .82, 11.97).box("paint", .34, .36, .01, "#f2ead8", -4.6 + i * .56, .82, 11.965); p.face(.36, .16, 200, (q, W, H) => { q.fillStyle = "#fff"; q.fillRect(0, 0, W, H); q.fillStyle = "#111"; fit(q, ["FREE NEWS", "FAKE NEWS", "NO NEWS"][i], W / 2, H * .55, W * .9, H * .8, F.fat); }, -4.6 + i * .56, .45, 11.968, { glow: .1 }); } solidBox(-4.05, 11.75, .85, .28, 0, 1);
   const bench = (x, z, ry) => { p.at(x, 0, z, ry, () => { for (let i = 0; i < 4; i++) p.box("wood", 1.7, .035, .09, "#7a5636", 0, .46, -.16 + i * .11); for (let i = 0; i < 3; i++) p.box("wood", 1.7, .09, .03, "#7a5636", 0, .60 + i * .13, -.24 - i * .03, { rx: -.2 }); for (const s_ of [-.75, .75]) p.box("metal", .05, .46, .42, "#1c2a24", s_, .23, 0).box("metal", .05, .5, .05, "#1c2a24", s_, .7, -.24, { rx: -.2 }).box("metal", .05, .04, .42, "#1c2a24", s_, .66, 0); }); solidBox(x, z, .85, .3, ry, .8); }; bench(-9.6, -5.8, .5); bench(9.8, 8.6, Math.PI + .3); bench(4.6, -8.2, 0); refs.benches = [[-9.6, -5.8, .5], [9.8, 8.6, Math.PI + .3]];
   // Cee-lo corner: low planter wall to bounce the dice off
@@ -261,7 +262,7 @@ export function buildCity(scene, step) {
   for (let i = 0; i < 20; i++) { far.push([-46 - (i % 3) * 9, -30 + i * 3.4 > 4 ? 200 : -34 + i * 4.2, 9, 18 + R() * 20]); } for (let i = 0; i < 16; i++) far.push([-46 + i * 6.6, -30 - R() * 8, 6.4, 20 + R() * 26, 8]); for (let i = 0; i < 12; i++) far.push([-60 + i * 11, 42 + R() * 6, 9.5, 19 + R() * 20, 8]); for (let i = 0; i < 6; i++) { far.push([52 + (i % 2) * 11, -26 + i * 6, 9, 17 + R() * 22, 6]); far.push([-44 - (i % 2) * 10, -24 + i * 5.6, 9, 15 + R() * 18, 6]); }
   // avenue walls going off into the distance, both ways
   for (const sd of [-1, 1]) for (let i = 0; i < 9; i++) { far.push([sd * (50 + i * 11), 29.5, 10.6, 13 + R() * 12, 8]); far.push([sd * (sd < 0 ? 43 : 47) + sd * i * 11, 5.2, 10.6, 12 + R() * 14, 9]); }
-  skyline(scene, far);
+  skyline(scene, openWest(far));
   for (const b_ of [g, n, w, s, e, p, f]) b_.build(scene); buildWindows(scene); step(.62);
   return refs;
 }

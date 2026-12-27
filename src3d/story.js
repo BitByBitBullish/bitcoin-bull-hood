@@ -143,7 +143,7 @@ export const EXTRAS = [
 
   { id: "park", label: "🐎 Carriage to Central Park", at: [12.6, 11.7], r: 2.3, face: [12.6, 14.4], fn: park },
 
-  { id: "lift", label: "🛗 The elevator", at: [15.2, 22.2], r: 2.3, face: [15.2, 26], fn: lift },
+  { id: "lift", label: "🛗 The elevator", at: [18.3, 22.7], r: 2.4, face: [15.4, 24.7], cam: [16.7, 2.05, 19.2, 16.6, 2.0, 25, 50], fn: lift },
 
   { id: "boots", label: "🥾 Timechains", at: [-18.0, 22.2], r: 2.3, face: [-18, 26], fn: boots },
   { id: "radar", label: "📡 The billboard", at: [16.6, -8.2], r: 1.4, face: [21.6, -14], cam: [23.4, 2.0, -.4, 21.7, 13.2, -14.2, 52], fn: radarLook },

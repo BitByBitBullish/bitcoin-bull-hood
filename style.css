@@ -121,6 +121,14 @@ body.rapping #hud, body.rapping #utility { opacity:0; pointer-events:none; }
 /* ===== end park ===== */
 
 /* ===== lift ===== */
+#ui-lift { position:absolute; inset:0; pointer-events:none; z-index:8; }
+#lift-go { position:absolute; left:50%; bottom:calc(18px + var(--b)); transform:translateX(-50%); display:none; width:min(calc(100vw - 32px - var(--l) - var(--r)),380px); min-height:84px; padding:10px 20px; border:0; border-radius:26px; overflow:hidden; background:#7a3d06; color:#fff; font-size:28px; line-height:1.05; box-shadow:0 0 0 3px #ffcf6a, 0 10px 30px rgba(0,0,0,.55); pointer-events:auto; touch-action:none; user-select:none; -webkit-user-select:none; }
+#lift-go.show { display:block; } #lift-go i { position:absolute; left:0; top:0; bottom:0; width:0; background:var(--o); } #lift-go span { position:relative; text-shadow:0 2px 6px rgba(0,0,0,.55); }
+#lift-go.good { box-shadow:0 0 0 4px #fff, 0 0 34px rgba(80,255,140,.8); transform:translateX(-50%) scale(1.05); } #lift-go.good i { width:100% !important; background:#1f9a46; }
+#lift-go.bad { box-shadow:0 0 0 4px #fff, 0 0 34px rgba(255,60,40,.8); } #lift-go.bad i { background:#c81e14; } #lift-go.bad.on i { background:#e06a10; }
+#lift-lens { position:absolute; inset:0; background:#04060e; overflow:hidden; } #lift-lens canvas { position:absolute; left:50%; top:37%; width:min(86vw,62vh); height:min(86vw,62vh); transform:translate(-50%,-50%); border-radius:50%; box-shadow:0 0 0 10px #6a4a1c, 0 0 0 14px #ffcf6a, 0 0 0 30px #1a120a; }
+#lift-lens.see { background:radial-gradient(circle at 50% 38%, transparent 0 min(42vw,31vh), #6a4a1c calc(min(42vw,31vh) + 1px) calc(min(42vw,31vh) + 10px), #ffcf6a calc(min(42vw,31vh) + 11px) calc(min(42vw,31vh) + 14px), #04060e calc(min(42vw,31vh) + 15px)); }
+@media (max-height:480px) { #lift-go { left:auto; right:calc(14px + var(--r)); transform:none; width:min(38vw,300px); min-height:72px; font-size:23px; } #lift-go.good { transform:scale(1.05); } }
 
 /* ===== end lift ===== */
 
