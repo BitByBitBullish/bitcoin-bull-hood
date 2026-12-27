@@ -9,7 +9,7 @@ import { see } from "./gfx.js";
 import { F, drawBitcoin, fit, geo, thing, Batch, matFor } from "./kit.js";
 import { lanes } from "./tow.js";
 import { fx } from "./fx.js";
-import { sfx, synth } from "./audio.js";
+import { sfx, soundKit as synth } from "./audio.js";
 import { snd, music, SN, TUNES } from "./park_sound.js";
 import { mood, EXTRA_OF, jamieRest, party } from "./story.js";
 import { Y, PATHS, buildPark3D, stepSet, refsP, hgt } from "./park_set.js";

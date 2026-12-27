@@ -52,4 +52,4 @@ let mzT = null; export function muzak(on) {
 }
 
 // for scenes that bring their own instruments: null while the sound is off
-export const synth = () => (ok() ? { ac, out, tone, noise, noiseB } : null);
+export const soundKit = () => (ok() ? { ac, out, tone, noise, noiseB } : null);

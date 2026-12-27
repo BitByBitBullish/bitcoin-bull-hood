@@ -1,5 +1,5 @@
 // The sounds of the park: pigeons, hooves that aren't, a saxophone, a tired hotel piano and a music box. All made on the spot.
-import { synth } from "./audio.js";
+import { soundKit as synth } from "./audio.js";
 const hz = (n) => 440 * Math.pow(2, (n - 69) / 12);
 export const SN = {
   coo(s, t, v = 1) { const f = 330 + Math.random() * 70; for (const [a, l, b, c] of [[0, .16, 1, 1.10], [.20, .42, 1.06, .92], [.68, .22, .98, .90]]) { const o = s.ac.createOscillator(), g = s.ac.createGain(), l1 = s.ac.createOscillator(), lg = s.ac.createGain(); o.type = "sine"; o.frequency.setValueAtTime(f * b, t + a); o.frequency.linearRampToValueAtTime(f * c, t + a + l); l1.frequency.value = 21; lg.gain.value = .022 * v; l1.connect(lg); lg.connect(g.gain); g.gain.setValueAtTime(0, t + a); g.gain.linearRampToValueAtTime(.045 * v, t + a + .04); g.gain.linearRampToValueAtTime(0, t + a + l); o.connect(g); g.connect(s.out); o.start(t + a); l1.start(t + a); o.stop(t + a + l + .02); l1.stop(t + a + l + .02); } },
