@@ -77,7 +77,7 @@ export function stepCypher(dt, t) {
   for (let i = vis.length - 1; i >= 0; i--) if (b * 4 >= vis[i][0]) { vis[i][1](); vis.splice(i, 1); } bullRap(dt, b); if (ui.r) paint(b);
 }
 // up close in the circle they get every point they have, from across the plaza a lighter copy does it
-export function light(list) { const n = list.find(q => !q.med); if (n) { n.full = n.p.mesh.geometry; n.med = lowGeo(n.full, .024); n.hi = n.med; if (n.p.mesh.geometry === n.full) n.p.mesh.geometry = n.med; } }
+export function light(list) { const n = list.find(q => !q.med); if (n) { n.full = n.p.mesh.geometry; n.med = lowGeo(n.full, .024); n.hi = n.med; if (n.p.mesh.geometry === n.full) n.p.mesh.geometry = n.med; const u = n.update; n.update = (...a) => { u.apply(n, a); if (!Q.on && n.pos.distanceTo(a[3]) > 8) n.p.mesh.castShadow = false; }; } }
 const sharp = (on) => crew.forEach(n => { if (!n.med) return; n.hi = on ? n.full : n.med; n.p.mesh.geometry = n.hi; });
 const HANG = ["Yo. YO. Who brought the bull?", "B-t-t-tss. B-t-t-tss.", "Somebody spit something!", "Circle's open. Speak or verify.", "Rhyme or keep walking, baby.", "That beat's got six confirmations."];
 const cur = {}; function bullRap(dt, b) { // microphone in one hand, the other one does the talking
