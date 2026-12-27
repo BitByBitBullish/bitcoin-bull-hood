@@ -11,7 +11,7 @@ export const P = {};
 const V = (x, y, z) => new THREE.Vector3(x, y, z), std = (o) => see(new THREE.MeshStandardMaterial(o), null, "p" + JSON.stringify(o).length);
 export function screen(w, h, res, glow = 1.2) { // a little live canvas screen
   const cv = document.createElement("canvas"); cv.width = Math.round(w * res); cv.height = Math.round(h * res); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), see(new THREE.MeshStandardMaterial({ color: "#000", roughness: .25, emissive: "#fff", emissiveMap: t, emissiveIntensity: glow }), null, "scr")); m.userData = { cv, c: cv.getContext("2d"), t }; return m;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), see(new THREE.MeshStandardMaterial({ color: "#000", roughness: .8, emissive: "#fff", emissiveMap: t, emissiveIntensity: glow }), null, "scr")); m.userData = { cv, c: cv.getContext("2d"), t }; return m;
 }
 const label = (text, bg = "#fff", fg = "#111", font = F.fat) => (c, W, H) => { c.fillStyle = bg; c.fillRect(0, 0, W, H); c.fillStyle = fg; fit(c, text, W / 2, H * .55, W * .9, H * .8, font); };
 const fans = [];

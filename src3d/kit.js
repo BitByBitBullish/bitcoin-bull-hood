@@ -47,7 +47,7 @@ export function makeMaterials() {
   M.cobble.envMapIntensity = 1.5; M.asphalt.envMapIntensity = 2.0; M.walk.envMapIntensity = 1.2; M.tile.envMapIntensity = .6;
   const S = (o) => new THREE.MeshStandardMaterial({ vertexColors: true, ...o });
   M.paint = see(S({ roughness: .58, metalness: 0 }), glowPatch, "g"); M.gloss = see(S({ roughness: .22, metalness: .05 }), glowPatch, "g"); M.metal = see(S({ roughness: .38, metalness: .85 }), glowPatch, "g"); M.chrome = see(S({ roughness: .12, metalness: 1 }), glowPatch, "g");
-  M.glass = see(S({ roughness: .04, metalness: .1, transparent: true, opacity: .16, depthWrite: false, envMapIntensity: 2.2 }), null, "gl");
+  M.glass = see(S({ roughness: .04, metalness: .1, transparent: true, opacity: .10, depthWrite: false, envMapIntensity: 1.3 }), null, "gl");
   M.halo = new THREE.MeshBasicMaterial({ map: haloTex(), vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
   M.shade = new THREE.MeshBasicMaterial({ map: haloTex(), color: 0, transparent: true, opacity: .62, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
 }
