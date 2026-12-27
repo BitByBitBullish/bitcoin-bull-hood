@@ -22,6 +22,8 @@ export function driveOn(c) {
   const o = c.o, q = carPose(c, c.s); c.yaw = q.yaw; o.position.x = q.x; o.position.z = q.z; if (q.x > -47) { if (c.tilt) { c.tilt = false; o.rotation.set(0, c.dir < 0 ? PI : 0, 0); } o.position.y = -.14; return; }
   c.tilt = true; o.position.y = -dip(q.x) - .14 * clamp((q.z - 10.4) / 2.9, 0, 1); up.set(-steep(q.x), 1, 0).normalize(); fw.set(C(q.yaw), 0, -S(q.yaw)); fw.addScaledVector(up, -fw.dot(up)).normalize(); sd.crossVectors(fw, up); o.quaternion.setFromRotationMatrix(M4.makeBasis(fw, up, sd));
 }
+// lay any car on the hill, whichever way it points
+export function lay(o, yaw) { up.set(-steep(o.position.x), 1, 0).normalize(); fw.set(C(yaw), 0, -S(yaw)); fw.addScaledVector(up, -fw.dot(up)).normalize(); sd.crossVectors(fw, up); o.quaternion.setFromRotationMatrix(M4.makeBasis(fw, up, sd)); }
 export function tunnel(g, strip, { board, T, TT, HDR, lamp }) {
   const { x0, x1, top } = TUN, m = (x0 + x1) / 2, w = x1 - x0, back = -7, L = 10.3 - back; strip("asphalt", back, 13.4, .012, "#33343a", x1, x0); const lane = (z) => g.box("paint", .10, .01, 1.5, "#d8b24a", m, .02 - dip(m), z); for (let z = 8.5; z > back; z -= 3) lane(z);
   for (const x of [x0 - .15, x1 + .15]) g.box("tile", .3, 8.4, L, "#e4ddc8", x, top - 4.1, 10.3 - L / 2, { glow: .10 }).box("paint", .32, .22, L, "#f7931a", x, -dip(x) + 1.5, 10.3 - L / 2, { glow: .5 }); g.box("stone", w + .8, .28, L, "#3a3c42", m, top - .12, 10.3 - L / 2, { glow: .05 }).box("paint", w, 8, .2, "#040508", m, top - 4, back);

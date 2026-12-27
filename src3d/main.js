@@ -27,6 +27,7 @@ import * as parkM from "./park.js";
 import * as liftM from "./lift.js";
 import * as bootsM from "./boots.js";
 import * as riverM from "./river.js";
+import * as tourM from "./tour.js";
 import { carPose, driveOn, buildPier } from "./pier.js";
 import { buildBlimp, stepBlimp } from "./blimp.js";
 import { chain, take, startChain, since, facts } from "./chain.js";
@@ -171,5 +172,5 @@ export async function leave() {
 let shf = 0; function draw() { renderer.info.reset(); renderer.shadowMap.autoUpdate = false; if ((shf++ & 1) === 0 || view.cut || qa.get('qa')) renderer.shadowMap.needsUpdate = true; if (quality) post.render(scene, camera); else { renderer.setRenderTarget(null); renderer.render(scene, camera); } if (G.snap) snap(); }
 function frame(now) { requestAnimationFrame(frame); if (!ready) return; const ms = now - last; last = now; if (document.hidden || G.skip) return; if ($("tv").classList.contains("show")) { tick(Math.min(.05, ms / 1000)); if ((P.sf || 0) % 6 === 0) draw(); return; } tune(ms); tick(Math.min(.05, ms / 1000)); draw(); }
 // ---------- hooks for testing, no secrets in here ----------
-window.__hood = { leave, openMap, closeMap, tame, groundY, THREE, SAY: SAYLOR, mods: { parade: paradeM, drop: dropM, fight: fightM, cypher: cypherM, park: parkM, lift: liftM, boots: bootsM, river: riverM }, G, P, play, chain, take,  player, view, SPOTS, EXTRAS, npcs, cast, story, solids, hits, market, tick: (n = 1, dt = 1 / 30) => { for (let i = 0; i < n; i++) tick(dt); }, draw, camera, blocked, findPath, nearestFree, goTo, doSpot, doExtra, touchNpc, guide, meter, pressMeter, releaseMeter, talkState, nextTalk, startCharge, input, renderer: () => renderer, scene: () => scene, setQuality: (q) => { quality = q; resize(); }, isReady: () => ready, touchAt: (x, y) => { const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(x / W * 2 - 1, -(y / H) * 2 + 1), camera); return touch(rc.ray); } };
+window.__hood = { leave, run, openMap, closeMap, tame, groundY, THREE, SAY: SAYLOR, mods: { parade: paradeM, drop: dropM, fight: fightM, cypher: cypherM, park: parkM, lift: liftM, boots: bootsM, river: riverM, tour: tourM }, G, P, play, chain, take,  player, view, SPOTS, EXTRAS, npcs, cast, story, solids, hits, market, tick: (n = 1, dt = 1 / 30) => { for (let i = 0; i < n; i++) tick(dt); }, draw, camera, blocked, findPath, nearestFree, goTo, doSpot, doExtra, touchNpc, guide, meter, pressMeter, releaseMeter, talkState, nextTalk, startCharge, input, renderer: () => renderer, scene: () => scene, setQuality: (q) => { quality = q; resize(); }, isReady: () => ready, touchAt: (x, y) => { const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(x / W * 2 - 1, -(y / H) * 2 + 1), camera); return touch(rc.ray); } };
 boot();

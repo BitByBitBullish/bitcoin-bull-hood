@@ -217,7 +217,7 @@ function shell(kind, ci, z, y, size = 1, up = .95) { // a spark climbs, then it 
 }
 // Pulls into view, fires for this many seconds, sails off. Runs by itself, so it comes back to you right away. Calling it again just makes the show longer.
 export async function barge(secs = 8) { if (!built) return; const lead = show.st === "off" || show.st === "out" ? 2.0 : 0; show.till = Math.max(show.till, G.T + lead + secs); show.fin = false; if (show.st === "off") { show.z = -72; show.st = "in"; show.next = G.T + lead; show.n = 0; } else if (show.st === "out") { show.st = "in"; show.next = G.T + .6; } }
-export const yachtQa = yt;
+export const yachtQa = yt, yachtUp = () => yt.st !== "swim" && yt.st !== "gone";
 export const showOn = () => show.st === "in";
 function stepShow(dt, t) {
   for (const f of FL) if (f.k > 0) { f.k = Math.max(0, f.k - dt / f.life); f.p.w = f.k * f.k; } const u = uni.uFl.value.set(0, 0, 0); for (const f of FL) u.addScaledVector(f.c, f.p.w * .5); for (let i = pops.length - 1; i >= 0; i--) if (G.T >= pops[i].at) pops.splice(i, 1)[0].f(); for (let i = bangs.length - 1; i >= 0; i--) if (G.T >= bangs[i].at) { const b = bangs.splice(i, 1)[0]; sfx("fwk", b.v, b.c); }
