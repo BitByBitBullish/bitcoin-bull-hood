@@ -128,10 +128,10 @@ export const EXTRAS = [
   { id: "sauce", label: "🍅 Grandma's sauce", at: [-24.6, 5.0], r: 1.9, face: [-30, 5.7], fn: grandmaUp },
   { id: "timecab", label: "🚕 The time cab", at: [-12.9, 11.4], r: 2.5, face: [-10.7, 12.4], cam: [-8.3, 2.0, 9.7, -11.8, 1.5, 12.5, 50], fn: timecab },
   { id: "hydrant", label: "💦 The open hydrant", at: [-22.6, -5.2], r: 2.2, face: [-25.4, -7.8], cam: [-19.4, 2.2, -8.9, -24.7, 1.1, -6.9, 52], fn: hydrant },
-  { id: "dutch", label: "🪢 Double dutch", at: [-20.4, .9], r: 2.3, face: [-18.6, -1.6], cam: [-23.0, 2.1, 2.2, -18.9, 1.4, -1.5, 52], fn: dutch },
+  { id: "dutch", label: "🪢 Double dutch", at: [-20.4, .9], r: 2.3, face: [-18.6, -1.6], cam: [-23.4, 2.1, -.2, -18.4, 1.45, -1.6, 50], fn: dutch },
   { id: "domino", label: "👴 Dominoes", at: [-24.0, -4.0], r: 1.9, face: [-25.6, -4.7], cam: [-22.2, 2.2, -6.5, -25.5, 1.0, -4.6, 50], fn: domino },
-  { id: "icecream", label: "🍦 Soft Fork ice cream", at: [-14.4, -1.5], r: 2.1, face: [-12.1, -1.9], cam: [-16.4, 2.05, .9, -12.7, 2.15, -2.5, 56], fn: icecream },
-  { id: "saylor", label: "📺 The Saylor shop", at: [-1.5, 22.3], r: 3.0, face: [-1.6, 26], cam: [-6.4, 1.9, 19.3, -1.3, 2.35, 24.6, 52], fn: saylor },
+  { id: "icecream", label: "🍦 Soft Fork ice cream", at: [-14.4, -1.5], r: 2.1, face: [-12.1, -1.9], cam: [-16.4, 2.1, -4.7, -12.6, 2.05, -1.75, 50], fn: icecream },
+  { id: "saylor", label: "📺 The Saylor shop", at: [-1.5, 22.3], r: 3.0, face: [-1.6, 26], cam: [-5.9, 1.95, 20.5, -2.0, 1.85, 23.9, 50], fn: saylor },
   { id: "barber", label: "💈 Fades by Sal", at: [-24.2, 22.3], r: 3.2, face: [-24.4, 26], cam: [-28.2, 2.0, 20.5, -24.8, 1.8, 24.4, 50], fn: barber },
   { id: "parade", label: "🥁 Halving Day Parade", at: [-2.0, 11.6], r: 2.3, face: [-2, 15], fn: parade },
 
