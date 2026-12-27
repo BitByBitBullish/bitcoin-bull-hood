@@ -107,3 +107,5 @@ body.talking #controls, body.photo #controls, body.photo #hud, body.photo #utili
 @media (min-width:700px) and (max-height:620px) { .pk-top { top:calc(8px + var(--t)); padding:5px 16px 6px; max-width:46vw; } .pk-top b { font-size:19px; } .pk-top span { font-size:14px; } .pk-out { min-height:52px; } }
 @media (min-width:701px) and (min-height:621px) { .pk-top { top:calc(14px + var(--t)); } }
 @media (prefers-reduced-motion: reduce) { .pk-node.can i, .pk-node.nope { animation:none; } }
+.pk-note { position:absolute; left:50%; top:calc(118px + var(--t)); transform:translateX(-50%); width:max-content; max-width:min(92vw,440px); padding:9px 18px; border-radius:14px; background:rgba(10,12,22,.86); color:#fff; font-size:18px; line-height:1.2; text-align:center; text-wrap:balance; pointer-events:none; z-index:11; }
+@media (min-width:700px) { .pk-note { top:calc(16px + var(--t)); } }
