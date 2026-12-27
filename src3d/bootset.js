@@ -13,7 +13,7 @@ export const O = [-430, 0, -70]; // a quiet lot on ground level, so everything i
 export const at = (x, y, z) => V(O[0] + x, O[1] + y, O[2] + z);
 export const R = { on: false }; // group, wall, stage, pair, box, banner, ma
 ANIM.tcsoup = (p, g, t) => { ANIM.sit(p, g, t); const q = Math.max(0, S(t * 1.6)); g[9] = .06; g[10] = .80; g[11] = .28; g[12] = -.04; g[13] = .80 + q * .19; g[14] = .30 - q * .06; g[7] = .22 - q * .12; g[6] = 0; g[23] = g[24] = .7; };
-ANIM.tcshock = (p, g, t) => { ANIM.idle(p, g, t); g[9] = .13; g[10] = 1.60; g[11] = .16; g[12] = -.13; g[13] = 1.60; g[14] = .16; g[23] = g[24] = 1.5; g[7] = -.10; g[6] = 0; g[3] = -.06; };
+ANIM.tcshock = (p, g, t) => { ANIM.idle(p, g, t); g[9] = .150; g[10] = 1.735 + S(t * 9) * .006; g[11] = .02; g[12] = -.150; g[13] = 1.735 - S(t * 9) * .006; g[14] = .02; g[23] = g[24] = 1.7; g[7] = -.10; g[6] = 0; g[3] = -.06; };
 ANIM.tcpile = (p, g, t) => { ANIM.sitfloor(p, g, t); const q = S(t * 5); g[3] = .10; g[9] = .10; g[10] = .56; g[11] = .32; g[12] = -.03 + q * .07; g[13] = .70; g[14] = .36 + q * .04; g[7] = .35; g[6] = 0; g[23] = g[24] = .8; };
 ANIM.tcfaint = (p, g, t) => { ANIM.idle(p, g, 0); g[9] = .10; g[10] = 1.72; g[11] = .15; g[23] = 1.7; g[12] = -.46; g[13] = 1.12; g[14] = -.02; g[24] = 1; g[7] = -.30; g[8] = .18; g[6] = 0; g[3] = -.10; };
 const NX = 19, NY = 25, BW = .468, BH = .182, BD = .34, WZ = -3.62;
