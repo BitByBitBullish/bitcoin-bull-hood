@@ -136,9 +136,9 @@ export const EXTRAS = [
 
   { id: "drop", label: "🎆 The Bitcoin drop", at: [6.2, -7.4], r: 2.3, face: [0, -13], fn: drop },
 
-  { id: "fight", label: "🥊 Fight night: Bull vs Bear", at: [32.4, 22.2], r: 2.3, face: [33.4, 26], fn: fight },
+  { id: "fight", label: "🥊 Fight night: Bull vs Bear", at: [32.4, 22.2], r: 2.3, face: [32.4, 26], cam: [29.4, 1.95, 20.2, 32.1, 1.75, 24.2, 50], fn: fight },
 
-  { id: "cypher", label: "🎤 The Cypher Punks", at: [10.6, -4.8], r: 2.3, face: [13, -6.6], fn: cypher },
+  { id: "cypher", label: "🎤 The Cypher Punks", at: [14.4, -6.2], r: 2.6, face: [16.4, -1.6], cam: [16.2, 1.8, -1.85, 12.9, .94, -6.0, 42], fn: cypher },
 
   { id: "park", label: "🐎 Carriage to Central Park", at: [12.6, 11.7], r: 2.3, face: [12.6, 14.4], fn: park },
 
