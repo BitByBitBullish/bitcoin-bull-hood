@@ -50,3 +50,6 @@ let mzT = null; export function muzak(on) {
   if (mzT) { clearInterval(mzT); mzT = null; } if (!on || !ac) return; let next = ac.currentTime + .1, n = 0; const sp = 60 / 112 / 2, CH = [[48, 64, 67, 71, 74], [45, 64, 67, 72, 76], [50, 65, 69, 72, 76], [43, 62, 65, 71, 76]], TU = [76, 0, 79, 0, 0, 74, 0, 71, 72, 0, 0, 76, 0, 0, 0, 0, 77, 0, 76, 0, 0, 72, 0, 69, 71, 0, 74, 0, 67, 0, 0, 0], hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
   mzT = setInterval(() => { if (!ok()) { next = ac.currentTime + .1; return; } while (next < ac.currentTime + .25) { const s = n % 8, c = CH[(n >> 3) % 4], t = next; if (s === 0 || s === 3 || s === 6) tone(hz(c[0] - (s === 3 ? 0 : 0) + (s === 6 ? 7 : 0)), t, .42, .085, "triangle"); if (s === 1 || s === 4 || s === 7) for (let i = 1; i < 5; i++) tone(hz(c[i]), t, .24, .016, "sine"); const m = TU[n % 32]; if (m) { tone(hz(m), t, .55, .045, "sine"); tone(hz(m) * 4, t, .10, .010, "sine"); } noise(t, .03, s % 2 ? .012 : .022, 7600, 1, "highpass"); next += sp; n++; } }, 70);
 }
+
+// for scenes that bring their own instruments: null while the sound is off
+export const synth = () => (ok() ? { ac, out, tone, noise, noiseB } : null);

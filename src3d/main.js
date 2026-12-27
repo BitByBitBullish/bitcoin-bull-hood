@@ -51,7 +51,7 @@ function hello() { setTimeout(() => { toast(matchMedia("(hover:hover)").matches 
 function resize() {
   W = innerWidth; H = innerHeight; if (!renderer) return; const dpr = Math.min(devicePixelRatio || 1, quality === 2 ? 2 : quality === 1 ? 1.5 : 1.15) * scale; renderer.setPixelRatio(1); const w = Math.round(W * dpr), h = Math.round(H * dpr); renderer.setSize(w, h, false); if (post && quality) post.size(w, h, 4); renderer.toneMapping = quality ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.2;
 }
-const place = (l, x, z) => { const q = 38 / 2048 * 4; x = Math.round(x / q) * q; z = Math.round(z / q) * q; l.target.position.set(x, 0, z); l.position.set(x + 13, 30, z + 17); };
+const place = (l, x, z) => { const q = 38 / 2048 * 4; x = Math.round(x / q) * q; z = Math.round(z / q) * q; const y = G.sunY || 0; l.target.position.set(x, y, z); l.position.set(x + 13, y + 30, z + 17); };
 // ---------- lights follow the action: the five closest lamps are the real ones ----------
 function stepLights(dt) {
   const f = view.shot ? view.shot.t : player.pos, fy = view.shot ? f.y : 2.2, all = lamps.map(l => [l, Math.hypot(l.x - f.x, l.z - f.z, (Math.abs(l.y - fy) > 5 ? l.y - fy : 0) * 1.5)]).sort((a, b) => a[1] - b[1]).slice(0, spots.length).map(a => a[0]);
