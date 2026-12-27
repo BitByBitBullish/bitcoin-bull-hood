@@ -13,6 +13,7 @@ import { fx } from "./fx.js";
 import { sfx, au } from "./audio.js";
 import { mood, EXTRA_OF } from "./story.js";
 import { chain, usd } from "./chain.js";
+import { light } from "./cypher.js";
 const V = (x, y, z) => new THREE.Vector3(x, y, z), S = Math.sin, C = Math.cos, PI = Math.PI, BB = "Bitcoin Bull", BR = "The Bear", CG = "Coach Gus", LL = "Loud Leonard", FF = "Fair Fran", JN = "Jamie Shady Whiner", KK = "Quiet Keith", DD = "Delivery Dan";
 const FL = Y + RH, BZ = .98, EZ = -1.02, BS = .80, U = .088, n0 = (n) => Math.round(n).toLocaleString("en-US");
 // everything about the fight right now. T is fight time, which slows down and stops for a moment on big hits
@@ -27,7 +28,7 @@ export function buildFight(sc) {
   N("line1", "First in line", { head: "head_lean", skin: "#e2ad86", hair: null, hat: "hat_beanie", hatC: "#c8281c", glasses: 1, top: "top_puffer", topC: "#c8a02a", pantC: "#26344f" }, 34.0, 23.80, 1.75 + PI, "scroll", ["I been in this line since the last halving."]); N("line2", "Second in line", { head: "head_fem", skin: "#7d4c2e", hair: "hair_afro", top: "top_coat", topC: "#7a2438", shirt: "#f2efe6", pantC: "#1c1d22" }, 34.75, 23.70, 1.4 + PI, "hips", ["I came for the gym. They said maybe Monday."]);
   door = lamps[lamps.push({ x: 32.55, y: 2.0, z: 23.9, color: new THREE.Color("#ffb45a"), power: 15, reach: 6 }) - 1]; hit("fight", 32.55, 1.3, 24.5, 1.0, 1.4, .5);
 }
-let stT = 0, stL = 0; function stepStreet(dt, t) { const p = player.pos; if (p.y < -20 || Math.hypot(p.x - 32.5, p.z - 23) > 26) return; if (Math.random() < dt * 5) fx.smoke(V(32.2 + Math.random() * .7, .25 + Math.random() * 1.2, 24.35), "#ffcf98", 1, .34, .75, 2.2); door.power = 14 + S(t * 13) * .7 + S(t * 31) * .5; if (!G.busy && t > stT && Math.hypot(p.x - 32.5, p.z - 23) < 8) { stT = t + 7; const L = [["keith", "No."], ["line1", "Is this the line for the fight or the line for the line?"], ["keith", "Wait."], ["line2", "I can hear the bell! Somebody's winning!"], ["keith", "Monday."]][stL++ % 5]; cast[L[0]].bub(L[1]); } }
+let stT = 0, stL = 0; function stepStreet(dt, t) { const p = player.pos; if (p.y < -20 || Math.hypot(p.x - 32.5, p.z - 23) > 26) return; light(["keith", "line1", "line2"].map(i => cast[i])); if (Math.random() < dt * 5) fx.smoke(V(32.2 + Math.random() * .7, .25 + Math.random() * 1.2, 24.35), "#ffcf98", 1, .34, .75, 2.2); door.power = 14 + S(t * 13) * .7 + S(t * 31) * .5; if (!G.busy && t > stT && Math.hypot(p.x - 32.5, p.z - 23) < 8) { stT = t + 7; const L = [["keith", "No."], ["line1", "Is this the line for the fight or the line for the line?"], ["keith", "Wait."], ["line2", "I can hear the bell! Somebody's winning!"], ["keith", "Monday."]][stL++ % 5]; cast[L[0]].bub(L[1]); } }
 // ---------- dress him, build him, light him ----------
 function build() {
   set = new THREE.Group(); set.position.y = Y; set.visible = false; scene.add(set); buildBasement(set); B = buildFighter(cast.bear.look); set.add(B.root); B.root.rotation.order = "YXZ";
