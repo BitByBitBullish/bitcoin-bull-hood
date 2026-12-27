@@ -23,11 +23,12 @@ export function drawBitcoin(c, x, y, r, face = "#f7931a", glyph = "#ffffff") {
 const SHEET = 2048; export const sheets = [];
 function newSheet() { const cv = document.createElement("canvas"); cv.width = cv.height = SHEET; const c = cv.getContext("2d"); c.fillStyle = "#000"; c.fillRect(0, 0, SHEET, SHEET); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; sheets.push({ cv, c, t, x: 0, y: 0, row: 0, mat: null }); return sheets[sheets.length - 1]; }
 export function slot(w, h, draw) {
-  w = Math.round(w); h = Math.round(h); let s = sheets.find(q => (q.x + w <= SHEET && q.y + h <= SHEET) || (q.y + q.row + h <= SHEET));
+  w = Math.round(w); h = Math.round(h); let s = sheets.find(q => !q.sealed && ((q.x + w <= SHEET && q.y + h <= SHEET) || (q.y + q.row + h <= SHEET)));
   if (!s) s = newSheet(); if (s.x + w > SHEET) { s.x = 0; s.y += s.row; s.row = 0; }
-  const c = s.c, x = s.x, y = s.y; c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.translate(x, y); draw(c, w, h); c.restore(); s.x += w + 2; s.row = Math.max(s.row, h + 2);
+  const c = s.c, x = s.x, y = s.y; c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.translate(x, y); draw(c, w, h); c.restore(); s.x += w + 2; s.row = Math.max(s.row, h + 2); s.t.needsUpdate = true;
   const e = .75; return { sheet: s, u0: (x + e) / SHEET, u1: (x + w - e) / SHEET, v0: 1 - (y + h - e) / SHEET, v1: 1 - (y + e) / SHEET };
 }
+export const sealSheets = () => sheets.forEach(s => { s.sealed = true; }); // sets built after start up get sheets of their own
 export function fit(c, text, x, y, maxW, size, font, weight = "") { c.textAlign = "center"; c.textBaseline = "middle"; do { c.font = `${weight} ${size}px ${font}`; size -= 2; } while (size > 10 && c.measureText(text).width > maxW); c.fillText(text, x, y); return size; }
 export function neonText(c, text, x, y, maxW, size, col, font = F.neon) {
   c.save(); c.fillStyle = col; c.shadowColor = col; c.shadowBlur = size * .55; const s = fit(c, text, x, y, maxW, size, font); c.shadowBlur = size * .22; c.font = `${s + 2}px ${font}`; c.fillText(text, x, y); c.shadowBlur = 0; c.fillStyle = "rgba(255,255,255,.78)"; c.fillText(text, x, y); c.restore();

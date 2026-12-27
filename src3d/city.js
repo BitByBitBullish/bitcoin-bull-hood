@@ -4,6 +4,9 @@ import { Batch, M, F, fit, neonText, drawBitcoin, geo, thing, rnd, slot, sheets,
 import { addWindow, buildWindows, skyline } from "./windows.js";
 import { staticGeo } from "./models.js";
 import { U, see } from "./gfx.js";
+import bootsFront from "./front_boots.js";
+import liftFront from "./front_lift.js";
+import gymFront from "./front_gym.js";
 
 export const solids = []; // {x,z,hx,hz,ry,h} boxes and {x,z,r,h} rounds nobody walks through
 export const lamps = [];  // places a real light can sit: {x,y,z,color,power,reach}
@@ -28,6 +31,7 @@ const TT = (...f) => (c, W, H) => f.forEach(q => q(c, W, H));
 const NEON = (text, col, size = .6, y = .5, font) => (c, W, H) => neonText(c, text, W / 2, H * y, W * .9, H * size, col, font);
 function neonSign(b, x, y, z, w, h, text, col, r = {}) { b.face(w, h, r.px || 130, (c, W, H) => { c.fillStyle = "#000"; c.fillRect(0, 0, W, H); (r.draw || NEON(text, col, r.size || .62))(c, W, H); }, x, y, z, { ry: r.ry || 0, glow: r.glow ?? 2.2 }); }
 
+export const KIT = { board, T, TT, NEON, neonSign, tenement, shopFront, closedShop, fireEscape, HDR, lamp };
 // ---------- a New York building ----------
 const BR = ["#8c4a3a", "#7a3b30", "#94604a", "#6e4038", "#a06a4c", "#5e3a36", "#8a5446"];
 export function tenement(b, o) { // local: front face at z 0 looking +z, x centred
@@ -209,7 +213,7 @@ export function buildCity(scene, step) {
   }); solidBox(-26.2, S0 + 2.35, 4.5, 2.35, 0, 14); solidBox(-25.95, S0 - .72, .62, .40, 0, 1); lamp(-26.2, 2.7, S0 - 1.3, "#e8f0ff", 28, 10); hit("barber", -26.2, 2.1, S0 + .4, 4.3, 2.2, 1.2);
   const row = [[-45, 9.5, 16, "#7a4a3c", 21, "SUDS & SATS LAUNDROMAT", { bg: "#1a5a7a", sub: "WE ONLY WASH CLOTHES" }], [-35.4, 9.2, 12, "#8a6448", 22, "TONY'S TAX PREP + DENTAL", { bg: "#3a3f2a", sub: "ONE CHAIR, NO WAITING" }], [-18.0, 7.2, 14.5, "#94684e", 24, "MATTRESS KING", { bg: "#c89a1a", fg: "#1a1208", sub: "GOING OUT OF BUSINESS SINCE 1994" }],
     [6.6, 8.2, 13.6, "#80584a", 26, null, {}], [15.2, 8.8, 18.4, "#8c5040", 27, "NO CREDIT NO PROBLEM", { bg: "#2a5a34", sub: "ACTUALLY, BIG PROBLEM", tag: "21 MILLION", tagC: "#f7931a" }], [24.4, 9.2, 12.4, "#6e4a40", 28, "PSYCHIC, SHE KNEW", { bg: "#4a2a7a", sub: "TEN YEARS TOO LATE TO BUY" }], [33.8, 9.2, 16, "#87523e", 29, "GYM? MAYBE MONDAY", { bg: "#1c1c22", fg: "#ff5a3a" }], [43.4, 9.6, 14, "#7c4636", 30, "LUCKY 21 NAILS", { bg: "#a03a6a", sub: "NOT FINANCIAL ADVICE" }]];
-  for (const [x, ww, h, col, seed, name, o] of row) { sAt(x, () => { tenement(s, { w: ww, h, col, seed, tower: seed % 3 === 0, trim: seed % 2 ? "#b8ab94" : "#a8a090", cornice: ["#4a3a30", "#2f4238", "#5a2c24"][seed % 3] }); if (name) closedShop(s, ww, name, o); if (seed % 4 === 1) fireEscape(s, ww * .18, 7.45, 3.8, 3, 3.15); if (seed === 26) { s.box("stone", ww, .5, .2, "#8a8074", 0, .25, .04); const post = (px, py, r, bg, fg, a, q) => s.face(1.0, 1.4, 120, (c, W, H) => { c.fillStyle = bg; c.fillRect(0, 0, W, H); c.fillStyle = fg; fit(c, a, W / 2, H * .3, W * .88, H * .24, F.fat); fit(c, q, W / 2, H * .62, W * .88, H * .16, F.ui); drawBitcoin(c, W / 2, H * .84, H * .09); }, px, py, .02, { rz: r, glow: .12 }); post(-3.1, 2.3, .04, "#e0c040", "#1a1208", "FIGHT", "BULL VS BEAR"); post(-2.0, 2.4, -.03, "#c83a2a", "#fff", "LOST DOG", "ANSWERS TO DOGE"); post(3.2, 2.3, .02, "#2a4a8a", "#fff", "MISSING", "MY SEED PHRASE"); } }); solidBox(x, S0 + 2.4, ww / 2, 2.4, 0, h); }
+  for (const [x, ww, h, col, seed, name, o] of row) { const own = { 24: bootsFront, 27: liftFront, 29: gymFront }[seed]; if (own) { sAt(x, () => own(s, KIT)); solidBox(x, S0 + 2.4, ww / 2, 2.4, 0, h); continue; } sAt(x, () => { tenement(s, { w: ww, h, col, seed, tower: seed % 3 === 0, trim: seed % 2 ? "#b8ab94" : "#a8a090", cornice: ["#4a3a30", "#2f4238", "#5a2c24"][seed % 3] }); if (name) closedShop(s, ww, name, o); if (seed % 4 === 1) fireEscape(s, ww * .18, 7.45, 3.8, 3, 3.15); if (seed === 26) { s.box("stone", ww, .5, .2, "#8a8074", 0, .25, .04); const post = (px, py, r, bg, fg, a, q) => s.face(1.0, 1.4, 120, (c, W, H) => { c.fillStyle = bg; c.fillRect(0, 0, W, H); c.fillStyle = fg; fit(c, a, W / 2, H * .3, W * .88, H * .24, F.fat); fit(c, q, W / 2, H * .62, W * .88, H * .16, F.ui); drawBitcoin(c, W / 2, H * .84, H * .09); }, px, py, .02, { rz: r, glow: .12 }); post(-3.1, 2.3, .04, "#e0c040", "#1a1208", "FIGHT", "BULL VS BEAR"); post(-2.0, 2.4, -.03, "#c83a2a", "#fff", "LOST DOG", "ANSWERS TO DOGE"); post(3.2, 2.3, .02, "#2a4a8a", "#fff", "MISSING", "MY SEED PHRASE"); } }); solidBox(x, S0 + 2.4, ww / 2, 2.4, 0, h); }
   // ---------- east side, behind the court ----------
   const eAt = (z, fn) => e.at(37.2, 0, z, -Math.PI / 2, fn);
   eAt(-3.6, () => { tenement(e, { w: 8, h: 15, col: "#7a4a3e", seed: 31 }); closedShop(e, 8, "BAGELS (SOLD OUT)", { bg: "#c8a04a", fg: "#2a1a0a", sub: "COME BACK AT 4 AM" }); }); eAt(4.8, () => { tenement(e, { w: 8.6, h: 11, col: "#93614a", seed: 32 }); closedShop(e, 8.6, "UNCLE VINNY'S STORAGE", { bg: "#2a2d33", sub: "DON'T OPEN UNIT 6", tag: "BULL SZN", tagC: "#ff4a7a" }); }); solidBox(39.5, .8, 2.3, 8.6, 0, 14); solidBox(39.5, 10.2, 2.3, 1.6, 0, 14);
