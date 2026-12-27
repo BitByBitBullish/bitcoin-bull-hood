@@ -1,6 +1,6 @@
 // Small shared helpers for the trip to the park: a way out of everything, a walk cycle, and time that is real time.
 import * as THREE from "three";
-import { G, $, say, ask, wait, tween, talkState, nextTalk, meter, pressMeter, releaseMeter } from "./core.js";
+import { G, $, say, ask, wait, tween, talkState, nextTalk, toLive, meter, pressMeter, releaseMeter } from "./core.js";
 import { player, bull } from "./play.js";
 import { sfx } from "./audio.js";
 export class Leave extends Error {}
@@ -16,7 +16,7 @@ export function wayOut(text) {
   X.out = false; X.wake = null; note(null); if (btn) { btn.remove(); btn = null; removeEventListener("keydown", esc, true); } document.body.classList.toggle("pkout", !!text); if (!text) return; btn = el("button", "pk-out", text); btn.addEventListener("click", () => { sfx("pop"); leaveNow(); }); addEventListener("keydown", esc, true);
 }
 const esc = (e) => { if (e.key === "Escape") { e.preventDefault(); leaveNow(); } };
-export function leaveNow() { if (X.out) return; X.out = true; if (btn) btn.style.display = "none"; if (talkState.open) { if (talkState.pick) { const l = document.querySelectorAll("#talk-choices button"); talkState.lock = false; if (l.length) l[l.length - 1].click(); } else { nextTalk(); nextTalk(); } } if (meter.on) { pressMeter(); releaseMeter(); } if (X.wake) { const w = X.wake; X.wake = null; w(); } }
+export function leaveNow() { if (X.out) return; X.out = true; if (btn) btn.style.display = "none"; toLive(); if (talkState.open) { if (talkState.pick) { const l = document.querySelectorAll("#talk-choices button"); talkState.lock = false; if (l.length) l[l.length - 1].click(); } else { nextTalk(); nextTalk(); } } if (meter.on) { pressMeter(); releaseMeter(); } if (X.wake) { const w = X.wake; X.wake = null; w(); } }
 // the bull on foot in places where the street's own walking map does not reach
 export async function stroll(x, z, sp = 3.2, stop = .05) { const r = player.ride; X.gait = sp; await frames(20, (dt) => { const dx = x - r.pos.x, dz = z - r.pos.z, d = Math.hypot(dx, dz); if (d < stop) return true; const s = Math.min(d, sp * dt); r.pos.x += dx / d * s; r.pos.z += dz / d * s; r.pos.y = X.floor(r.pos.x, r.pos.z); const a = Math.atan2(dx, dz); r.ry += Math.atan2(Math.sin(a - r.ry), Math.cos(a - r.ry)) * Math.min(1, dt * 9); }); X.gait = 0; }
 export function turnTo(x, z, secs = .3) { const r = player.ride, a = Math.atan2(x - r.pos.x, z - r.pos.z), a0 = r.ry, d = Math.atan2(Math.sin(a - a0), Math.cos(a - a0)); return tween(secs, k => { r.ry = a0 + d * k; }); }

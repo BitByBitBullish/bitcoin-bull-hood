@@ -18,6 +18,7 @@ money, no wallet, no trading, nothing to buy. Jamie Shady Whiner is not a broker
 | Walk, the other way | Push the circle | Drag the circle |
 | Go somewhere far | Map button, tap a place | Map button, click a place |
 | Get out of anything | The X | The X, or Esc |
+| Read the last line again | Back | Back, or the left arrow |
 | Do the thing | Tap a shop, a person or a car, or the orange button | Click it, or E |
 | Look around | Drag | Drag |
 | Zoom | Pinch | Mouse wheel |
