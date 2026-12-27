@@ -1,13 +1,13 @@
 // Who is who on the block, where they stand, and what they say.
 import * as THREE from "three";
-import { Person, randomLook } from "./people.js";
+import { Person, randomLook, lowGeo } from "./people.js";
 import { Batch, thing, F, fit, geo, drawBitcoin } from "./kit.js";
 import { groundY, hits } from "./city.js";
 import { G, pick, rand, bubble, clamp, angDiff } from "./core.js";
 import { P } from "./props.js";
 import { sfx } from "./audio.js";
 
-export const cast = {}, npcs = [];
+export const cast = {}, npcs = []; let lodT = -1;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export class Npc {
   constructor(id, name, look, x, z, ry, anim, lines = [], opt = {}) {
@@ -27,7 +27,7 @@ export class Npc {
       const dx = o.position.x - player.x, dz = o.position.z - player.z, d = Math.hypot(dx, dz); if (d < .95 && d > .01 && !G.busy) { o.position.x += dx / d * dt * 1.6; o.position.z += dz / d * dt * 1.6; } else if (!this.hold) { o.position.x += (this.home.x - o.position.x) * dt * .8; o.position.z += (this.home.z - o.position.z) * dt * .8; } }
     if (this.party && G.T < this.party && this.st === "home") p.anim = this.pa; else if (this.party) { this.party = 0; if (this.st === "home") p.anim = this.home.anim; }
     const near = o.position.distanceTo(camPos), look = o.position.distanceTo(player); p.lookAt = !this.opt.noLook && look < 5.5 && !["phone", "scroll", "wall", "cook", "tumble", "sitfloor"].includes(p.anim) ? player : null;
-    const s = this.sph || (this.sph = new THREE.Sphere()); s.center.copy(o.position).y += 1; s.radius = 1.6; const vis = frustum.intersectsSphere(s); this.vis = vis; p.mesh.castShadow = near < 14; if ((vis || near < 5) && (near < 16 || ((this.fr = (this.fr | 0) + 1) % 2 === 0))) p.update(near < 16 ? dt : dt * 2, t); else if (this.st !== "home") p.update(dt, t);
+    const s = this.sph || (this.sph = new THREE.Sphere()); s.center.copy(o.position).y += 1; s.radius = 1.6; const vis = frustum.intersectsSphere(s); this.vis = vis; p.mesh.castShadow = near < 14; { const m = p.mesh; if (!this.hi) this.hi = m.geometry; if (vis && near > 18.5 && !this.lo && lodT !== G.T) { lodT = G.T; this.lo = lowGeo(this.hi); } if (this.lo) { if (near > 18.5) m.geometry = this.lo; else if (near < 17) m.geometry = this.hi; } } if ((vis || near < 5) && (near < 16 || ((this.fr = (this.fr | 0) + 1) % 2 === 0))) p.update(near < 16 ? dt : dt * 2, t); else if (this.st !== "home") p.update(dt, t);
   }
 }
 const phone = () => thing(b => { b.soft("gloss", .078, .155, .010, .004, "#101216", 0, 0, 0).box("paint", .070, .142, .002, "#bcd8ff", 0, 0, -.006, { glow: .9 }).cyl("gloss", .008, .008, .004, "#334", .022, .06, .006, { rx: Math.PI / 2, n: 10 }); });

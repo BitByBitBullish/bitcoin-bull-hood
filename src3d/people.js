@@ -97,6 +97,13 @@ class Builder {
     return g;
   }
 }
+// far away people share the same points but draw about a quarter of the triangles
+export function lowGeo(g, cell = .046) {
+  const p = g.attributes.position, c = g.attributes.color, b = g.attributes.skinIndex, I = g.index.array, rep = new Uint32Array(p.count), seen = new Map(), q = (v) => Math.floor(v / cell) + 60;
+  for (let i = 0; i < p.count; i++) { const k = ((q(p.getX(i)) * 128 + q(p.getY(i))) * 128 + q(p.getZ(i))) * 256 + (b.getX(i) & 31) * 8 + (Math.floor((c.getX(i) + c.getY(i) * 1.7 + c.getZ(i) * 2.9) * 3.2) & 7), r = seen.get(k); if (r === undefined) { seen.set(k, i); rep[i] = i; } else rep[i] = r; }
+  const out = []; for (let i = 0; i < I.length; i += 3) { const x = rep[I[i]], y = rep[I[i + 1]], z = rep[I[i + 2]]; if (x !== y && y !== z && x !== z) out.push(x, y, z); }
+  const l = new THREE.BufferGeometry(); for (const n in g.attributes) l.setAttribute(n, g.attributes[n]); l.setIndex(out); l.boundingSphere = g.boundingSphere; l.boundingBox = g.boundingBox; return l;
+}
 const mixc = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 function facePaint(look) {

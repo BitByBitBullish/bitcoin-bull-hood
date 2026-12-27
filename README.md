@@ -42,9 +42,9 @@ The bronze bull is an original sculpture made for this hood.
 ## Privacy
 
 No accounts, no cookies, no storage, no tracking, nothing collected. The page loads its own files and
-nothing else. The one exception is the record store window: if you open it, the artists' official music
-videos load in YouTube's own player, and YouTube's rules apply there. Your Ooga Booga Land account and
-game state are never read or changed.
+nothing else. The one exception is the two TVs, in the
+record store and the Saylor Shop: if you open one, the videos load in YouTube's own player, and YouTube's
+rules apply there. Your Ooga Booga Land account and game state are never read or changed.
 
 ## Run it yourself
 
