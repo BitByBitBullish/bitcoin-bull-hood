@@ -149,7 +149,7 @@ export const EXTRAS = [
   { id: "uber", get label() { return P.towed ? "👮 Officer Merkle" : "🚕 Jamie's Uber-ish"; }, at: [5.0, 11.4], r: 2.4, face: [3.4, 12.9], cam: [.5, 1.95, 13.35, 4.6, 1.35, 12.0, 50], fn: uber },
 ];
 // still being built: they stay off the street until they are done
-for (const id of ["parade", "drop", "fight", "cypher", "park", "lift", "boots"]) { const i = EXTRAS.findIndex(e => e.id === id); if (i >= 0) EXTRAS.splice(i, 1); }
+for (const id of ["parade", "drop", "park", "lift", "boots"]) { const i = EXTRAS.findIndex(e => e.id === id); if (i >= 0) EXTRAS.splice(i, 1); }
 export function doExtra(e) { if (G.busy) return; goTo(e.at[0], e.at[1], () => run(e.id, async () => { face(...e.face); if (e.cam) shot(...e.cam); else twoShot({ x: e.face[0], z: e.face[1], y: 0 }); await wait(.4); await e.fn(); }), e.face); }
 // ---------- scenes ----------
 async function bodega() {
