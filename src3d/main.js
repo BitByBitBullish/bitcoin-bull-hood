@@ -11,7 +11,7 @@ import * as play from "./play.js";
 import { camera, player, view, bull, input, initBull, stepPlayer, stepCamera, goTo, stop, startCharge, run, face, headPos, freeCam } from "./play.js";
 import { G, $, hud, toast, stepTime, stepToast, stepTalk, stepBubbles, stepMeter, pressMeter, releaseMeter, meter, talkState, nextTalk, closeTalk, clamp, lerp, angDiff, rand, pick, bubble, earn, say, wait } from "./core.js";
 import { stepTrain, buildCrew } from "./train.js";
-import { buildShopCast } from "./shops.js";
+import { buildShopCast, SAYLOR } from "./shops.js";
 import { buildTow, stepTow } from "./tow.js";
 import { buildBlock, stepBlock } from "./block.js";
 import { buildTaxi, stepTaxi } from "./taxi.js";
@@ -143,5 +143,5 @@ function tick(dt) {
 let shf = 0; function draw() { renderer.info.reset(); renderer.shadowMap.autoUpdate = false; if ((shf++ & 1) === 0 || view.cut || qa.get('qa')) renderer.shadowMap.needsUpdate = true; if (quality) post.render(scene, camera); else { renderer.setRenderTarget(null); renderer.render(scene, camera); } if (G.snap) snap(); }
 function frame(now) { requestAnimationFrame(frame); if (!ready) return; const ms = now - last; last = now; if (document.hidden) return; if ($("tv").classList.contains("show")) { tick(Math.min(.05, ms / 1000)); if ((P.sf || 0) % 6 === 0) draw(); return; } tune(ms); tick(Math.min(.05, ms / 1000)); draw(); }
 // ---------- hooks for testing, no secrets in here ----------
-window.__hood = { mods: { parade: paradeM, drop: dropM, fight: fightM, cypher: cypherM, park: parkM, lift: liftM, boots: bootsM, river: riverM }, G, P, play, chain, take,  player, view, SPOTS, EXTRAS, npcs, cast, story, solids, hits, market, tick: (n = 1, dt = 1 / 30) => { for (let i = 0; i < n; i++) tick(dt); }, draw, camera, blocked, findPath, nearestFree, goTo, doSpot, doExtra, touchNpc, guide, meter, pressMeter, releaseMeter, talkState, nextTalk, startCharge, input, renderer: () => renderer, scene: () => scene, setQuality: (q) => { quality = q; resize(); }, isReady: () => ready, touchAt: (x, y) => { const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(x / W * 2 - 1, -(y / H) * 2 + 1), camera); return touch(rc.ray); } };
+window.__hood = { SAY: SAYLOR, mods: { parade: paradeM, drop: dropM, fight: fightM, cypher: cypherM, park: parkM, lift: liftM, boots: bootsM, river: riverM }, G, P, play, chain, take,  player, view, SPOTS, EXTRAS, npcs, cast, story, solids, hits, market, tick: (n = 1, dt = 1 / 30) => { for (let i = 0; i < n; i++) tick(dt); }, draw, camera, blocked, findPath, nearestFree, goTo, doSpot, doExtra, touchNpc, guide, meter, pressMeter, releaseMeter, talkState, nextTalk, startCharge, input, renderer: () => renderer, scene: () => scene, setQuality: (q) => { quality = q; resize(); }, isReady: () => ready, touchAt: (x, y) => { const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(x / W * 2 - 1, -(y / H) * 2 + 1), camera); return touch(rc.ray); } };
 boot();
