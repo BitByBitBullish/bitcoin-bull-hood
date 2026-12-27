@@ -140,7 +140,7 @@ body.rapping #hud, body.rapping #utility { opacity:0; pointer-events:none; }
 .bw-time { flex:none; min-width:34px; text-align:right; font-size:25px; line-height:1; font-variant-numeric:tabular-nums; } .bw-time.hot { color:#ff7a5a; }
 .bw-btn { position:absolute; z-index:13; left:50%; bottom:calc(26px + var(--b)); transform:translateX(-50%); min-width:min(78vw,330px); min-height:72px; padding:12px 26px; border:0; border-radius:999px; background:var(--o); color:var(--ink); font-size:26px; line-height:1.1; white-space:nowrap; box-shadow:0 8px 26px rgba(0,0,0,.5); touch-action:none; user-select:none; -webkit-user-select:none; } .bw-btn.on { background:#fbf4e2; transform:translateX(-50%) scale(.96); }
 @media (orientation:portrait) { .bw-top { top:auto; bottom:calc(112px + var(--b)); width:calc(100vw - 28px); } }
-@media (max-height:480px) { .bw-top { top:calc(10px + var(--t)); width:min(44vw,400px); } .bw-btn { min-height:56px; font-size:21px; bottom:calc(12px + var(--b)); } }
+@media (max-height:480px) { .bw-top { top:calc(8px + var(--t)); left:56.5%; width:min(38vw,325px); gap:8px; padding:6px 10px; } .bw-btn { min-height:56px; font-size:21px; bottom:calc(12px + var(--b)); } }
 @media (min-width:900px) and (min-height:481px) and (orientation:landscape) { .bw-top { top:calc(14px + var(--t)); } }
 /* ===== end boots ===== */
 
