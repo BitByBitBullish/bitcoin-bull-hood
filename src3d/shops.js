@@ -18,10 +18,10 @@ export function buildShopCast(scene) {
   N("papo", "Papo", { head: "head_wide", skin: "#c98f66", hair: "hair_crop", stubble: .8, top: "top_hoodie", topC: "#1c4ab0", chain: 1, pantC: "#26344f" }, -27.35, 26.5, PI + .9, "talk", ["I been next for two hours."], { fixed: true });
 }
 // ---------- the Saylor shop ----------
-export const SAYLOR = [["The Song", "fEXw-LU18Ww"], ["21 Ways", "reVebuAf_Cs"], ["The Big One", "mC43pZkpTec"]];
+export const SAYLOR = [["Best moments", "fUFnLPblsBg"], ["We call them poor, the song", "B5if2hthPCs"], ["How many chairs?", "qjjNgW4bZm8"], ["Forever, Laura", "zTPoRDrtc0s"], ["No second best", "wIhTGB3wqV0"], ["We call them poor, the interview", "zT6Lj2JdYd8"]];
 let been = 0;
 export async function saylor() {
-  const L = "Laser Larry"; if (!been++) { await say(L, "Welcome to the only store on this block with one product."); await say(BB, "What else you got?"); await say(L, "There is no else."); await say(L, "See that shelf? That's for second best. Been empty since 2009. I dust it every morning."); await say(L, "But the TVs work. The real Michael Saylor, real videos. One of them is a SONG. Go ahead, tap one.", true); }
+  const L = "Laser Larry"; if (!been++) { await say(L, "Welcome to the only store on this block with one product."); await say(BB, "What else you got?"); await say(L, "There is no else."); await say(L, "See that shelf? That's for second best. Been empty since 2009. I dust it every morning."); await say(L, "But the TVs work. The real Michael Saylor, all the famous ones. Two of them are SONGS. Tap a picture.", true); }
   else await say(L, pick(["Back for the product? It's still the same product.", "Jamie came in asking for something cheaper. I pointed at the shelf.", "A guy offered me gold for it. I said, sir, look where you're standing.", "Somebody asked if we do returns. Nobody returns it. They just ask for more."]), true);
   player.pose = "arms"; openTv(SAYLOR, "Real videos, played by YouTube. Not financial advice."); await until(() => !$("tv").classList.contains("show"), 1e9); player.pose = null; await say(L, pick(["Now it's stuck in your head till the next halving. You're welcome.", "Watch it again tomorrow. It's the same tomorrow. That's the whole point.", "Tell your friends. Tell your enemies. Don't tell Jamie, he'll make a coin about it."]), true);
 }
