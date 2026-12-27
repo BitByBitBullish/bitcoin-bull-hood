@@ -52,7 +52,7 @@ Dead Coin Memorial, fire escape, and Jamie Shady Whiner.
 
 **The Up Elevator:** every floor is a price, and the doors open on what one whole Bitcoin bought at that price: a nod, 1/61 of a gumball, eleven pairs of sneakers, a month in Manhattan, a motorcycle, a small new car, a tiny house, a down payment, almost a kilo of gold. TODAY is a real floor with the live price, counted in dollar slices. The roof has the river, the bridge and the fireworks.
 
-**The block records:** in the back of Yonkers Records every jacket is a real Bitcoin block: the first one, the pizza block, all four halvings, and the three newest, live from mempool.space. Each one plays its own beat, made from the 64 characters of its fingerprint. The zeros up front are the quiet part. You can try to scratch them. One of them is Jamie's, and it gets rejected.
+**The block records:** in the back of Yonkers Records every jacket is a real Bitcoin block: the first one, the pizza block, all four halvings, and the three newest, live from mempool.space. Each one plays its own beat, made from the 64 characters of its fingerprint. The zeros up front are the quiet part. Then the cover wakes up and raps its own story, with the words on the screen: a grumpy old block 0, two coins arguing on block 170, a block that only gets to finish half of every line, one that's on mute. The newest ones read off their own real age, payments and tips. You can try to scratch them, and they talk back. One of them is Jamie's, and it gets rejected.
 
 **The candles on the corner:** a street shrine for coins that really died, with real dates and prices: BitConnect, Luna, the Squid coin and SafeMoon, and one empty frame reserved for Bitcoin since 2009. Light a candle, or hold a moment of silence and see who tiptoes by with the rug. Down the block, one man swears XRP is only resting.
 
@@ -78,6 +78,9 @@ two other places and that is all:
 - **mempool.space**, to hear when somebody finds a real Bitcoin block, to read the newest blocks, and to read the price, difficulty, hashrate and
   fees. It only listens. Nothing about you is sent beyond what any web request carries.
 - **YouTube**, only if you open the TV in the record store or the Saylor Shop. Then YouTube's rules apply there.
+
+The records talk with the voices already on your phone or computer. Only voices that work on the device itself are used, so no words are
+sent anywhere. No voice on your device, or the sound is off? The words still show up on the screen.
 
 The Bitcoin Radar billboard can open that app's own page in a new tab, only if you tap it and then say yes.
 

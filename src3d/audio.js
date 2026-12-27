@@ -9,6 +9,7 @@ function init() {
 }
 export function unlock() { try { const a = init(); if (a && a.state !== "running") a.resume(); } catch (e) { /* no sound on this device */ } }
 let hushed = false; export function quiet(q) { hushed = q; if (out) out.gain.setTargetAtTime(q || muted ? 0 : .55, ac.currentTime, .05); }
+export const isMuted = () => muted;
 export function mute(m) { muted = m; if (out) out.gain.setTargetAtTime(m ? 0 : .55, ac.currentTime, .05); }
 export function pauseAll(p) { if (ac) p ? ac.suspend() : ac.resume(); }
 const ok = () => ac && ac.state === "running" && !muted; export const rig = () => ok() ? { ac, out, noise: noiseB } : null; // for scenes that bring their own band

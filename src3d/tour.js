@@ -19,7 +19,7 @@ const SAY = {
   banana: "Banana cart. Right next to a slippery road. Genius or villain?", shell: "Shell game. It's legal here. I think.", ceelo: "Dice. I lose there every night. I call it research.",
   parade: "The Halving Day Parade. Half the band quits every lap.", timecab: "My OTHER car. That one does time travel. Same rate.",
   subwayW: "21 St. The train only comes when there's a real block. Bring a sandwich.",
-  records: "Yonkers Records. Great music. They play it AT me.", boombox: "That boombox starts a block party. I was asked to leave the last one.", sauce: "Grandma Carmela, up in the window. She hit me with a slipper from there. Didn't miss.",
+  records: "Yonkers Records. The records TALK in there. One of them told me to get a job.", boombox: "That boombox starts a block party. I was asked to leave the last one.", sauce: "Grandma Carmela, up in the window. She hit me with a slipper from there. Didn't miss.",
   mining: "Bitcoin mining store. I asked for a discount. They turned the fans on me.", heaters: "Miners blowing hot air. I slept there twice. Best Christmas I ever had.",
   domino: "Dominoes. Don't touch the table. Don't LOOK at the table.", hydrant: "The open hydrant. That's my shower. Tuesdays.", dutch: "Double dutch. I tried it once. They had to cut me out.",
   fireescape: "The fire escape. My old penthouse.", bodega: "AK's bodega. Tell him Jamie sent you. He'll charge you extra. We have history.",
