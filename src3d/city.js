@@ -7,6 +7,7 @@ import { U, see } from "./gfx.js";
 import bootsFront from "./front_boots.js";
 import liftFront from "./front_lift.js";
 import gymFront from "./front_gym.js";
+import { hill, openWest, dip } from "./hill.js";
 
 export const solids = []; // {x,z,hx,hz,ry,h} boxes and {x,z,r,h} rounds nobody walks through
 export const lamps = [];  // places a real light can sit: {x,y,z,color,power,reach}
@@ -18,7 +19,7 @@ const lamp = (x, y, z, color, power, reach) => lamps.push({ x, y, z, color: new 
 const HDR = (c, k) => new THREE.Color(c).multiplyScalar(k);
 export const refs = {};
 export const STREET = { z0: 13.2, z1: 21.2, y: -.14, west: 16.35, east: 19.1 };
-export const groundY = (x, z) => { const q = Math.hypot(x, z); if (q < 3.75) return .24 * Math.min(1, (3.75 - q) / .25); const s = Math.min(1, Math.max(0, (z - 13.05) / .3)) * Math.min(1, Math.max(0, (21.35 - z) / .3)); return STREET.y * s; };
+export const groundY = (x, z) => { const q = Math.hypot(x, z); if (x < -47) return STREET.y - dip(x); if (q < 3.75) return .24 * Math.min(1, (3.75 - q) / .25); const s = Math.min(1, Math.max(0, (z - 13.05) / .3)) * Math.min(1, Math.max(0, (21.35 - z) / .3)); return STREET.y * s; };
 
 // ---------- sign styles ----------
 function board(b, x, y, z, w, h, o) { // solid lightbox sign, looks right from every side
@@ -100,9 +101,9 @@ export function buildCity(scene, step) {
   // ---------- ground ----------
   g.ground("cobble", -26.6, 31.5, -10.6, 10.6, 0, CB); g.ground("walk", -30, 40, -15.5, -10.6, .001, CW); g.ground("walk", -30, -26.6, -10.6, 10.6, .001, CW); g.ground("walk", 31.5, 40, -10.6, 10.6, .001, CW);
   // north sidewalk of the avenue, with two real holes for the subway stairs
-  for (const [a, b_] of [[-75, -26.75], [-22.45, 21.95], [26.25, 75]]) g.ground("walk", a, b_, 10.6, 13.2, .001, CW); for (const a of [-26.75, 21.95]) { g.ground("walk", a, a + 4.3, 10.6, 11.0, .001, CW); g.ground("walk", a, a + 4.3, 12.75, 13.2, .001, CW); }
-  g.ground("asphalt", -75, 75, 13.35, 21.05, STREET.y, AS); g.ground("walk", -75, 75, 21.2, 25, .001, CW); for (const z of [13.27, 21.13]) g.box("stone", 150, .20, .16, "#a8a49a", 0, -.095, z);
-  for (let x = -73; x < 74; x += 3.4) if (x < -2.6 || x > 5) g.box("paint", 1.7, .008, .12, "#d8b24a", x, STREET.y + .006, 17.72); for (let i = 0; i < 9; i++) g.box("paint", .42, .008, 3.9 * 1.9, "#c8c6be", -.55 + i * .82, STREET.y + .007, 17.2); for (const x of [-2.1, 7.4]) g.box("paint", .28, .008, 3.5, "#c8c6be", x, STREET.y + .007, x < 0 ? 19.3 : 15.4);
+  for (const [a, b_] of [[-47, -26.75], [-22.45, 21.95], [26.25, 75]]) g.ground("walk", a, b_, 10.6, 13.2, .001, CW); for (const a of [-26.75, 21.95]) { g.ground("walk", a, a + 4.3, 10.6, 11.0, .001, CW); g.ground("walk", a, a + 4.3, 12.75, 13.2, .001, CW); }
+  hill(g, KIT); g.ground("asphalt", -47, 75, 13.35, 21.05, STREET.y, AS); g.ground("walk", -47, 75, 21.2, 25, .001, CW); for (const z of [13.27, 21.13]) g.box("stone", 122, .20, .16, "#a8a49a", 14, -.095, z);
+  for (let x = -73 + 27.2; x < 74; x += 3.4) if (x < -2.6 || x > 5) g.box("paint", 1.7, .008, .12, "#d8b24a", x, STREET.y + .006, 17.72); for (let i = 0; i < 9; i++) g.box("paint", .42, .008, 3.9 * 1.9, "#c8c6be", -.55 + i * .82, STREET.y + .007, 17.2); for (const x of [-2.1, 7.4]) g.box("paint", .28, .008, 3.5, "#c8c6be", x, STREET.y + .007, x < 0 ? 19.3 : 15.4);
   for (const [x, z] of [[-9, 16.4], [12, 19], [-20, 18.8]]) { g.cyl("metal", .42, .42, .02, "#3a3a3e", x, STREET.y + .012, z, { n: 24 }); g.cyl("metal", .34, .34, .024, "#2c2c30", x, STREET.y + .014, z, { n: 24 }); }
   g.cyl("stone", 3.55, 3.7, .14, "#7c7a78", 0, .07, 0, { n: 48 }).cyl("stone", 3.1, 3.2, .12, "#8c8a86", 0, .18, 0, { n: 48 }); solidBox(0, 0, .80, 2.15, .9, 2.6); for (const [x, z] of [[2.9, 1.0], [1.0, 3.1], [-2.9, -.6]]) { g.cyl('metal', .12, .15, .10, '#22252a', x, .29, z).cyl('paint', .10, .10, .02, '#fff', x, .35, z, { glow: 6 }).halo(x, .5, z, 1.1, HDR('#ffd9a0', .25)); } lamp(2.6, 1.0, 2.9, '#ffdca8', 26, 6.5); lamp(-3.0, 1.0, -2.0, '#ffdca8', 20, 6);
   step(.08);
@@ -259,7 +260,7 @@ export function buildCity(scene, step) {
   for (let i = 0; i < 20; i++) { far.push([-46 - (i % 3) * 9, -30 + i * 3.4 > 4 ? 200 : -34 + i * 4.2, 9, 18 + R() * 20]); } for (let i = 0; i < 16; i++) far.push([-46 + i * 6.6, -30 - R() * 8, 6.4, 20 + R() * 26, 8]); for (let i = 0; i < 12; i++) far.push([-60 + i * 11, 42 + R() * 6, 9.5, 19 + R() * 20, 8]); for (let i = 0; i < 6; i++) { far.push([52 + (i % 2) * 11, -26 + i * 6, 9, 17 + R() * 22, 6]); far.push([-44 - (i % 2) * 10, -24 + i * 5.6, 9, 15 + R() * 18, 6]); }
   // avenue walls going off into the distance, both ways
   for (const sd of [-1, 1]) for (let i = 0; i < 9; i++) { far.push([sd * (50 + i * 11), 29.5, 10.6, 13 + R() * 12, 8]); far.push([sd * (sd < 0 ? 43 : 47) + sd * i * 11, 5.2, 10.6, 12 + R() * 14, 9]); }
-  skyline(scene, far);
+  skyline(scene, openWest(far));
   for (const b_ of [g, n, w, s, e, p, f]) b_.build(scene); buildWindows(scene); step(.62);
   return refs;
 }

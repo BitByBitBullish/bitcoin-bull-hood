@@ -17,6 +17,7 @@ function ambience() { // far away city: a low hush, no melody
   const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseB; s.loop = true; b.type = "lowpass"; b.frequency.value = 240; g.gain.value = .05; s.connect(b); b.connect(g); g.connect(out); s.start(); amb = g;
 }
 const S = {
+  fwk(t, v = 1, c = 0) { tone(74, t, .9, .34 * v, "sine", 30); noise(t, .09, .20 * v, 900, .5, "lowpass"); noise(t, 1.5, .17 * v, 420, .4, "lowpass", 70); noise(t + .24, 1.7, .05 * v, 260, .5, "lowpass", 60); if (c) for (let i = 0; i < 16; i++) noise(t + .5 + Math.random() * 1.0, .025, .05 * v, 3800 + Math.random() * 2400, 3); }, // a firework, far off over the water
   bell(t, secs = 4.4) { ring(ac, bellParts(), out, t, secs, 1.15); },
   coin(t) { tone(988, t, .10, .10, "square"); tone(1319, t + .07, .32, .09, "square"); },
   buy(t) { noise(t, .06, .10, 5200, 2); tone(1568, t + .05, .25, .07); tone(2093, t + .09, .35, .06); },
