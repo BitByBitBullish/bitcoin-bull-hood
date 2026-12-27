@@ -47,7 +47,7 @@ function shave() { // press a real Bitcoin sign onto the back of his head by fee
 }
 export async function barber() {
   const sal = cast.salb, SB = "Sal the barber"; if (G.hat) wear(null); cape = cape || makeCape(); const cam = (cut) => shot(-26.35, 1.95, 25.25, -23.75, 1.42, 27.1, 54, cut); mood.tf = 1; await wait(.5); player.ride = { pos: V(-23.5, .20, 27.0), ry: PI }; player.pose = "sit"; cape.visible = true; cam(true); mood.tf = 0; sfx("bell2"); await wait(.7);
-  if (!sat++) { await say(SB, "Sit, sit. I'm Sal."); await say(BB, "Like the pizza guy?"); await say(SB, "Different Sal. We don't talk about it."); } let first = true, wobbly = 0;
+  if (!sat++) { await say(SB, "Sit, sit. I'm Sal."); await say(BB, "Just Sal?"); await say(SB, "The rest of it costs extra."); } let first = true, wobbly = 0;
   for (;;) {
     for (let k = 0; k < 2; k++) { const [w, l] = ARGUE[arg++ % ARGUE.length]; cast[w].bub(l, 2.6); }
     const w = await ask(SB, first ? "What are we doing today, big man?" : pick(["Anything else, big man?", "Don't move. What else?", "You're looking sharp. Keep going?"]), [["₿ The Bitcoin cut, 10,000", "btc"], ["✂️ The Halving, half off", "half"], ["✨ Shape up the horns, 5,000", "horn"], ["🥤 Nutcracker, 3,000", "nut"], ["🥤 Nemo, 3,000", "nemo"], ["I'm good, Sal", 0, true]]); first = false;
