@@ -38,7 +38,7 @@ export function buildBlimp(scene) {
 // it goes around the whole neighborhood, always nose first, and low enough to read
 export const BLIMP = { x: 0, y: 0, z: 0 };
 export function stepBlimp(dt, t) {
-  if (!g) return; const low = Math.abs(player.pos.y) > 45; g.visible = !low; if (low) return; u = (u + dt / 150) % 1; const at = (q) => { const a = q * 2 * PI; return [3 + C(a) * 58, 27.5 + S(a * 2) * 1.6 + Math.max(0, S(a)) * 9, 2 + S(a) * 46]; }; const p = at(u), n = at(u + .004);
+  if (!g) return; const low = Math.abs(player.pos.y) > 45; g.visible = !low; if (low) return; u = (u + dt / 150) % 1; const at = (q) => { const a = q * 2 * PI; return [3 + C(a) * 58, 30.5 + S(a * 2) * 1.6 + Math.max(0, S(a)) * 9, 2 + S(a) * 46]; }; const p = at(u), n = at(u + .004);
   up += ((showOn() ? 1 : 0) - up) * Math.min(1, dt * .9); /* it climbs out of the way of the fireworks */ g.position.set(p[0], p[1] + S(t * .5) * .35 + up * 30, p[2]); g.rotation.set(0, Math.atan2(n[2] - p[2], -(n[0] - p[0])), S(t * .37) * .025); BLIMP.x = p[0]; BLIMP.y = g.position.y; BLIMP.z = p[2];
   if (t > nextT) { nextT = t + SEC; next(); } const on = (t % 1.5) < .16; blink.forEach((s, i) => { s.material.opacity = i === 2 ? .55 : on ? 1 : .12; }); prop.forEach((q, i) => { q.material.opacity = .13 + S(t * 31 + i) * .05; });
 }
