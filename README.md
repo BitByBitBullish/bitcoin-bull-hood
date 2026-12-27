@@ -37,7 +37,23 @@ pitbull tribute, fire escape, and Jamie Shady Whiner.
 
 **The time cab:** Halvin Calvin's yellow cab drives you through a tunnel of blocks to five days in Bitcoin history: the first block in 2009, pizza day in 2010, the 2017 pump, the 2021 JPEG year, and 2140 when the last bitcoin comes out. The board shows the real date, block height, coins per block and price for each stop.
 
-**Around the block:** Showtime dancers on the subway who only take Bitcoin tips, the Saylor Shop (an unofficial fan shop with real YouTube videos), Fades by Sal the barber shop, an open hydrant, double dutch, dominoes, the Soft Fork ice cream truck, Jamie's car getting towed by Satoshi Towing, a shell game, miner heaters, a block party, robotaxis, window washers, a basket on a string from Grandma Carmela's window, cops, pigeons, a rat with a slice, and 21 hidden gold coins. There will only ever be 21. Ring the exchange bell a few times and see what the market does.
+**The Halving Day Parade:** giant balloons down the avenue and you lead the band. Every time around, half of them go home, just like the coins in a block, until one man with a triangle is left. Real dates, block heights and prices for each halving.
+
+**The Bitcoin drop:** a ball on the roof of the exchange with a live countdown to New Year's in your own time zone, and a rehearsal any night you want.
+
+**Fight night, Bull vs Bear:** the basement of the gym on Maybe Monday. Dodge, hit back, and do not listen to Jamie.
+
+**The Cypher Punks:** a rap circle with a live beat. They drop a line, you land the last word.
+
+**A carriage to Central Park:** Miss Birdie and the Lightning pigeons (real routing, more feathers), Proof of Toys with a claw machine that only ever had 21 prizes, and the Hodltel.
+
+**The Up Elevator:** ride through the years of Bitcoin's price with one floor for each. TODAY is a real floor with the live price. The roof has the river, the bridge and the fireworks.
+
+**Timechains:** the boot shop. Pick a pair, then walk half a block without creasing them.
+
+**Real numbers:** price, 24 hour change, difficulty, hashrate, fees and blocks on every screen come live from mempool.space. If they can't be read, the screens show no number instead of a made up one.
+
+**Around the block:** Showtime dancers on the subway who only take Bitcoin tips, the Saylor Shop (an unofficial fan shop with real YouTube videos), Fades by Sal the barber shop, an open hydrant, double dutch, dominoes, the Soft Fork ice cream truck, Jamie's car getting towed by Satoshi Towing, a shell game, miner heaters, a block party, robotaxis, window washers, a basket on a string from Grandma Carmela's window, cops, pigeons, a rat with a slice, a blimp, boats on the Hudson, Grandma Carmela's twelve word sauce, and 21 hidden gold coins. There will only ever be 21. Ring the exchange bell a few times and see what the market does.
 
 The bronze bull is an original sculpture made for this hood.
 
@@ -46,9 +62,11 @@ The bronze bull is an original sculpture made for this hood.
 No accounts, no cookies, no storage, no tracking, nothing collected. The page loads its own files. It talks to
 two other places and that is all:
 
-- **mempool.space**, to hear when somebody finds a real Bitcoin block. It only listens. Nothing about you is sent
-  beyond what any web request carries.
+- **mempool.space**, to hear when somebody finds a real Bitcoin block and to read the price, difficulty, hashrate and
+  fees. It only listens. Nothing about you is sent beyond what any web request carries.
 - **YouTube**, only if you open the TV in the record store or the Saylor Shop. Then YouTube's rules apply there.
+
+The Bitcoin Radar billboard can open that app's own page in a new tab, only if you tap it and then say yes.
 
 Your Ooga Booga Land account and game state are never read or changed.
 
@@ -76,6 +94,13 @@ edit `hood3d.js` by hand.
 | `src3d/chain.js`, `blocks.js` | the live block feed, and 21 St station |
 | `src3d/taxi.js` | the time cab, the tunnel and the five years |
 | `src3d/train.js`, `shops.js`, `tow.js`, `block.js` | the subway show, the Saylor Shop and barber, the towing, the summer block |
+| `src3d/sauce.js`, `radar.js`, `blimp.js` | Grandma's kitchen, the Bitcoin Radar signs, the blimp |
+| `src3d/parade.js`, `balloon.js`, `folk.js`, `march.js`, `drop.js` | the parade and its band, big crowds, the Bitcoin drop |
+| `src3d/fight.js`, `fightbear.js`, `fightset.js`, `front_gym.js`, `blob.js` | fight night |
+| `src3d/cypher.js`, `bars.js` | the rap circle and its rhyme book |
+| `src3d/park.js`, `park_set.js`, `park_kit.js`, `park_sound.js`, `pigeons.js`, `toys.js`, `hotel.js` | Central Park, the pigeons, the toy store, the hotel |
+| `src3d/lift.js`, `front_lift.js`, `river.js`, `hill.js` | the elevator, the roof, the Hudson, the boats and the fireworks |
+| `src3d/boots.js`, `bootmodel.js`, `bootset.js`, `bootwalk.js`, `front_boots.js` | the boot shop and the walk |
 | `src3d/world.js`, `core.js` | what is solid, finding a path, talking, the meter |
 | `sculpt/` | makes the 3D models |
 
