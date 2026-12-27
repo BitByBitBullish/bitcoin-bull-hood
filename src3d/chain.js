@@ -1,11 +1,12 @@
 // Every real Bitcoin number in the hood comes from here: blocks, price, difficulty, hashrate and fees, all from mempool.space. It only listens and sends nothing about you.
 const WS = "wss://mempool.space/api/v1/ws", REST = "https://mempool.space/api/v1/blocks"; let ws = null, back = 4000, timer = 0, ping = 0, started = false, hidden = false, said = 0;
 // chain.now holds the real numbers, or null for each one until it is known. Never show a made up number in its place.
-export const chain = { tip: null, news: null, ok: false, now: { usd: null, day: null, diff: null, hash: null, fee: null } };
+export const chain = { recent: [], tip: null, news: null, ok: false, now: { usd: null, day: null, diff: null, hash: null, fee: null } };
 const num = (v) => (typeof v === "number" && isFinite(v) ? v : 0);
-function read(b) { if (!b || !Number.isSafeInteger(b.height) || b.height < 900000) return null; const x = b.extras || {}, p = x.pool && typeof x.pool.name === "string" ? x.pool.name.replace(/[^\w .&'-]/g, "").trim().slice(0, 28) : ""; return { h: b.height, at: Math.min(Date.now(), num(b.timestamp) * 1000 || Date.now()), tx: num(b.tx_count), fees: num(x.totalFees), pool: p && p !== "Unknown" ? p : "", size: num(b.size) }; }
-export function take(b, live) { const q = read(b); if (!q) return; chain.ok = true; said = Date.now(); if (chain.tip && q.h <= chain.tip.h) return; const old = chain.tip; if (live) q.at = Date.now(); chain.tip = q; if (live && old) chain.news = q; }
-function list(a) { if (Array.isArray(a)) { let top = null; for (const b of a) if (b && (!top || b.height > top.height)) top = b; take(top, false); } }
+function read(b) { if (!b || !Number.isSafeInteger(b.height) || b.height < 900000) return null; const x = b.extras || {}, p = x.pool && typeof x.pool.name === "string" ? x.pool.name.replace(/[^\w .&'-]/g, "").trim().slice(0, 28) : ""; return { id: typeof b.id === "string" && /^0{8}[0-9a-f]{56}$/.test(b.id) ? b.id : "", h: b.height, at: Math.min(Date.now(), num(b.timestamp) * 1000 || Date.now()), tx: num(b.tx_count), fees: num(x.totalFees), pool: p && p !== "Unknown" ? p : "", size: num(b.size) }; }
+const keep = (q) => { if (!q || !q.id) return; const r = chain.recent.filter(x => x.h !== q.h); r.push(q); chain.recent = r.sort((a, c) => c.h - a.h).slice(0, 4); };
+export function take(b, live) { const q = read(b); if (!q) return; keep(q); chain.ok = true; said = Date.now(); if (chain.tip && q.h <= chain.tip.h) return; const old = chain.tip; if (live) q.at = Date.now(); chain.tip = q; if (live && old) chain.news = q; }
+function list(a) { if (Array.isArray(a)) { let top = null; for (const b of a) { keep(read(b)); if (b && (!top || b.height > top.height)) top = b; } take(top, false); } }
 function again() { clearTimeout(timer); if (hidden) return; timer = setTimeout(open, back); back = Math.min(90000, back * 1.8); }
 function open() {
   close(); try { ws = new WebSocket(WS); } catch (e) { rest(); return again(); } const me = ws;
@@ -14,7 +15,7 @@ function open() {
   me.onclose = () => { if (ws === me) { ws = null; clearInterval(ping); rest(); again(); } }; me.onerror = () => {};
 }
 function close() { clearInterval(ping); if (ws) { ws.onopen = ws.onmessage = ws.onclose = ws.onerror = null; try { ws.close(); } catch (e) { /* gone already */ } ws = null; } }
-let asked = 0; async function rest() { if (hidden || Date.now() - asked < 55000) return; asked = Date.now(); try { const r = await fetch(REST, { credentials: "omit", referrerPolicy: "no-referrer" }); if (!r.ok) return; const a = await r.json(), was = chain.tip; let top = null; for (const b of a) if (!top || b.height > top.height) top = b; take(top, !!(was && top && top.height > was.h && Date.now() / 1000 - top.timestamp < 420)); } catch (e) { if (Date.now() - said > 300000) chain.ok = false; } }
+let asked = 0; async function rest() { if (hidden || Date.now() - asked < 55000) return; asked = Date.now(); try { const r = await fetch(REST, { credentials: "omit", referrerPolicy: "no-referrer" }); if (!r.ok) return; const a = await r.json(), was = chain.tip; let top = null; for (const b of a) { keep(read(b)); if (!top || b.height > top.height) top = b; } take(top, !!(was && top && top.height > was.h && Date.now() / 1000 - top.timestamp < 420)); } catch (e) { if (Date.now() - said > 300000) chain.ok = false; } }
 // ---------- price, difficulty, hashrate, fees ----------
 const API = "https://mempool.space/api/v1/"; const seen = {}; let slow = 0;
 async function get(path, every) { const n = Date.now(); if (n - (seen[path] || 0) < every * 1000) return null; seen[path] = n; try { const r = await fetch(API + path.replace("$DAY", Math.floor(n / 1000) - 86400), { credentials: "omit", referrerPolicy: "no-referrer" }); return r.ok ? await r.json() : null; } catch (e) { return null; } }

@@ -52,6 +52,8 @@ Dead Coin Memorial, fire escape, and Jamie Shady Whiner.
 
 **The Up Elevator:** every floor is a price, and the doors open on what one whole Bitcoin bought at that price: a nod, 1/61 of a gumball, eleven pairs of sneakers, a month in Manhattan, a motorcycle, a small new car, a tiny house, a down payment, almost a kilo of gold. TODAY is a real floor with the live price, counted in dollar slices. The roof has the river, the bridge and the fireworks.
 
+**The block records:** in the back of Yonkers Records every jacket is a real Bitcoin block: the first one, the pizza block, all four halvings, and the three newest, live from mempool.space. Each one plays its own beat, made from the 64 characters of its fingerprint. The zeros up front are the quiet part. You can try to scratch them. One of them is Jamie's, and it gets rejected.
+
 **The candles on the corner:** a street shrine for coins that really died, with real dates and prices: BitConnect, Luna, the Squid coin and SafeMoon, and one empty frame reserved for Bitcoin since 2009. Light a candle, or hold a moment of silence and see who tiptoes by with the rug. Down the block, one man swears XRP is only resting.
 
 **Bitcoin, one fact at a time:** finish anything and a card with one true, plain thing about Bitcoin waits at the top till you tap it. 44 places, 44 facts, each one shows once. They live in `src3d/learn.js`.
@@ -73,7 +75,7 @@ The bronze bull is an original sculpture made for this hood.
 No accounts, no cookies, no storage, no tracking, nothing collected. The page loads its own files. It talks to
 two other places and that is all:
 
-- **mempool.space**, to hear when somebody finds a real Bitcoin block and to read the price, difficulty, hashrate and
+- **mempool.space**, to hear when somebody finds a real Bitcoin block, to read the newest blocks, and to read the price, difficulty, hashrate and
   fees. It only listens. Nothing about you is sent beyond what any web request carries.
 - **YouTube**, only if you open the TV in the record store or the Saylor Shop. Then YouTube's rules apply there.
 
