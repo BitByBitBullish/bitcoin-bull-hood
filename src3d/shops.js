@@ -4,11 +4,13 @@ import * as THREE from "three";
 import { G, say, ask, wait, until, pay, pick, $ } from "./core.js";
 import { player, bull, shot, hold, headPos } from "./play.js";
 import { cast, Npc } from "./cast.js";
-import { thing, drawBitcoin } from "./kit.js";
+import { thing, drawBitcoin, fit, F } from "./kit.js";
+import { screen } from "./props.js";
+import { dollar } from "./chain.js";
 import { fx } from "./fx.js";
 import { sfx } from "./audio.js";
 import { mood, item, wear, openTv, broke, party } from "./story.js";
-const V = (x, y, z) => new THREE.Vector3(x, y, z), S = Math.sin, PI = Math.PI, BB = "Bitcoin Bull";
+const V = (x, y, z) => new THREE.Vector3(x, y, z), S = Math.sin, PI = Math.PI, BB = "Bitcoin Bull", n0 = (n) => Math.floor(n).toLocaleString("en-US");
 export function buildShopCast(scene) {
   const N = (...a) => { const n = new Npc(...a); scene.add(n.o); return n; };
   N("larry", "Laser Larry", { head: "head_lean", skin: "#e2ad86", hair: "hair_slick", hairC: "#7a5428", top: "top_tee", topC: "#f7931a", shades: "#ff2a10", pantC: "#1c1d22", chain: 1 }, .85, 27.85, PI, "talk", ["We sell one thing."], { fixed: true });
@@ -16,6 +18,14 @@ export function buildShopCast(scene) {
   sal.clip = thing(b => { b.soft("paint", .05, .17, .045, .012, "#16181c", 0, 0, 0).box("chrome", .052, .03, .05, "#d8dce2", 0, .10, 0); }); sal.p.hold(sal.clip, "R", [0, -.06, .05]);
   const g = N("genesis", "Mr. Genesis", { head: "head_long", skin: "#7d4c2e", hair: null, hat: "hat_bucket", hatC: "#4a5a3a", beard: 1, hairC: "#e8e4dc", top: "top_coat", topC: "#4a5a3a", shirt: "#e8dcc0", pantC: "#3a3a34", glasses: 1 }, -28.9, 27.2, PI - .5, "sit", ["Satoshi's from Yonkers. I went to school with the guy."], { fixed: true, y: .16 }); g.o.position.y = .16;
   N("papo", "Papo", { head: "head_wide", skin: "#c98f66", hair: "hair_crop", stubble: .8, top: "top_hoodie", topC: "#1c4ab0", chain: 1, pantC: "#26344f" }, -27.35, 26.5, PI + .9, "talk", ["I been next for two hours."], { fixed: true });
+}
+// ---------- the dollar slice ----------
+// Everybody in the hood knows what a slice costs: a dollar. The sign works out how many sats a real dollar is, right now.
+let sliceS = null, sliceV = -1, sliceT = 0; export const slice = () => dollar() || 2000;
+export function buildSlice(scene) { const f = thing(b => { b.box("paint", 2.86, 1.06, .07, "#14100c", 0, 0, 0).box("paint", 2.92, .05, .09, "#ffcf4a", 0, .53, 0, { glow: .5 }).box("paint", 2.92, .05, .09, "#ffcf4a", 0, -.53, 0, { glow: .5 }); }); sliceS = screen(2.76, .96, 190, 1.25); sliceS.position.z = .04; const g = new THREE.Group(); g.add(f, sliceS); g.position.set(-12.55, 2.0, 24.6 - .06); g.rotation.y = Math.PI; scene.add(g); stepSlice(9); sliceT = 0; }
+export function stepSlice(t) {
+  if (t < sliceT) return; sliceT = t + 2; const v = dollar() || 0; if (v === sliceV) return; sliceV = v; const { cv, c, t: x } = sliceS.userData, w = cv.width, h = cv.height; c.fillStyle = "#1a0705"; c.fillRect(0, 0, w, h); c.fillStyle = "#ffd23a"; fit(c, "$1", w * .17, h * .45, w * .30, h * .86, F.fat); c.fillStyle = "#ff5a3a"; fit(c, "SLICE", w * .17, h * .86, w * .30, h * .20, F.fat);
+  c.fillStyle = "#fff6dc"; fit(c, v ? n0(v) + " SATS" : "IN SATS", w * .66, h * .38, w * .62, h * .46, F.fat); c.fillStyle = "#ffb03a"; fit(c, v ? "THAT'S A DOLLAR RIGHT NOW" : "ONE DOLLAR'S WORTH", w * .66, h * .74, w * .60, h * .20, F.fat); c.fillStyle = "rgba(0,0,0,.25)"; for (let i = 0; i < h; i += 4) c.fillRect(0, i, w, 1); x.needsUpdate = true;
 }
 // ---------- the Saylor shop ----------
 export const SAYLOR = [["Best moments", "fUFnLPblsBg"], ["We call them poor, the song", "B5if2hthPCs"], ["How many chairs?", "qjjNgW4bZm8"], ["Forever, Laura", "zTPoRDrtc0s"], ["No second best", "wIhTGB3wqV0"], ["We call them poor, the interview", "zT6Lj2JdYd8"]];

@@ -28,6 +28,7 @@ export async function numbers() {
 }
 // short true lines for tickers, blimps and boats. Only what is really known right now
 export const usd = () => (chain.now.usd ? "$" + Math.round(chain.now.usd).toLocaleString("en-US") : null);
+export const dollar = () => (chain.now.usd ? Math.round(1e8 / chain.now.usd) : null); // one real dollar, in sats, right now
 export const pct = (v) => `${v < 0 ? "▼" : "▲"} ${Math.abs(v).toFixed(1)}%`;
 export function facts() {
   const n = chain.now, out = []; if (n.usd) out.push({ k: "price", t: `BTC ${usd()}`, s: n.day === null ? "RIGHT NOW" : `${pct(n.day)} IN 24 HOURS`, up: n.day === null ? 1 : n.day >= 0 });
