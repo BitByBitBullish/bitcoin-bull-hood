@@ -33,8 +33,8 @@ Next, and number keys pick an answer.
 
 **21 spots:** the Bull of Yonkers, Bitcoin Stock Exchange, Trading Desk Cave, AK's bodega, pawn shop,
 pizza, Italian ices, banana cart, Bitcoin Mining Store, ice cold water, subway, streetball, Cee-lo
-(bananas only), Yankee Stadium, Yankee hats, the ticket scalper, bull mural, Yonkers Records, DMX
-pitbull tribute, fire escape, and Jamie Shady Whiner.
+(bananas only), Yankee Stadium, Yankee hats, the ticket scalper, bull mural, Yonkers Records, the
+Dead Coin Memorial, fire escape, and Jamie Shady Whiner.
 
 **The real block train:** the train at 21 St only pulls in when somebody really finds a Bitcoin block, live from mempool.space. The board shows the last block, who found it, how many transactions rode it and what they paid. When a real one lands while you are playing, the whole hood knows.
 
@@ -52,7 +52,11 @@ pitbull tribute, fire escape, and Jamie Shady Whiner.
 
 **The Up Elevator:** every floor is a price, and the doors open on what one whole Bitcoin bought at that price: a nod, 1/61 of a gumball, eleven pairs of sneakers, a month in Manhattan, a motorcycle, a small new car, a tiny house, a down payment, almost a kilo of gold. TODAY is a real floor with the live price, counted in dollar slices. The roof has the river, the bridge and the fireworks.
 
-**Jamie's hood tour:** open the map and tap Take Jamie's tour, or wait till he offers. All 43 places, one stop, one look and one line each, down the hill and right onto the pier. Or only the big ones. A new place needs a line in `src3d/tour.js`.
+**The candles on the corner:** a street shrine for coins that really died, with real dates and prices: BitConnect, Luna, the Squid coin and SafeMoon, and one empty frame reserved for Bitcoin since 2009. Light a candle, or hold a moment of silence and see who tiptoes by with the rug. Down the block, one man swears XRP is only resting.
+
+**Bitcoin, one fact at a time:** finish anything and a card with one true, plain thing about Bitcoin waits at the top till you tap it. 44 places, 44 facts, each one shows once. They live in `src3d/learn.js`.
+
+**Jamie's hood tour:** open the map and tap Take Jamie's tour, or wait till he offers. All 44 places, one stop, one look and one line each, down the hill and right onto the pier. Or only the big ones. A new place needs a line in `src3d/tour.js` and a fact in `src3d/learn.js`.
 
 **The Dip Pier:** walk down the hill at the west end of the avenue to the Hudson. A park, a walk along the water, a pier with the whole bridge in front of you, Mr. Rivera fishing for the dip, and a bench where the fireworks come to you. The cars take the tunnel to Jersey. Jamie's yacht sinks for good, he swims in, and he drives by in the next rental.
 
