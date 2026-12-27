@@ -35,7 +35,7 @@ pitbull tribute, fire escape, and Jamie Shady Whiner.
 
 **The real block train:** the train at 21 St only pulls in when somebody really finds a Bitcoin block, live from mempool.space. The board shows the last block, who found it, how many transactions rode it and what they paid. When a real one lands while you are playing, the whole hood knows.
 
-**The time Juber:** Jamie takes off his sign, says this is his job too, and drives you through a tunnel of blocks to five days in Bitcoin history: the first block in 2009, pizza day in 2010, the 2017 pump, the 2021 JPEG year, and 2140 when the last bitcoin comes out. The board shows the real date, block height, coins per block and price for each stop.
+**The time Juber:** Jamie takes off his sign, says this is his job too, and drives you through a tunnel of blocks to five days in Bitcoin history: the first block in 2009, pizza day in 2010, the 2017 pump, the 2021 JPEG year, and 2140 when the last bitcoin comes out. The board shows the real date, block height, coins per block and how many coins existed at each stop. No prices in here, those are upstairs in the elevator.
 
 **The Halving Day Parade:** giant balloons down the avenue and you lead the band. Every time around, half of them go home, just like the coins in a block, until one man with a triangle is left. Real dates, block heights and prices for each halving.
 
@@ -47,7 +47,7 @@ pitbull tribute, fire escape, and Jamie Shady Whiner.
 
 **A carriage to Central Park:** Miss Birdie and the Lightning pigeons (real routing, more feathers), Proof of Toys with a claw machine that only ever had 21 prizes, and the Hodltel.
 
-**The Up Elevator:** ride through the years of Bitcoin's price with one floor for each. TODAY is a real floor with the live price. The roof has the river, the bridge and the fireworks.
+**The Up Elevator:** every floor is a price, and the doors open on what one whole Bitcoin bought at that price: a nod, 1/61 of a gumball, eleven pairs of sneakers, a month in Manhattan, a motorcycle, a small new car, a tiny house, a down payment, almost a kilo of gold. TODAY is a real floor with the live price, counted in dollar slices. The roof has the river, the bridge and the fireworks.
 
 **Timechains:** the boot shop. Pick a pair, then walk half a block without creasing them.
 
