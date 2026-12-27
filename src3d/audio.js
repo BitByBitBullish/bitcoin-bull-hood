@@ -39,3 +39,6 @@ let beatT = null; export function beat(on) {
 // the ice cream truck: our own little tune on a tired music box, and it never quite lands the last note
 let jing = null; const TUNE = [[67, 1], [76, 1], [72, 1], [74, 2], [71, 1], [69, 1], [72, 1], [77, 1], [76, 3], [79, 1], [76, 1], [72, 1], [74, 1], [77, 1], [71, 1], [72, 1], [76, 1], [67, 1], [73, 3]];
 export function jingle(v) { if (jing) { jing.gain.setTargetAtTime(0, ac.currentTime, .04); jing = null; } if (!v || !ok()) return; const g = ac.createGain(); g.gain.value = v * .5; g.connect(out); jing = g; let t = ac.currentTime + .05; const st = .235; TUNE.forEach(([n, l], i) => { const last = i === TUNE.length - 1, f = 440 * Math.pow(2, (n - 69 + Math.sin(i * 7.7) * .16) / 12), q = t + Math.sin(i * 3.1) * .012; tone(f, q, .75, .11, "triangle", last ? f * .93 : f, g); tone(f * 2.006, q, .5, .06, "sine", null, g); tone(f * 5.4, q, .10, .02, "sine", null, g); if (i % 3 === 0) tone(f / 2 * .996, q, .4, .05, "square", null, g); t += l * st; }); setTimeout(() => { if (jing === g) jing = null; g.disconnect(); }, (t - ac.currentTime + 1.5) * 1000); }
+
+// for scenes that bring their own instruments: null while the sound is off
+export const synth = () => (ok() ? { ac, out, tone, noise, noiseB } : null);
