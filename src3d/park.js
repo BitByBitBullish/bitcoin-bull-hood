@@ -15,8 +15,8 @@ import { mood, EXTRA_OF, jamieRest, party } from "./story.js";
 import { Y, PATHS, buildPark3D, stepSet, refsP, hgt } from "./park_set.js";
 import { X, Leave, chk, tell, choose, nap, glide, frames, stroll, turnTo, stepGait, wayOut, tall, note } from "./park_kit.js";
 import { buildFolk, buildFlock, settle, stepBirdsP, stepGame, folk, BIRDS, playRound, tapRoost, game, ROUNDS, mess } from "./pigeons.js";
-import { hotel, stepHotel, hideHotel } from "./hotel.js";
-import { toys, stepToys, hideToys, play } from "./toys.js";
+import { hotel, stepHotel, hideHotel, showHotel } from "./hotel.js";
+import { toys, stepToys, hideToys, showToys, play } from "./toys.js";
 const V = (x, y, z) => new THREE.Vector3(x, y, z), S = Math.sin, C = Math.cos, PI = Math.PI, BB = "Bitcoin Bull", CL = "Clancy Clop", MB = "Miss Birdie", JN = "Jamie Shady Whiner", CURB = [12.6, -.14, 14.3], SPOT = [11.35, 12.7, 2.3];
 let scene = null, cart = null, built = false, trip = false, trips = 0, seen = {}, won = 0, solid = null, buddy = false; const crew = [];
 // ---------- the carriage ----------
@@ -134,4 +134,4 @@ export async function park() {
   wayOut(null); mood.tf = 1; await wait(.45); music(null); hideHotel(); hideToys(); j.p.over = null; X.pull = X.gait = 0; X.step = null; mood.ta = 0; hold(null); player.pose = null; lanes(false); held.forEach(q => { q.hold = false; q.o.visible = true; }); chicken(false); j.board.visible = true; if (mess) mess.scale.setScalar(0); shutPark(); cart.position.set(...CURB); cart.rotation.set(0, PI, 0); wanted.visible = true; if (solid) solid.off = false; n.o.position.set(SPOT[0], 0, SPOT[1]); n.o.rotation.y = SPOT[2]; n.p.anim = "hips"; n.off = false; n.o.visible = true; j.o.position.copy(back.p); j.o.visible = back.v; j.p.anim = "idle"; jamieRest(60); player.ride = null; player.pos.set(12.6, 0, 11.7); player.ry = -.9; face(SPOT[0], SPOT[1]); up ? shot(14.6, 2.1, 9.0, 11.9, 1.45, 12.7, 50, true) : shot(14.9, 1.95, 9.2, 12.0, 1.4, 12.9, 48, true); mood.tf = 0; await wait(.4); await say(CL, pick(["Best horse I ever had. Don't tell the horse.", "Five stars. Good legs, bad attitude.", "Same time tomorrow? I'll bring a carrot. For me."]), true);
 }
 // ---------- hooks for testing ----------
-export const qa = { X, game, tap: tapRoost, ROUNDS, folk, refsP, open: () => { openPark(); jamieIn(); player.ride = { pos: V(-.5, Y + .075, 3.2), ry: PI }; parkCart(); }, birds: () => BIRDS(), cart: () => cart, round: playRound, claw: play };
+export const qa = { makeCarriage, X, game, tap: tapRoost, ROUNDS, folk, refsP, open: () => { openPark(); jamieIn(); player.ride = { pos: V(-.5, Y + .075, 3.2), ry: PI }; parkCart(); }, birds: () => BIRDS(), cart: () => cart, round: playRound, claw: play, showHotel: () => { refsP.set.visible = false; places.step = stepHotel; showHotel(scene); }, showToys: () => { hideHotel(); refsP.set.visible = false; places.step = stepToys; showToys(scene); } };
