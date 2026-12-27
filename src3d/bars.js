@@ -22,7 +22,7 @@ export const BARS = [
   ["The very first block, it was January third", "The whole world was sleeping, nobody said a", ["WORD", "PRAYER", "PRICE"]],
   ["I run my own node on a shelf by the rice", "It checks every block and my cat checks it", ["TWICE", "OUT", "SIDEWAYS"]],
   ["A whale moved his coins, everybody got scared", "From his left to his right pocket, nobody", ["CARED", "SWAM", "WAVED"]],
-  ["The bear came to Yonkers with a sign and a frown", "Took one look at the parking and he turned right", ["AROUND", "LEFT", "SIGNAL"]],
+  ["The bear came to the Heights with a sign and a frown", "Took one look at the parking and he turned right", ["AROUND", "LEFT", "SIGNAL"]],
   ["Paper hands Pete sold it all for a grill", "Now he's flipping burgers, and he's flipping out", ["STILL", "LOUD", "DAILY"]],
   ["I zoom out the chart till the dip is a dot", "I zoom out my rent and it's still quite a", ["LOT", "CHART", "HAT"]],
   ["Lightning's so fast that it's done in a blink", "That's my uncle when somebody offers a", ["DRINK", "JOB", "SALAD"]],
