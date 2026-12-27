@@ -33,9 +33,9 @@ pizza, Italian ices, banana cart, Bitcoin Mining Store, ice cold water, subway, 
 (bananas only), Yankee Stadium, Yankee hats, the ticket scalper, bull mural, Yonkers Records, DMX
 pitbull tribute, fire escape, and Jamie Shady Whiner.
 
-**Around the block:** a shell game, miner heaters, a block party, robotaxis, window washers, a basket on a
-string from Grandma Carmela's window, cops, pigeons, a rat with a slice, and 21 hidden gold coins.
-There will only ever be 21. Ring the exchange bell a few times and see what the market does.
+**The time cab:** Halvin Calvin's yellow cab drives you through a tunnel of blocks to five days in Bitcoin history: the first block in 2009, pizza day in 2010, the 2017 pump, the 2021 JPEG year, and 2140 when the last bitcoin comes out. The board shows the real date, block height, coins per block and price for each stop.
+
+**Around the block:** Showtime dancers on the subway who only take Bitcoin tips, the Saylor Shop (an unofficial fan shop with real YouTube videos), Fades by Sal the barber shop, an open hydrant, double dutch, dominoes, the Soft Fork ice cream truck, Jamie's car getting towed by Satoshi Towing, a shell game, miner heaters, a block party, robotaxis, window washers, a basket on a string from Grandma Carmela's window, cops, pigeons, a rat with a slice, and 21 hidden gold coins. There will only ever be 21. Ring the exchange bell a few times and see what the market does.
 
 The bronze bull is an original sculpture made for this hood.
 
@@ -66,7 +66,9 @@ edit `hood3d.js` by hand.
 | `src3d/city.js`, `props.js`, `windows.js` | buildings, street, things on it |
 | `src3d/people.js`, `cast.js`, `cars.js`, `bull.js` | everybody and everything that moves |
 | `src3d/gfx.js`, `kit.js`, `fx.js`, `audio.js`, `bell.js` | light, materials, signs, smoke, sound, the exchange bell |
-| `src3d/tv.js` | the record store TV with the YouTube players |
+| `src3d/tv.js` | the TVs with the YouTube players |
+| `src3d/taxi.js` | the time cab, the tunnel and the five years |
+| `src3d/train.js`, `shops.js`, `tow.js`, `block.js` | the subway show, the Saylor Shop and barber, the towing, the summer block |
 | `src3d/world.js`, `core.js` | what is solid, finding a path, talking, the meter |
 | `sculpt/` | makes the 3D models |
 

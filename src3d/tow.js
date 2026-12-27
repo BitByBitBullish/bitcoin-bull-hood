@@ -20,7 +20,7 @@ export function buildTow(scene) {
 }
 const solid = () => solids.find(s => s.x === HOME[0] && s.z === HOME[2]);
 export function uberHome() { P.towed = false; P.uber.visible = true; P.uber.position.set(...HOME); P.uber.rotation.set(0, PI, 0); const s = solid(); if (s) s.off = false; }
-function lanes(clear) { P.cars.forEach((c, i) => { if (clear) { c.was = c.ctrl; c.ctrl = true; c.o.visible = false; c.o.position.x = c.dir * -(74 + i * 9); } else { c.ctrl = c.was; c.o.visible = true; c.o.position.x = c.dir * -(40 + (i >> 1) * 11); c.v = c.sp; } }); G.lightHold = clear ? "green" : null; }
+export function lanes(clear) { P.cars.forEach((c, i) => { if (clear) { c.was = c.ctrl; c.ctrl = true; c.o.visible = false; c.o.position.x = c.dir * -(74 + i * 9); } else { c.ctrl = c.was; c.o.visible = true; c.o.position.x = c.dir * -(40 + (i >> 1) * 11); c.v = c.sp; } }); G.lightHold = clear ? "green" : null; }
 const follow = (o, d, dist = 0) => { const k = clamp(dist, 0, 1); o.position.y = groundY(o.position.x, o.position.z); if (d) o.userData.roll(d); return k; };
 export async function uber() {
   const c = cast.merkle; if (P.towed) { await say(M, pick(["Spot's open. The hydrant sends its regards.", "He'll be back. They always park back on the hydrant.", "I miss that heap already. That was my whole month."]), true); return; }

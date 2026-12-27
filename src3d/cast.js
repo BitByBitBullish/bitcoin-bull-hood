@@ -15,7 +15,7 @@ export class Npc {
   }
   get pos() { return this.o.position; }
   line() { const l = this.lines[this.li++ % this.lines.length]; return l || "Nice night."; }
-  bub(t, s) { bubble(this.o, t, s, this.p.anim === "crouch" || this.p.anim === "sit" || this.p.anim === "shake" ? 1.5 : 2.05 * this.p.h); }
+  bub(t, s) { if (!this.o.visible) return; bubble(this.o, t, s, this.p.anim === "crouch" || this.p.anim === "sit" || this.p.anim === "shake" ? 1.5 : 2.05 * this.p.h); }
   launch(vx, vz, up = 6) { if (this.fixed || this.st === "air" || this.st === "down") return false; this.st = "air"; this.v = V(vx, up, vz); this.sp = rand(5, 9) * (Math.random() < .5 ? -1 : 1); this.p.anim = "tumble"; this.p.rate = 20; this.sa = 0; return true; }
   update(dt, t, player, camPos, frustum) {
     const o = this.o, p = this.p;
