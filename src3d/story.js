@@ -5,6 +5,7 @@ import * as tv from "./tv.js";
 import { subway } from "./train.js";
 import { saylor, barber } from "./shops.js";
 import { uber, uberHome } from "./tow.js";
+import { realBlocks } from "./blocks.js";
 import { timecab } from "./taxi.js";
 import { hydrant, dutch, domino, icecream, setExtras } from "./block.js";
 import { player, bull, view, shot, freeCam, twoShot, run, hold, walkTo, goTo, face, headPos, mouthPos, stop, onBump, camera } from "./play.js";
@@ -92,7 +93,7 @@ export const SPOTS = [
     if (await broke("Banana man", 500)) return; pay(500); G.bananas += 1; hud("bananas"); hold(item("banana")); await say("Banana man", "One banana. Potassium for the legs, dignity for the soul."); await bite("banana", 1.7); await say(BB, "Where do I put the peel?"); await say("Banana man", "It's New York. Put it on the ground and see what happens.", true); dropPeel(); } },
   { id: "mining", name: "Bitcoin Mining Store", label: "⛏ Shop for miners", at: [-26.9, -1.1], face: [-29, -3.3], r: 4.2, cam: [-22.4, 2.1, -5.0, -28.4, 1.6, -1.7, 48], fn: mining },
   { id: "water", name: "Water Seller", label: "💧 Cold water, 1,000 sats", at: [21.5, -5.4], face: [21.6, -7.8], r: 3.4, cam: [26.0, 2.1, -3.3, 21.7, 1.4, -6.9, 46], fn: async () => { if (await broke("Water man", 1000)) return; pay(1000); hold(item("water")); await say("Water man", "Straight from the cooler. I flip the lid, you feel the breeze. The breeze is free."); await bite("water", 2.1); await say(BB, "That water is colder than a bear in January."); await say("Water man", "Inside the stadium that's nine dollars and they take the cap off. Disrespectful.", true); } },
-  { id: "subwayW", name: "Subway", label: "🚇 Ride the BTC train east", at: [-21.2, 11.9], face: [-24, 11.9], r: 3.2, cam: [-18.0, 2.4, 14.4, -22.9, 1.3, 11.8, 48], fn: () => subway(false) },
+  { id: "subwayW", name: "Subway", label: "🚇 21 St, the BTC trains", at: [-21.2, 11.9], face: [-24, 11.9], r: 3.2, cam: [-18.0, 2.4, 14.4, -22.9, 1.3, 11.8, 48], fn: async () => { const w = await realBlocks(); if (w === "show") await subway(false); } },
   { id: "court", name: "Streetball", label: "🏀 Shoot some hoops", at: [22.6, 2.2], face: [28.4, 2.2], r: 6.4, cam: [18.2, 2.7, 5.2, 25.6, 2.2, 2.2, 50], fn: hoops },
   { id: "ceelo", name: "Cee-lo Dice", label: "🎲 Roll Cee-lo for bananas", at: [-13.4, 6.7], face: [-13.6, 3], r: 3.6, cam: [-9.3, 3.7, 8.9, -13.7, 0.75, 4.5, 46], fn: ceelo },
   { id: "stadium", name: "Yankee Stadium", label: "⚾ Take a swing", at: [29.5, -9.7], face: [33.4, -15], r: 4.4, cam: [25.4, 2.2, -5.3, 30.6, 2.7, -12.4, 54], fn: baseball },

@@ -33,6 +33,8 @@ pizza, Italian ices, banana cart, Bitcoin Mining Store, ice cold water, subway, 
 (bananas only), Yankee Stadium, Yankee hats, the ticket scalper, bull mural, Yonkers Records, DMX
 pitbull tribute, fire escape, and Jamie Shady Whiner.
 
+**The real block train:** the train at 21 St only pulls in when somebody really finds a Bitcoin block, live from mempool.space. The board shows the last block, who found it, how many transactions rode it and what they paid. When a real one lands while you are playing, the whole hood knows.
+
 **The time cab:** Halvin Calvin's yellow cab drives you through a tunnel of blocks to five days in Bitcoin history: the first block in 2009, pizza day in 2010, the 2017 pump, the 2021 JPEG year, and 2140 when the last bitcoin comes out. The board shows the real date, block height, coins per block and price for each stop.
 
 **Around the block:** Showtime dancers on the subway who only take Bitcoin tips, the Saylor Shop (an unofficial fan shop with real YouTube videos), Fades by Sal the barber shop, an open hydrant, double dutch, dominoes, the Soft Fork ice cream truck, Jamie's car getting towed by Satoshi Towing, a shell game, miner heaters, a block party, robotaxis, window washers, a basket on a string from Grandma Carmela's window, cops, pigeons, a rat with a slice, and 21 hidden gold coins. There will only ever be 21. Ring the exchange bell a few times and see what the market does.
@@ -41,10 +43,14 @@ The bronze bull is an original sculpture made for this hood.
 
 ## Privacy
 
-No accounts, no cookies, no storage, no tracking, nothing collected. The page loads its own files and
-nothing else. The one exception is the two TVs, in the
-record store and the Saylor Shop: if you open one, the videos load in YouTube's own player, and YouTube's
-rules apply there. Your Ooga Booga Land account and game state are never read or changed.
+No accounts, no cookies, no storage, no tracking, nothing collected. The page loads its own files. It talks to
+two other places and that is all:
+
+- **mempool.space**, to hear when somebody finds a real Bitcoin block. It only listens. Nothing about you is sent
+  beyond what any web request carries.
+- **YouTube**, only if you open the TV in the record store or the Saylor Shop. Then YouTube's rules apply there.
+
+Your Ooga Booga Land account and game state are never read or changed.
 
 ## Run it yourself
 
@@ -67,6 +73,7 @@ edit `hood3d.js` by hand.
 | `src3d/people.js`, `cast.js`, `cars.js`, `bull.js` | everybody and everything that moves |
 | `src3d/gfx.js`, `kit.js`, `fx.js`, `audio.js`, `bell.js` | light, materials, signs, smoke, sound, the exchange bell |
 | `src3d/tv.js` | the TVs with the YouTube players |
+| `src3d/chain.js`, `blocks.js` | the live block feed, and 21 St station |
 | `src3d/taxi.js` | the time cab, the tunnel and the five years |
 | `src3d/train.js`, `shops.js`, `tow.js`, `block.js` | the subway show, the Saylor Shop and barber, the towing, the summer block |
 | `src3d/world.js`, `core.js` | what is solid, finding a path, talking, the meter |
@@ -80,7 +87,7 @@ Python with `numpy` and `fast_simplification`, and a C compiler:
     python3 build.py
 
 **Testing:** add `?quality=fast` for the light version older phones get by themselves. Add `?qa=1` to turn off the
-automatic quality changes, `?qa=tv` to open just the TV. `window.__hood` has hooks for walking, talking and stepping time in tests.
+automatic quality changes, `?qa=tv` to open just the TV, `?qa=chain` to see just the block feed. `window.__hood` has hooks for walking, talking and stepping time in tests.
 
 ## Connection record
 
