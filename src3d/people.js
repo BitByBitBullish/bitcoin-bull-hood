@@ -60,6 +60,13 @@ class Builder {
     for (let i = 0; i < u.nf * 3; i++) this.idx.push(u.idx[i] + base);
     this.n += u.nv;
   }
+  // one more layer over the clothes: wide(x, y, z) says how far off the body it sits, open(x, y, z) is where it's cut away (below zero is gone, the edge is a clean line)
+  layer(name, color, rough, wide, open = null, lining = null) {
+    const u = unpack(name), c = srgb(color), li = lining && srgb(lining), v = []; for (let i = 0; i < u.nv; i++) { const n = [u.nrm[i * 3] / 127, u.nrm[i * 3 + 1] / 127, u.nrm[i * 3 + 2] / 127], x = u.pos[i * 3], y = u.pos[i * 3 + 1], z = u.pos[i * 3 + 2], d = wide(x, y, z), q = [x + n[0] * d, y + n[1] * d * .3, z + n[2] * d]; v.push({ q, n, a: .30 + .70 * u.ao[i] / 255, i0: u.si[i * 2], i1: u.si[i * 2 + 1], w: u.sw[i] / 255, f: open ? open(...q) : 1 }); }
+    const put = (o, back) => { if (o[back ? "b" : "k"] !== undefined) return o[back ? "b" : "k"]; const s = back ? -1 : 1, k = back ? li : c, a = (back ? .8 : open ? .42 + .58 * smooth(0, .02, o.f) : 1) * o.a; /* darker along the edge, like a zipper */ this.pos.push(...o.q.map((t, j) => t - (back ? o.n[j] * .004 : 0))); this.nrm.push(...o.n.map(t => t * s)); this.col.push(k[0] * a, k[1] * a, k[2] * a); this.mr.push(rough, 0); this.si.push(o.i0, o.i1, 0, 0); this.sw.push(o.w, 1 - o.w, 0, 0); return (o[back ? "b" : "k"] = this.n++); };
+    const cut = new Map(), mid = (p, r) => { const id = p.id < r.id ? p.id + "_" + r.id : r.id + "_" + p.id; if (cut.has(id)) return cut.get(id); const t = p.f / (p.f - r.f), m = (g, h) => g + (h - g) * t, near = t < .5 ? p : r, o = { q: p.q.map((g, j) => m(g, r.q[j])), n: p.n.map((g, j) => m(g, r.n[j])), a: m(p.a, r.a), i0: near.i0, i1: near.i1, w: near.w, f: 0 }; cut.set(id, o); return o; }; v.forEach((o, i) => { o.id = i; });
+    for (let i = 0; i < u.nf; i++) { const t = [0, 1, 2].map(j => v[u.idx[i * 3 + j]]), out = []; for (let j = 0; j < 3; j++) { const p = t[j], r = t[(j + 1) % 3]; if (p.f >= 0) out.push(p); if (p.f >= 0 !== r.f >= 0) out.push(mid(p, r)); } for (let j = 2; j < out.length; j++) { this.idx.push(put(out[0]), put(out[j - 1]), put(out[j])); if (li) this.idx.push(put(out[0], 1), put(out[j], 1), put(out[j - 1], 1)); } }
+  }
   rigid(geo, bone, color, rough = .4, metal = 0) {
     const g = geo.index ? geo : geo, p = g.attributes.position, n = g.attributes.normal, c = srgb(color), base = this.n;
     for (let i = 0; i < p.count; i++) {
@@ -134,9 +141,14 @@ export function personGeo(look) {
   if (L.top === "top_coat" || L.shirt) { b.part("shirt", L.shirt || "#e8e6e0", .85); if (L.tie) b.part("tie", L.tie, .5); }
   if (L.top === "top_uniform" && L.tie) b.part("tie", L.tie, .6);
   if (L.apron) b.part("apron", L.apron, .85);
-  if (L.pants) b.part(L.pants, L.pantC, .92);
+  if (L.pants && L.baggy) b.layer(L.pants, L.pantC, .92, (x, y) => .004 + .030 * smooth(.88, .55, y) + (.0075 * Math.sin(y * 74 + x * 26) + .010) * smooth(.46, .22, y) - .012 * smooth(.16, .10, y)); /* wide legs that pile up on the boots */
+  else if (L.pants) b.part(L.pants, L.pantC, .92);
   else { /* dress: bare shins */ for (const s of [-1, 1]) { const g = new THREE.CapsuleGeometry(.043, .30, 4, 10); g.translate(s * .108, .30, 0); b.rigid(g, s > 0 ? 12 : 15, L.skin, .6); } }
   b.part("shoe_top", L.shoeC, .75); b.part("shoe_sole", L.soleC, .8);
+  if (L.boots) for (const s of [-1, 1]) { const g = new THREE.CylinderGeometry(.052, .057, .115, 18, 1, true); g.scale(1, 1, 1.22); g.translate(s * .112, .150, -.030); b.rigid(g, s > 0 ? 13 : 16, L.shoeC, .8); const t = new THREE.TorusGeometry(.0535, .0105, 8, 20); t.rotateX(Math.PI / 2); t.scale(1, 1, 1.22); t.translate(s * .112, .206, -.030); b.rigid(t, s > 0 ? 13 : 16, L.bootC || "#5a3a1e", .9); }
+  if (L.jacket) { // an open one, over the shirt
+    b.layer("top_coat", L.jacket, .82, (x, y) => .017 + .008 * smooth(1.15, .85, y) + .003 * Math.sin(y * 46 + x * 31), (x, y, z) => Math.min(y - .775, z < .01 ? 1 : Math.abs(x) - (y > 1.40 ? .062 + (y - 1.40) * .30 : .100 - (1.40 - y) * .010 - .038 * smooth(1.30, 1.40, y))), L.lining || "#1a1c20");
+    const g = new THREE.TorusGeometry(.094, .024, 9, 26, 4.45); g.rotateZ(Math.PI / 2 - 4.45 / 2 + Math.PI); g.rotateX(Math.PI / 2); g.scale(1, 1.35, 1); g.rotateX(.20); g.translate(0, 1.492, -.010); b.rigid(g, 2, L.jacket, .82); }
   if (L.chain) { const fat = L.top === "top_puffer" ? 1.62 : L.top.startsWith("top_hood") ? 1.42 : 1.16; const g = new THREE.TorusGeometry(.088, .0078, 7, 34); g.rotateX(Math.PI / 2); g.scale(fat, 1, 1.18 * fat); g.rotateX(.62); g.translate(0, 1.436, .034); b.rigid(g, 2, "#ffc84a", .22, 1); }
   if (L.shades) { for (const s of [-1, 1]) { const g = new THREE.CylinderGeometry(.021, .021, .006, 18); g.rotateX(Math.PI / 2); g.scale(1.12, .92, 1); g.translate(s * .033, 1.667, .106); b.rigid(g, 4, L.shades, .08, .3);
       const a = new THREE.BoxGeometry(.004, .005, .10); a.translate(s * .0665, 1.671, .052); b.rigid(a, 4, "#111111", .4, .2); } const br = new THREE.BoxGeometry(.024, .004, .004); br.translate(0, 1.672, .108); b.rigid(br, 4, "#111111", .4, .2); }
