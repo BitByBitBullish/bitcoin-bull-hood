@@ -54,7 +54,7 @@ Dead Coin Memorial, fire escape, and Jamie Shady Whiner.
 
 **Proof and Work:** Long Chain and his two pit bulls, right in front of Yonkers Records. Proof is the gray one, Work is the brown one, and nobody gets past them without showing some work: guess numbers till the mess the computer makes starts with two zeros. Every guess is a real SHA-256. Finding one takes a pile of guesses. Checking it takes one sniff. You can also ask why he wears five chains, pet the dogs, or let Jamie walk them.
 
-**Sneakers on the wire:** Laces and Stitch tie old pairs together and throw them up over the low line, the phone one, every time you walk by the court. Throw one yourself, or let Jamie try to get one down and end up with one more on top. There are 21 pairs, the last one is gold, and number 22 gets rejected. Once it's up, it's up, the same as a payment with blocks piled on it.
+**Sneakers on the wire:** Laces and Stitch tie old pairs together and throw them up over the low line, the phone one, every time you walk by the court. Throw one yourself, or let Jamie try to get one down and end up with one more on top. There are 21 pairs, the last one is gold, and number 22 gets rejected. The more that lands on top, the harder it is to undo, the same as a payment with blocks piled on it.
 
 **Lou's blanket:** fake bags, fake movies, fake gold and Bitcoin number 21,000,001, all on one blanket on the sidewalk. No real brands. Ask about the coin and everybody's computer checks it, one by one, and says no. Then somebody yells cops, and the whole store is gone in two seconds. Jamie is the lookout.
 
