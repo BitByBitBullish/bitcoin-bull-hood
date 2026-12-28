@@ -203,6 +203,7 @@ async function diamond() {
 async function records() { face(-30, 8.0); player.pose = "dance"; visit("Yonkers Records"); const w = await ask("DJ Halving", "Yonkers built this sound. DMX, Mary J. Blige, The LOX. And there's a wall in the back nobody can ever change. What do you want to hear?", [["💿 The talking records", 1], ["📺 The music videos", 2], ["🎧 Just looking", 0, true]]); if (w === 1) { player.pose = null; return blockRecords(); } if (w === 2) { openTv(); await until(() => !$("tv").classList.contains("show"), 1e9); } player.pose = null; }
 export function openTv(list, note) { if (G.skip) return; tv.open(list, note); beat(false); pauseAll(true); }
 export function closeTv() { tv.close(); pauseAll(false); }
+export function tvEsc() { tv.first() ? closeTv() : tvBack(); }
 export function tvBack() { tv.playing() ? tv.back() : closeTv(); }
 async function blockParty() { beat(true); G.party = G.T + 24; player.pose = "dance"; party("dance", 22, 30); shout(["AYYY!", "That's my JAM!", "My knees are going to hate me tomorrow!", "Somebody film this!", "Grandma, get down here!"], 4, 24); P.disco = G.T + 24; await wait(5); shot(-20.2, 4.6, -1.6, -26.0, 1.2, 4.6, 54); await wait(5.5); shot(-24.8, 1.6, 7.4, -26.4, 1.7, 4.4, 50); face(-24, 8); await wait(4); G.bananas += 10; hud("bananas"); await say("DJ Halving", "Bull got rhythm! Four left feet, but they're all on beat. Here, ten bananas from the crowd.", true); }
 export function endParty() { beat(false); G.party = 0; }

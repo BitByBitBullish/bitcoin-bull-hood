@@ -145,7 +145,7 @@ function drawLane(b) {
 const tall = () => innerHeight > innerWidth; function look(px, py, pz, tx, ty, tz, fov, cut) { shot(px, py, pz, tx, ty, tz, fov, cut); view.shot.see = 0; view.shot.up = PD.lane ? T() ? .035 : innerHeight < 480 ? .12 : .085 : 0; if (cut) U.see.value = 0; }
 const cuts = (list) => { let i = -1; return (b, x, t) => { let j = 0; while (j < list.length - 1 && b >= list[j + 1][0]) j++; const k = clamp((b - list[j][0]) / ((list[j + 1] ? list[j + 1][0] : list[j][0] + 12) - list[j][0]), 0, 1), q = list[j][1](k, x, t); if (j !== i) { i = j; if (list[j][2]) list[j][2](); look(...list[j][1](k, x, t), true); } else { view.shot.p.set(q[0], q[1], q[2]); view.shot.t.set(q[3], q[4], q[5]); view.shot.fov = q[6]; } }; };
 const fan = (i, x, z, ry, anim, over = null) => { const p = fans[i]; p.root.position.set(x, groundY(x, z), z); p.root.rotation.y = ry; p.anim = anim; p.over = over; p.root.visible = true; return p; };
-const boardOn = (e) => { $("tb-what").textContent = "1 BITCOIN IS"; $("tb-date").textContent = e.date; $("tb-block").textContent = e.block; $("tb-reward").textContent = e.rew; $("tb-price").textContent = e.price; $("timeboard").classList.add("show"); }, boardOff = () => $("timeboard").classList.remove("show");
+const boardOn = (e) => { $("tb-when").textContent = "DATE"; $("tb-what").textContent = "1 BITCOIN IS"; $("tb-when").textContent = "DATE"; $("tb-date").textContent = e.date; $("tb-block").textContent = e.block; $("tb-reward").textContent = e.rew; $("tb-price").textContent = e.price; $("timeboard").classList.add("show"); }, boardOff = () => $("timeboard").classList.remove("show");
 const pop = (o, text, s = 2.4, h = 2.1) => bubble(o, text, s, h);
 // ---------- set one pass up ----------
 function lineUp(i) {

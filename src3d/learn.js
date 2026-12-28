@@ -44,11 +44,11 @@ export const FACTS = {
   park: "You don't need permission to have a Bitcoin wallet. No bank hours, no credit check, no minimum.",
   lift: "Some people don't try to guess the right floor. They buy the same small amount every week, high or low. That's called dollar cost averaging.",
   boots: "Before it was called the blockchain, Satoshi's own early code called it the timechain. That's where the boots get their name.",
-  trench: "A new meme coin can start with a billion of them, all made in one minute. A 2025 report said about 98 out of 100 on the biggest website for them were pump and dumps. There will only ever be 21 million Bitcoin.",
+  trench: "Anybody can make a new meme coin in about a minute, a billion of them at once, and nobody has to buy it back from you. There will only ever be 21 million Bitcoin.",
   xrp: "XRP isn't Bitcoin. All 100 billion XRP were made at the start by the people who built it. Bitcoin has to be mined, one block at a time.",
   robotaxi: "Bitcoin has no driver either. Since 2009 it only broke down twice, in 2010 and 2013, for a few hours each. It's been rolling ever since.",
   uber: "Your Bitcoin address is like your street address. You can give it out. Your private key is like your house key. Never hand it to anybody.",
-  blanket: "You can fake a handbag, a movie or a gold chain. With Bitcoin, thousands of computers check every coin and every payment by themselves, and a fake one gets thrown out. That's why people say: don't trust, verify.",
+  blanket: "You can fake a handbag, a movie or a gold chain. Bitcoin isn't a vote: every full node checks each block and payment by itself, and throws out a fake. Don't trust, verify.",
   rocket: "Nobody knows who Satoshi is. He wrote nine pages in 2008, turned Bitcoin on in January 2009, and by 2011 he was gone. It never stopped for one day to look for him.",
   river: "When somebody loses their keys, that Bitcoin sinks for good. People who study it think a few million are at the bottom already."
 };

@@ -29,7 +29,7 @@ const AGE = [[0, 2009.01], [57043, 2010.39], [210000, 2012.91], [420000, 2016.52
 const yearAt = (h) => { let i = 1; while (i < AGE.length - 1 && h > AGE[i][0]) i++; const [a, b] = AGE[i - 1], [c, d] = AGE[i]; return Math.floor(b + (d - b) * clamp((h - a) / (c - a), 0, 1)); }; export const rewardAt = (h) => { const n = Math.floor(h / 210000); if (n > 32) return "0 BTC"; const r = Math.floor(50e8 / Math.pow(2, n)) / 1e8; return (r >= .001 ? +r.toFixed(5) : r.toFixed(8)) + " BTC"; };
 const supply = (h) => { let n = 0, r = 50e8, left = Math.round(h) + 1; while (left > 0 && r >= 1) { const k = Math.min(left, 210000); n += k * Math.floor(r); left -= k; r /= 2; } return n / 1e8; }; // every coin ever made, up to this block
 export const coins = (h) => { const n = supply(h); return h > 6929990 ? "ALL 21 MILLION" : Math.floor(n).toLocaleString("en-US"); };
-function board(date, h) { $("tb-what").textContent = "COINS SO FAR"; $("tb-date").textContent = date; $("tb-block").textContent = h === null ? "RIGHT NOW" : Math.round(h).toLocaleString("en-US"); $("tb-reward").textContent = h === null ? "3.125 BTC" : rewardAt(h); $("tb-price").textContent = h === null ? (chain.tip ? coins(chain.tip.h) : "20 MILLION") : coins(h); }
+function board(date, h) { $("tb-what").textContent = "COINS SO FAR"; $("tb-when").textContent = "DATE"; $("tb-date").textContent = date; $("tb-block").textContent = h === null ? "RIGHT NOW" : Math.round(h).toLocaleString("en-US"); $("tb-reward").textContent = h === null ? "3.125 BTC" : rewardAt(h); $("tb-price").textContent = h === null ? (chain.tip ? coins(chain.tip.h) : "20 MILLION") : coins(h); }
 const showBoard = (on) => $("timeboard").classList.toggle("show", on);
 // ---------- build ----------
 export function buildTaxi(scene) {

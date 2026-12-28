@@ -26,4 +26,4 @@ https://github.com/mrdoob/three.js/blob/dev/LICENSE
 SIL Open Font License: https://openfontlicense.org  Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0
 
 **Music videos** are not in this repository. The record store window plays the artists' official
-YouTube videos, inside YouTube's own player, only after a visitor taps.
+YouTube videos, inside YouTube's own player, only after a visitor picks one.

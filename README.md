@@ -57,7 +57,7 @@ Dead Coin Memorial, fire escape, and Jamie Shady Whiner.
 
 **The Cypher Punks:** a rap circle with a live beat. They drop a line, you land the last word.
 
-**The Trenches:** a hole in the sidewalk where people go to get rich on meme coins. Climb down and meet Private Keys, Corporal Cope, Doc Hopium and Diamond Dana, buy a coin on a made up website, watch it go up 23 times, try the SELL button, and leave in a barrel. Somebody always robs you (three different ways), and Grandma Carmela always asks you one Bitcoin question from the top of the wall. Nothing in there is real money. The coins and the website are made up. The lesson comes from real numbers: a 2025 report by Solidus Labs called about 98 out of 100 coins on the biggest meme coin website pump and dumps. That website disputes the report.
+**The Trenches:** a hole in the sidewalk where people go to get rich on meme coins. Climb down and meet Private Keys, Corporal Cope, Doc Hopium and Diamond Dana, buy a coin on a made up website, watch it go up 23 times, try the SELL button, and leave in a barrel. Somebody always robs you (three different ways), and Grandma Carmela always asks you one Bitcoin question from the top of the wall. Nothing in there is real money. The coins and the website are made up. The lesson is simple: anybody can make a coin in a minute, and nobody has to buy it back from you.
 
 **A carriage to Central Park:** the horse retired, so Jamie pulls it, and gets paid in a meme coin called HAYCOIN. Two gentlemen with cigars are always in the back: one always thinks something bad is about to happen, the other one only ever says get to one Bitcoin. They both used to save in gold. Now it's Bitcoin, because you can carry it. Miss Birdie and the Lightning pigeons (real routing, more feathers), Proof of Toys with a claw machine that only ever had 21 prizes, and the Hodltel.
 
@@ -89,8 +89,13 @@ No accounts, no cookies, no storage, no tracking, nothing collected. The page lo
 two other places and that is all:
 
 - **mempool.space**, to hear when somebody finds a real Bitcoin block, to read the newest blocks, and to read the price, difficulty, hashrate and
-  fees. It only listens. Nothing about you is sent beyond what any web request carries.
-- **YouTube**, only if you open the TV in the record store or the Saylor Shop. Then YouTube's rules apply there.
+  fees. It only listens. Nothing about you is sent beyond what any web request carries. Every number ages by itself: the price is hidden
+  after 3 minutes without a good answer, fees after 11, difficulty after 25, hashrate after two and a half hours, and the newest block after 4
+  minutes without hearing from the feed. It all comes back by itself with the next good answer.
+- **YouTube**, only after you pick a video on the TV in the record store or the Saylor Shop. Opening the TV shows a list that is drawn
+  on this page, and "No thanks" closes it, so nothing is asked from YouTube until you choose one. The pick loads that one player.
+  "Other videos" after that loads the rest. YouTube's own rules apply to its players. Close the TV and they are gone, and the next time you
+  open it you get the list again.
 
 The records talk with the voices already on your phone or computer. Only voices that work on the device itself are used, so no words are
 sent anywhere. No voice on your device, or the sound is off? The words still show up on the screen.
