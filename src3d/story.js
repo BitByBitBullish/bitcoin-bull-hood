@@ -11,7 +11,7 @@ import { fight } from "./fight.js";
 import { cypher } from "./cypher.js";
 import { park } from "./park.js";
 import { lift } from "./lift.js";
-import { riverLook, dockY } from "./pier.js";
+import { riverLook, dockY, SEAT, AT } from "./pier.js";
 import { rocket } from "./rocket.js";
 import { blanket } from "./blanket.js";
 import { riders } from "./crew.js";
@@ -159,13 +159,13 @@ export const EXTRAS = [
   { id: "lift", label: "🛗 The price elevator", at: [18.3, 22.7], r: 2.4, face: [15.4, 24.7], cam: [16.7, 2.05, 19.2, 16.6, 2.0, 25, 50], fn: lift },
 
   { id: "boots", label: "🥾 Timechains", at: [-20.75, 23.15], r: 2.3, face: [-20.4, 26], cam: [-22.4, 1.9, 19.2, -19.6, 1.5, 23.6, 48], fn: boots },
-  { id: "down", label: "🌊 Walk down to the river", at: [-28.3, 17.6], r: 3.6, face: [-60, 17.6], go: [-108.1, 36], soft: 1 },
-  { id: "river", label: "🌊 Sit and watch the river", at: [-108.1, 36], r: 2.6, face: [-140, 36], fn: riverLook },
+  { id: "down", label: "🎆 Go see the fireworks and the rocket", at: [-28.3, 17.6], r: 3.6, face: [-60, 17.6], go: [-108.0, 33.6], soft: 1 },
+  { id: "river", label: "🎆 Sit down and watch the fireworks", at: AT(), r: 3.5, face: [SEAT[0], SEAT[1] - 3], fn: riverLook },
   { id: "blanket", label: "👜 Stuff on the blanket", at: [3.75, 22.5], r: 2.5, face: [6.1, 23.0], get cam() { return innerHeight > innerWidth ? [8.6, 2.5, 18.3, 6.0, .85, 23.0, 50] : [8.3, 2.35, 19.0, 5.75, .85, 23.0, 50]; }, fn: blanket },
   { id: "riders", label: "🛞 The Reward Riders", at: [-16.9, 12.2], r: 2.5, face: [-19.15, 12.45], get cam() { return innerHeight > innerWidth ? [-15.0, 1.7, 15.8, -18.35, 1.3, 12.75, 42] : [-14.4, 1.75, 17.5, -17.9, 1.15, 13.0, 50]; }, fn: riders },
   { id: "kicks", label: "👟 Sneakers on the wire", at: [17.0, 10.0], r: 2.3, face: [18.9, 10.7], get cam() { return innerHeight > innerWidth ? [23.3, 1.2, 7.1, 18.25, 3.35, 11.0, 62] : [23.4, 1.2, 7.9, 18.6, 3.75, 11.8, 58]; }, fn: kicks },
   { id: "proof", label: "🐕 The guy with the two pit bulls", at: [-23.5, 8.8], r: 2.3, face: [-26.4, 8.8], get cam() { return innerHeight > innerWidth ? [-22.35, 1.95, 5.15, -24.95, 1.20, 8.85, 50] : [-23.0, 1.55, 5.35, -25.1, 1.06, 8.75, 47]; }, fn: proof },
-  { id: "rocket", label: "🚀 Watch the moon rocket", at: [-105.8, 31.4], r: 2.7, face: [-104.4, 28.9], get cam() { const y = dockY(-104.4); return innerHeight > innerWidth ? [-101.6, y + 2.1, 34.2, -105.35, y + 1.6, 29.5, 46] : [-100.7, y + 1.95, 33.2, -104.6, y + 1.55, 28.9, 50]; }, fn: rocket },
+  { id: "rocket", label: "🚀 See the moon rocket go up", at: [-105.8, 31.4], r: 3.5, face: [-104.4, 28.9], get cam() { const y = dockY(-104.4); return innerHeight > innerWidth ? [-101.6, y + 2.1, 34.2, -105.35, y + 1.6, 29.5, 46] : [-100.7, y + 1.95, 33.2, -104.6, y + 1.55, 28.9, 50]; }, fn: rocket },
   { id: "radar", label: "🪧 The billboard", at: [16.6, -8.2], r: 1.4, face: [21.6, -14], cam: [23.4, 2.0, -.4, 21.7, 13.2, -14.2, 52], fn: radarLook },
   { id: "robotaxi", label: "🤖 Hail a robotaxi", at: [17.6, 12.3], r: 4.6, face: [17.6, 16], cam: [14.7, 2.4, 10.4, 18.0, 1.2, 14.8, 54], fn: robotaxi, soft: 1 },
   { id: "uber", get label() { return P.towed ? "👮 Officer Merkle" : "🚙 Jamie's Juber"; }, at: [5.0, 11.4], r: 2.4, face: [3.4, 12.9], cam: [.5, 1.95, 13.35, 4.6, 1.35, 12.0, 50], fn: uber },

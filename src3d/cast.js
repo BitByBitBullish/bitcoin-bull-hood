@@ -1,13 +1,13 @@
 // Who is who on the block, where they stand, and what they say.
 import * as THREE from "three";
-import { Person, randomLook, lowGeo } from "./people.js";
+import { Person, randomLook, lowGeo, personGeo } from "./people.js";
 import { Batch, thing, F, fit, geo, drawBitcoin } from "./kit.js";
 import { groundY, hits } from "./city.js";
 import { G, pick, rand, bubble, clamp, angDiff } from "./core.js";
 import { P } from "./props.js";
 import { sfx } from "./audio.js";
 
-export const JAMIE = { head: "head_long", skin: "#e8b894", hair: "hair_slick", hairC: "#7a5a30", stubble: .8, top: "top_coat", topC: "#8a7a3a", shirt: "#d8c8a0", tie: "#8a3a2a", pants: "pants_slim", pantC: "#5a5440", shoeC: "#3a2a1c", soleC: "#1c140c" }; // he is also the one swimming in from the yacht
+export const JAMIE = { head: "head_long", skin: "#e8b894", hair: "hair_crop", hairC: "#7a5a30", hat: "hat_back", hatC: "#f0761c", stubble: .8, top: "top_coat", topC: "#8a7a3a", shirt: "#d8c8a0", tie: "#8a3a2a", pants: "pants_slim", pantC: "#5a5440", shoeC: "#3a2a1c", soleC: "#1c140c" }; // he is also the one swimming in from the yacht
 export const cast = {}, npcs = []; let lodT = -1;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export class Npc {
@@ -17,6 +17,9 @@ export class Npc {
   get pos() { return this.o.position; }
   line() { const l = this.lines[this.li++ % this.lines.length]; return l || "Nice night."; }
   bub(t, s) { if (!this.o.visible) return; bubble(this.o, t, s, this.p.anim === "crouch" || this.p.anim === "sit" || this.p.anim === "shake" ? 1.5 : 2.05 * this.p.h); }
+  headwear() { // a bellboy hat, a chef hat or a mask goes on his bare head, never on top of his cap
+    const w = this.p.bone("head").children.some(c => c.userData.hat), m = this.p.mesh; if (w === !!this.off1) return; const now = { hi: this.hi || m.geometry, lo: this.lo }, then = this.other || { hi: personGeo(this.bare), lo: null }; this.off1 = w; this.other = now; this.hi = m.geometry = then.hi; this.lo = then.lo;
+  }
   launch(vx, vz, up = 6) { if (this.fixed || this.st === "air" || this.st === "down") return false; this.st = "air"; this.v = V(vx, up, vz); this.sp = rand(5, 9) * (Math.random() < .5 ? -1 : 1); this.p.anim = "tumble"; this.p.rate = 20; this.sa = 0; return true; }
   update(dt, t, player, camPos, frustum) {
     const o = this.o, p = this.p;
@@ -28,7 +31,7 @@ export class Npc {
       const dx = o.position.x - player.x, dz = o.position.z - player.z, d = Math.hypot(dx, dz); if (d < .95 && d > .01 && !G.busy) { o.position.x += dx / d * dt * 1.6; o.position.z += dz / d * dt * 1.6; } else if (!this.hold) { o.position.x += (this.home.x - o.position.x) * dt * .8; o.position.z += (this.home.z - o.position.z) * dt * .8; } }
     if (this.party && G.T < this.party && this.st === "home") p.anim = this.pa; else if (this.party) { this.party = 0; if (this.st === "home") p.anim = this.home.anim; }
     const near = o.position.distanceTo(camPos), look = o.position.distanceTo(player); p.lookAt = !this.opt.noLook && look < 5.5 && !["phone", "scroll", "wall", "cook", "tumble", "sitfloor"].includes(p.anim) ? player : null;
-    const s = this.sph || (this.sph = new THREE.Sphere()); s.center.copy(o.position).y += 1; s.radius = 1.6; const vis = frustum.intersectsSphere(s); this.vis = vis; p.mesh.castShadow = near < 14; { const m = p.mesh; if (!this.hi) this.hi = m.geometry; if (vis && near > 18.5 && !this.lo && lodT !== G.T) { lodT = G.T; this.lo = lowGeo(this.hi); } if (this.lo) { if (near > 18.5) m.geometry = this.lo; else if (near < 17) m.geometry = this.hi; } } if ((vis || near < 5) && (near < 16 || ((this.fr = (this.fr | 0) + 1) % 2 === 0))) p.update(near < 16 ? dt : dt * 2, t); else if (this.st !== "home") p.update(dt, t);
+    if (this.bare) this.headwear(); const s = this.sph || (this.sph = new THREE.Sphere()); s.center.copy(o.position).y += 1; s.radius = 1.6; const vis = frustum.intersectsSphere(s); this.vis = vis; p.mesh.castShadow = near < 14; { const m = p.mesh; if (!this.hi) this.hi = m.geometry; if (vis && near > 18.5 && !this.lo && lodT !== G.T) { lodT = G.T; this.lo = lowGeo(this.hi); } if (this.lo) { if (near > 18.5) m.geometry = this.lo; else if (near < 17) m.geometry = this.hi; } } if ((vis || near < 5) && (near < 16 || ((this.fr = (this.fr | 0) + 1) % 2 === 0))) p.update(near < 16 ? dt : dt * 2, t); else if (this.st !== "home") p.update(dt, t);
   }
 }
 const phone = () => thing(b => { b.soft("gloss", .078, .155, .010, .004, "#101216", 0, 0, 0).box("paint", .070, .142, .002, "#bcd8ff", 0, 0, -.006, { glow: .9 }).cyl("gloss", .008, .008, .004, "#334", .022, .06, .006, { rx: Math.PI / 2, n: 10 }); });
@@ -75,7 +78,7 @@ export function buildCast(scene) {
   const sl = ["I'm walkin' here!", "Rent went up again. The bull went up more.", "You know a good dentist? Not Tony.", "I parked in 2019. Still can't find it.", "Best slice is across the street. Don't argue with me.", "If Jamie asks, I moved to Jersey.", "My landlord takes sats now. Still won't fix the heat.", "Is that real gold? Asking for a friend. The friend is me.", "Everybody's a trader till the dip shows up.", "I'm not lost. The street is lost.", "Two bulls on one block? This is a nice neighborhood.", "Tell the subway I said it's late."];
   loops.forEach((l, i) => { const q = N("walk" + i, "New Yorker", randomLook(100 + i * 17), l[0][0], l[0][1], 0, "idle", sl, { path: l, speed: rand(1.05, 1.5) }); q.li = i * 2; if (i % 3 === 1) givePhone(q); });
   // ---- the two stars ----
-  const J = N("jamie", "Jamie Shady Whiner", { ...JAMIE }, 8.5, 11.6, Math.PI, "idle", [], { noLook: false }); J.brain = true;
+  const J = N("jamie", "Jamie Shady Whiner", { ...JAMIE }, 8.5, 11.6, Math.PI, "idle", [], { noLook: false }); J.brain = true; J.bare = { ...JAMIE, hat: null, hair: "hair_slick" };
   { const BW = .54, BH = .86, wr = (c, t, y, W, H, sz, col = "#1a0e06") => { c.fillStyle = c.strokeStyle = col; c.lineJoin = "round"; const q = fit(c, t, W / 2, H * y, W * .90, H * sz, F.tag); c.lineWidth = q * .045; c.strokeText(t, W / 2, H * y); }, s = thing(b => { for (const [z, ry] of [[.235, 0], [-.215, Math.PI]]) { b.box("wood", BW + .03, BH + .03, .016, "#b8925e", 0, 0, z, { rx: ry ? .05 : -.05 }); b.face(BW, BH, 620, (c, W, H) => { c.fillStyle = "#ecd9ae"; c.fillRect(0, 0, W, H); c.strokeStyle = "rgba(120,80,40,.16)"; c.lineWidth = 2; for (let i = 0; i < 26; i++) { c.beginPath(); c.moveTo(0, i * H / 26 + 5); c.bezierCurveTo(W * .3, i * H / 26 - 4, W * .7, i * H / 26 + 9, W, i * H / 26 + 2); c.stroke(); }
       if (ry) { ["JAMIE", "SHADY", "WHINER"].forEach((q, i) => wr(c, q, .13 + i * .165, W, H, .17)); wr(c, "ASK ME", .66, W, H, .13, "#a81c14"); wr(c, "ANYTHING", .78, W, H, .13, "#a81c14"); wr(c, "(NOT THAT)", .92, W, H, .075); return; }
       c.save(); c.translate(W * .47, H * .078); c.rotate(-.07); c.fillStyle = "#fffdf6"; c.strokeStyle = "#2a1a0e"; c.lineWidth = W * .008; c.fillRect(-W * .30, -H * .021, W * .60, H * .042); c.strokeRect(-W * .30, -H * .021, W * .60, H * .042); c.fillStyle = "#d8873a"; c.fillRect(-W * .30, -H * .021, W * .17, H * .042); c.fillStyle = "rgba(255,240,200,.5)"; for (let i = 0; i < 9; i++) c.fillRect(-W * (.29 - (i % 5) * .032), -H * .015 + (i % 3) * H * .012, W * .008, H * .005); c.fillStyle = "#8a857c"; c.fillRect(W * .27, -H * .021, W * .035, H * .042); c.fillStyle = "#ff4a12"; c.fillRect(W * .305, -H * .020, W * .022, H * .040); c.strokeStyle = "#7a7468"; c.lineWidth = W * .012; c.lineCap = "round"; for (const k of [0, 1]) { c.beginPath(); c.moveTo(W * (.345 + k * .03), -H * .012); c.bezierCurveTo(W * (.40 + k * .02), -H * .03, W * (.33 + k * .03), -H * .045, W * (.39 + k * .03), -H * .066); c.stroke(); } c.restore();

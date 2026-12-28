@@ -42,6 +42,10 @@ def curlers():
 def beard(): return [E((0,1.592,.040),(.062,.050,.062)),E((0,1.565,.070),(.034,.032,.032),k=.03),B((0,1.72,0),(.2,.085,.2),.02,op=S,k=.02),B((0,1.60,-.05),(.2,.1,.055),.02,op=S,k=.01),E((0,1.600,.104),(.026,.0125,.03),op=S,k=.006),N(.002,150)]
 def stache(): return [C((.003,1.616,.1055),(.029,1.607,.0885),.0062,.0034,mir=True),N(.0010,(200,60,200))]
 def cap(): return [E((0,1.728,-.010),(.0915,.090,.112)),B((0,1.60,0),(.2,.112,.2),.004,op=S,k=.004),E((0,1.712,.112),(.070,.010,.082),rot=(12,0,0),k=.004),Y((0,1.818,-.012),.010,.005,k=.004)]
+def capback(): # a baseball cap turned around: the brim hangs in the back, the strap and the gap are on the forehead
+    return [E((0,1.728,-.010),(.0935,.092,.114)),B((0,1.585,.031),(.22,.112,.26),.004,rot=(-16,0,0),op=S,k=.004),
+        E((0,1.654,-.132),(.071,.0085,.082),rot=(-27,0,0),k=.004),Y((0,1.819,-.012),.010,.005,k=.004),
+        Y((0,1.743,.120),.037,.046,.003,rot=(90,0,0),op=S,k=.003),C((0,1.7285,.1005),(.026,1.7275,.0965),.0085,.0085,k=.003,mir=True),C((.026,1.7275,.0965),(.050,1.7245,.0815),.0085,.0085,k=.003,mir=True)]
 def beanie(): return [E((0,1.735,-.012),(.092,.103,.112)),B((0,1.60,0),(.2,.110,.2),.004,op=S,k=.004),T((0,1.722,-.010),.086,.016,k=.006),N(.0022,(150,18,150),12)]
 def copcap(): return [Y((0,1.742,-.010),.092,.030,.01),E((0,1.785,-.012),(.128,.030,.135),k=.012),E((0,1.722,.102),(.066,.009,.055),rot=(22,0,0),k=.004)]
 def paperhat(): return [B((0,1.790,-.008),(.070,.055,.115),.012),B((0,1.752,-.008),(.083,.024,.122),.012)]
@@ -88,7 +92,7 @@ SK=[('head_lean',head(),1700,.0032),('head_wide',head(1.18,.9,1.2,1.15,1.05,1.14
     ('head_fem',head(.82,0,.80,.55,1.25,.84,.85,1.05),1700,.0032),('head_gran',head(.95,.35,1.15,.7,.8,.92,1.1,1.15,1.),1700,.0032)]
 HAIR=[('brow',eyebrow(),160,.0016),('brow_thin',eyebrow(.62),160,.0013),('hair_crop',crop(),550,.004),('hair_afro',afro(),700,.005),('hair_long',longh(),800,.005),('hair_bun',bun(),700,.0045),('hair_slick',slick(),700,.004),('hair_curlers',curlers(),1200,.0042),
     ('beard',beard(),600,.0035),('stache',stache(),200,.0016)]
-HAT=[('hat_cap',cap(),800,.0042),('hat_beanie',beanie(),700,.0045),('hat_cop',copcap(),700,.0045),('hat_paper',paperhat(),220,.005),('hat_bucket',bucket(),600,.005)]
+HAT=[('hat_cap',cap(),800,.0042),('hat_back',capback(),1200,.0032),('hat_beanie',beanie(),700,.0045),('hat_cop',copcap(),700,.0045),('hat_paper',paperhat(),220,.005),('hat_bucket',bucket(),600,.005)]
 BODY=[('arms',forearms(),700,.007),('hands',hands(),900,.0032),('top_hoodie',hoodie(),1500,.0075),('top_hoodie_big',hoodie(1.18,.9),1500,.0075),('top_puffer',puffer(),1800,.0075),('top_tee',tee(),1100,.007),('top_tee_big',tee(1.15,1.),1100,.007),
     ('top_uniform',uniform(),1500,.0065),('top_coat',coat(),1600,.0075),('shirt',shirt(),500,.007),('tie',tie(),160,.004),('top_dress',dress(),1500,.008),('apron',apron(),700,.0055),
     ('pants_jeans',pants(),950,.007),('pants_slim',pants(.88,.10,.0038),850,.007),('shoe_top',sneakU(),500,.0045),('shoe_sole',sneakS(),160,.005)]
@@ -119,14 +123,13 @@ def skin(name,g):
             W[:,0]-=L_;W[:,11]+=L_*b;W[:,14]+=L_*(1-b)
     o=np.argsort(-W,1)[:,:2];w=np.take_along_axis(W,o,1);w=w/np.maximum(w.sum(1,keepdims=True),1e-6)
     return o.astype(np.uint8),w[:,0]
-def build():
+def build(only=None):
     out={}
-    allp=dict((a,(b,c,e)) for a,b,c,e in SK+HAIR+HAT+BODY)
-    occl={'head':allp['hair_crop'][0][:1]}
+    allp=dict((a,(b,c,e)) for a,b,c,e in SK+HAIR+HAT+BODY if not only or a in only)
     for name,(ps,tris,h) in allp.items():
         if name in('hands','arms','shoe_top','shoe_sole') or name.startswith(('top','pants')): lo,hi=(-.84,-.01,-.30),(.84,1.62,.34)
         else: lo,hi=(-.30,.55,-.30),(.30,1.90,.30)
-        if name.startswith(('head','hair','brow','hat','beard','stache')): lo,hi=(-.17,1.34,-.17),(.17,1.90,.22)
+        if name.startswith(('head','hair','brow','hat','beard','stache')): lo,hi=(-.17,1.34,-.25 if name=='hat_back' else -.17),(.17,1.90,.22)
         g=sculpt(ps,lo,hi,h,tris,aoR=.05 if name.startswith('head') else .09,agg=5)
         g['si'],g['sw']=skin(name,g);out[name]=g
     return out

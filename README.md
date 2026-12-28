@@ -94,7 +94,7 @@ Dead Coin Memorial, fire escape, and Jamie Shady Whiner.
 
 **Jamie's hood tour:** open the map and tap Take Jamie's tour, or wait till he offers. Every place, one stop, one look and one line each, down the hill and right onto the pier. Or only the big ones. The tour keeps itself up to date: any new place on the map joins the road by itself. A new place should still get its own line in `src3d/tour.js` and a fact in `src3d/learn.js`.
 
-**The Dip Pier:** walk down the hill at the west end of the avenue to the Hudson. A park, a walk along the water, a pier with the whole bridge in front of you, Mr. Rivera fishing for the dip, and a bench where the fireworks come to you. The cars take the tunnel to Jersey. Jamie's yacht sinks for good, he swims in, and he drives by in the next rental.
+**The Dip Pier:** walk down the hill at the west end of the avenue to the Hudson. A park, a walk along the water, a pier with the whole bridge in front of you, Mr. Rivera fishing for the dip, and a bench that looks off the side at nothing but water and sky, where the fireworks come to you. Lit signs show you the bench and the rocket. The cars take the tunnel to Jersey. Jamie's yacht sinks for good, he swims in, and he drives by in the next rental.
 
 **Timechains:** the boot shop. Pick a pair, then walk half a block without creasing them. The mark on the box is our own: a Merkle tree, the way a Bitcoin block packs all of its payments into one fingerprint.
 
