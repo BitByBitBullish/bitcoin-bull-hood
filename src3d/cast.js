@@ -7,7 +7,7 @@ import { G, pick, rand, bubble, clamp, angDiff } from "./core.js";
 import { P } from "./props.js";
 import { sfx } from "./audio.js";
 
-export const JAMIE = { head: "head_long", skin: "#e8b894", hair: "hair_crop", hairC: "#7a5a30", hat: "hat_back", hatC: "#f0761c", stubble: .8, top: "top_coat", topC: "#8a7a3a", shirt: "#d8c8a0", tie: "#8a3a2a", pants: "pants_slim", pantC: "#5a5440", shoeC: "#3a2a1c", soleC: "#1c140c" }; // he is also the one swimming in from the yacht
+export const JAMIE = { head: "head_long", skin: "#b07449", hair: "hair_crop", hairC: "#1c1410", hat: "hat_back", hatC: "#f0761c", stubble: .8, top: "top_coat", topC: "#8a7a3a", shirt: "#d8c8a0", tie: "#8a3a2a", pants: "pants_slim", pantC: "#5a5440", shoeC: "#3a2a1c", soleC: "#1c140c" }; // he is also the one swimming in from the yacht
 export const cast = {}, npcs = []; let lodT = -1;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export class Npc {
