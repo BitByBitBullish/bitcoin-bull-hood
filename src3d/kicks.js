@@ -3,7 +3,7 @@
 // The low wire is the phone line. Nobody here throws anything at the power line, and they say so. Laces and Stitch are made up, and so are the sneakers.
 import * as THREE from "three";
 import { G, say, ask, wait, until, earn, pick, rand, clamp, lerp, holdMeter, inGreen, bubble } from "./core.js";
-import { player, bull, shot, view, face } from "./play.js";
+import { player, bull, shot, view, face, camera } from "./play.js";
 import { Npc, cast, npcs } from "./cast.js";
 import { solidRound, groundY, lamps } from "./city.js";
 import { see } from "./gfx.js";
@@ -84,7 +84,7 @@ function stepAct(dt, t) {
 }
 function rest() { for (const n of kids) { n.p.anim = "idle"; n.k = 0; n.arm = 0; n.o.rotation.y = X.on ? n.id === "laces" ? -2.45 : -2.70 : AT[n.id][2]; } }
 // nobody walks through the picture while they talk
-let hid = []; function room(on) { for (const n of npcs) { if (!n.path || n.fixed || n.off) continue; const o = n.o.position, inside = on && o.x > 14.8 && o.x < 24.5 && o.z > 7.6 && o.z < 13.2; if (inside && n.o.visible) { n.o.visible = false; hid.push(n); } else if (!inside && hid.includes(n)) { n.o.visible = true; hid = hid.filter(q => q !== n); } } }
+let hid = []; function room(on) { for (const n of npcs) { if (n.fixed || n.off || kids.includes(n) || n === cast.jamie) continue; const o = n.o.position, inside = on && (n.path && o.x > 14.8 && o.x < 24.5 && o.z > 7.6 && o.z < 13.2 || Math.hypot(o.x - camera.position.x, o.z - camera.position.z) < 3.6); /* and nobody from the court has his head in the lens */ if (inside && n.o.visible) { n.o.visible = false; hid.push(n); } else if (!inside && hid.includes(n)) { n.o.visible = true; hid = hid.filter(q => q !== n); } } }
 export function stepKicks(dt, t) {
   if (!up) return; if (X.on || hid.length) room(X.on); const p = player.pos, d = Math.hypot(p.x - 19.3, p.z - 11);
   if (!X.act && !X.on && !G.busy && !player.ride && d < 17 && t > X.next && X.n < MAX) { const q = spare(); if (q) { const n = kids[X.n % 2]; grabPair(q, n); X.act = { kid: n, q, t: 0 }; X.next = t + rand(6.5, 10); if (d < 10 && Math.random() < .6) n.bub(pick(LET), 1.3); } }
@@ -92,7 +92,7 @@ export function stepKicks(dt, t) {
   stepAct(dt, t); stepPairs(dt, t); if (d < 60 || (still = (still + 1) % 12) === 0) lay(t);
 }
 // ---------- the scene ----------
-const base = (cut) => { tall() ? shot(22.9, 1.75, 7.6, 18.35, 1.35, 10.75, 50, cut) : shot(22.5, 1.65, 8.2, 18.3, 1.30, 10.6, 46, cut); view.shot.see = 0; }, sky = (cut) => { tall() ? shot(22.6, 1.2, 7.5, 18.6, 3.7, 11.7, 62, cut) : shot(23.4, 1.2, 7.9, 18.6, 3.75, 11.8, 58, cut); view.shot.see = 0; }, wires = (cut) => { tall() ? shot(17.6, 4.3, 8.0, 19.3, 6.55, 12.7, 52, cut) : shot(17.0, 4.6, 8.2, 19.5, 6.45, 12.7, 52, cut); view.shot.see = 0; };
+const base = (cut) => { tall() ? shot(22.9, 1.75, 7.6, 18.25, 1.25, 10.65, 41, cut) : shot(22.5, 1.65, 8.2, 18.3, 1.30, 10.6, 46, cut); view.shot.see = 0; }, sky = (cut) => { tall() ? shot(23.3, 1.2, 7.1, 18.25, 3.35, 11.0, 62, cut) : innerHeight < 481 ? shot(23.0, 1.2, 7.7, 19.8, 3.55, 12.7, 58, cut) : shot(23.4, 1.2, 7.9, 18.6, 3.75, 11.8, 58, cut); view.shot.see = 0; }, wires = (cut) => { tall() ? shot(17.6, 4.3, 8.0, 19.3, 6.55, 12.7, 52, cut) : shot(17.0, 4.6, 8.2, 19.5, 6.45, 12.7, 52, cut); view.shot.see = 0; };
 const landed = (q) => until(() => q.mode !== "air" && q.mode !== "hand", 5);
 async function throwOne() {
   const q = spare(); if (!q) return; player.pos.set(17.75, 0, 9.75); player.ry = 0; face(17.9, 13); q.hold = hoof; q.lag = () => S(G.T * 7.6) * .7; q.at = null; mode(q, "hand"); player.pose = "sling"; sky(true); const p = await holdMeter("Hold, then let go in the green", "👟 Hold to swing it");

@@ -133,7 +133,7 @@ async function moon() {
 // ---------- the scene ----------
 export async function rocket() {
   const n = cast.maybe, y = dockY(-104.4); n.p.anim = "talk"; if (D.trips) { /* a new top half is on, the bottom one is the same one he caught */ mood.tf = 1; await wait(.4); stack(); setArms(34, .12); mood.tf = 0; await wait(.3); }
-  const home = () => { n.o.position.set(-104.4, y, 28.9); n.o.rotation.y = .55; n.p.anim = "talk"; }, talkCam = (cut) => { const T = tall(); T ? shot(-101.6, y + 2.1, 34.2, -105.0, y + 1.75, 29.0, 46, cut) : shot(-100.7, y + 1.95, 33.2, -104.6, y + 1.55, 28.9, 50, cut); };
+  const home = () => { n.o.position.set(-104.4, y, 28.9); n.o.rotation.y = .55; n.p.anim = "talk"; }, talkCam = (cut) => { const T = tall(); T ? shot(-101.6, y + 2.1, 34.2, -105.35, y + 1.6, 29.5, 46, cut) : shot(-100.7, y + 1.95, 33.2, -104.6, y + 1.55, 28.9, 50, cut); };
   if (!D.met++) { await say(PM, "You're standing in the splash zone. Good spot."); await say(BB, "Is that a real rocket?"); await say(PM, "Everybody in this hood yells TO THE MOON. I'm the only one who built something."); }
   else if (D.trips) await say(PM, "New top. Same bottom. I catch it and use it again. My wife does that with foil.");
   for (;;) {
