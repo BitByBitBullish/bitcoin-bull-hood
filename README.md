@@ -51,6 +51,8 @@ Dead Coin Memorial, fire escape, and Jamie Shady Whiner.
 
 **The Reward Riders:** Wheelie Dee and a crew on five quads, two dirt bikes and two street bikes, doing wheelies down the avenue. They come through on their own, and every time somebody finds a real block. RR on the shirts. Each quad wears what a block paid: 50, 25, 12.5, 6.25, and 3.125 on the little one at the back. Dee lets you ride hers. Hold the front up while the reward keeps getting cut in half. Do it perfect and you still never pass 21,000 sats, the same math as the 21 million.
 
+**Proof and Work:** a guy called Long Chain and his two pit bulls, right in front of Yonkers Records. Proof is the gray one, Work is the brown one. Finding the right number takes a mountain of guesses, checking it takes one look, and that's the fact you leave with.
+
 **Lou's blanket:** fake bags, fake movies, fake gold and Bitcoin number 21,000,001, all on one blanket on the sidewalk. No real brands. Ask about the coin and everybody's computer checks it, one by one, and says no. Then somebody yells cops, and the whole store is gone in two seconds. Jamie is the lookout.
 
 **The moon rocket:** it stands on a pad in the river, across from the pier. The way up is the whole history of Bitcoin: how high it is, is the block number, and it flies through four rings, one for every halving. The bottom half comes back and two big arms catch it. The top half puts the Bitcoin sign on the moon, and it stays up there. Professor Maybe has a theory about who Satoshi is and never says a name. Nobody knows who Satoshi is, and the fact card says so.
@@ -137,6 +139,7 @@ edit `hood3d.js` by hand.
 | `src3d/park.js`, `park_set.js`, `park_kit.js`, `park_sound.js`, `pigeons.js`, `toys.js`, `hotel.js` | Central Park, the pigeons, the toy store, the hotel |
 | `src3d/lift.js`, `front_lift.js`, `river.js`, `hill.js` | the elevator, the roof, the Hudson, the boats and the fireworks |
 | `src3d/crew.js`, `bikes.js` | the Reward Riders, and the quads, dirt bikes and street bikes they ride |
+| `src3d/pit.js`, `pitbull.js` | Long Chain, Proof and Work, and how the dogs are made |
 | `src3d/tour.js` | Jamie's tour of every place |
 | `src3d/pier.js`, `map.js` | the pier, the tunnel, both shores, Mr. Rivera, and the map |
 | `src3d/boots.js`, `bootmodel.js`, `bootset.js`, `bootwalk.js`, `front_boots.js` | the boot shop and the walk |

@@ -39,7 +39,7 @@ Nobody in these videos has anything to do with this hood, and nobody asked them 
 
 **Made up for the hood:** The Sailor Shop and Captain Mike Sailor, Yonkees Stadium and Yonkees hats, Coinrona,
 Hodlneken, Juber, Timechains, CHUMP.FUN, Yonkers Records, the Hodltel, Satoshi Towing, Soft Fork ice cream, the
-Reward Riders and Wheelie Dee, and everybody you talk to on the street. Some
+Reward Riders and Wheelie Dee, Long Chain and his dogs Proof and Work, and everybody you talk to on the street. Some
 are jokes about famous names. None of them are those companies, teams or people, and nobody approved them.
 
 RR stands for Reward Riders. Their quads, dirt bikes and street bikes are our own shapes, and there is no brand on them.
