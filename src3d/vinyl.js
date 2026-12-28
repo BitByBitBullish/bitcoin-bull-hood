@@ -11,8 +11,9 @@ import { chain } from "./chain.js";
 import { soundKit, sfx, beat, synth } from "./audio.js";
 import { mood } from "./story.js";
 import { fx } from "./fx.js";
-import { speak, hush, prime } from "./voice.js";
-import { CAST, VERSE, fresh, OUCH, PSST } from "./verses.js";
+import { Take, load, hush, prime } from "./voice.js";
+import { TAKES } from "./takes.js";
+import { CAST, VERSE, pickBaby, OUCH, PSST } from "./verses.js";
 const V = (x, y, z) => new THREE.Vector3(x, y, z), S = Math.sin, C = Math.cos, PI = Math.PI, DJ = "DJ Halving", BB = "Bitcoin Bull", JN = "Jamie Shady Whiner", n0 = (n) => n.toLocaleString("en-US");
 const O = { x: -30, z: 6.8 }, at = (x, y, z) => V(O.x + z, y, O.z - x); // the shop: x runs along the wall, minus z goes in from the window
 const CLASSIC = [
@@ -98,19 +99,29 @@ function wake(k) { MO.k = k; MO.open = MO.want = 0; MO.who = "b"; fkey = ""; V0.
 let cap = null, capAt = null; const under = (e) => { cap = el("div", "vin-cap" + (e.cls ? " " + e.cls : "")); el("b", "", e.tag, cap); const t = el("p", "", "", cap); e.text.split(/\s+/).forEach((w, i) => { if (i) t.append(" "); const s = el("span", "", w, t); s.dataset.i = i; }); const q = [...t.children], x = Math.min(...q.map(e => e.offsetLeft)), m = Math.max(...q.map(e => e.offsetLeft + e.offsetWidth)); if (m > x) t.style.width = Math.ceil(m - x) + 3 + "px"; return q; };
 function capPlace() { if (!cap || !capAt) return; const w = innerWidth, h = innerHeight; Q.copy(capAt()).project(camera); const cw = cap.offsetWidth, ch = cap.offsetHeight, x = (Q.x * .5 + .5) * w, y = (-Q.y * .5 + .5) * h, l = clamp(x - cw / 2, 8, Math.max(8, w - cw - 62)); cap.style.left = l + "px"; cap.style.top = clamp(y - ch - 16, 8 + (w < 700 ? 52 : 0), h - ch - 8) + "px"; cap.style.setProperty("--tail", clamp(x - l, 22, cw - 22) + "px"); }
 const J = V(0, 0, 0), overJacket = () => { const m = V0.jk[MO.k]; m.updateWorldMatrix(true, false); return J.setFromMatrixPosition(m.matrixWorld).add(Q2.set(0, SZ * .47 * m.scale.y, 0)); }, overDj = () => J.copy(cast.dj.pos).add(Q2.set(0, 1.93, 0)), Q2 = V(0, 0, 0);
-async function line(row, r, id) {
-  const [w, text, aloud] = row, isDj = w === "d", key = r.live ? "baby" : r.fake ? "jamie" : w === "c" ? 171 : r.h, who = isDj ? CAST.dj : CAST[key], tag = isDj ? "DJ Halving" : r.live ? "Block " + n0(r.h) : who.tag; if (cap) cap.remove(); const sp = under({ tag, text, cls: isDj ? "dj" : w === "m" ? "mum" : "" }); capAt = isDj ? overDj : overJacket; capPlace(); MO.who = w === "c" ? "c" : "b"; const step = (i) => { sp.forEach((e, k) => { e.className = k < i ? "said" : k === i ? "now" : ""; }); if (!isDj) MO.want = 1; }; V0.talk = true;
-  if (w === "m") { const t0 = G.T; MO.mum = true; await until(() => V0.show !== id || G.T - t0 > 2.6, 4); MO.mum = false; } else { const said = aloud || text, a = said.split(/\s+/).length, b = sp.length; await speak(said, who, (i) => { if (V0.show === id) step(a === b ? i : Math.min(b - 1, Math.floor(i / a * b))); }); }
-  V0.talk = false; MO.want = 0; if (V0.show === id) sp.forEach(e => { e.className = "said"; }); return V0.show === id;
+const takeOf = (r) => r.fake ? "jamie" : r.live ? pickBaby(r) : String(r.h);
+// one line, while the take runs. m is when every word starts, and the last number is when the line is over
+async function line(row, m, r, id, take) {
+  const [w, text] = row, isDj = w === "d", tag = isDj ? CAST.dj : r.live ? "Block " + n0(r.h) : CAST[r.fake ? "jamie" : w === "c" ? 171 : r.h], on = () => V0.show === id && !V0.ouch; await until(() => !on() || take.now() >= m[0] - .10, 12); if (!on()) return false;
+  if (cap) cap.remove(); const sp = under({ tag, text, cls: isDj ? "dj" : w === "m" ? "mum" : "" }); capAt = isDj ? overDj : overJacket; capPlace(); MO.who = w === "c" ? "c" : "b"; const a = m.length - 1, b = sp.length, end = m[a]; let was = -1; if (w === "m") MO.mum = true; else V0.talk = true;
+  await until(() => { if (!on()) return true; const t = take.now(); if (w === "m") return t >= end; let i = -1; while (i + 1 < a && t >= m[i + 1] - .02) i++; const k = a === b ? i : Math.min(b - 1, Math.floor(i / a * b)); if (i !== was && i >= 0) { was = i; sp.forEach((e, q) => { e.className = q < k ? "said" : q === k ? "now" : ""; }); } if (!isDj) MO.want = t >= m[0] - .03 && t < end ? 1 : 0; return t >= end; }, 30);
+  V0.talk = false; MO.want = 0; MO.mum = false; if (V0.show === id) sp.forEach(e => { e.className = "said"; }); return on();
 }
-const bar = (n) => { const b0 = Math.floor(V0.step / n); return until(() => Math.floor(V0.step / n) !== b0, 3.2); }; // hold on for the next beat drop
-const ouch = async (r, id) => { if (!V0.ouch) return true; const o = V0.ouch; V0.ouch = null; if (!(await line(["b", o], r, id))) return false; await wait(.2); return V0.show === id; };
-async function perform(r, rows) {
-  const id = ++V0.show; await until(() => V0.show !== id || V0.step >= 0, 1.5); await wait(.25);
-  for (let i = 0; i < rows.length && V0.show === id; i++) { const same = i && rows[i][0] === rows[i - 1][0]; if (song && same && rows[i][0] === "b") await bar(8); else await wait(.16); if (V0.show !== id) return; if (!(await ouch(r, id)) || !(await line(rows[i], r, id))) return; } if (!(await ouch(r, id))) return;
-  if (V0.show !== id) return; if (!r.fake) { sfx("crowd"); fx.spark(at(-.3, 1.7, -3.5), "#ffd27a", 14, 1.4, .06); } await wait(1.1); if (V0.show !== id) return; if (r.dj) { if (!(await line(["d", r.dj], r, id))) return; await wait(1.6); } if (V0.show !== id || !(await ouch(r, id))) return; if (cap) { cap.remove(); cap = null; } V0.idle = true;
+// The take starts on the next one of the beat, so the words land where they were made to land
+function roll(name, meta, i, r, till) {
+  const rate = song ? song.P.bpm / meta.bpm : 1, bar = 240 / meta.bpm, first = meta.rows[i][0], g = Math.floor((first + .02) / (bar / 2)) * (bar / 2);
+  return new Take(name, { rate, gain: 1.25, from: Math.max(0, first - .16), till, begin: (kit) => { const now = kit ? kit.ac.currentTime : G.T; let t = now + .1; if (song) { const half = song.sp * 8; if (kit && !song.dark) t = song.next + ((8 - song.n % 8) % 8) * song.sp; else t = song.t0 + Math.ceil((G.T - song.t0) / half) * half; while (t + (first - g) / rate < now + .12) t += half; } return t - g / rate; } });
 }
-const quietDown = () => { V0.show++; V0.ouch = null; V0.idle = false; hush(); if (cap) cap.remove(); cap = null; V0.talk = false; MO.want = 0; MO.mum = false; };
+async function extra(kind, k, text, r, id, w = "b") { // one line from the end of the file: hands off, or what the DJ thinks
+  const name = takeOf(r), meta = TAKES[name], m = meta[kind][k], t = new Take(name, { gain: 1.25, from: m[0] - .08, till: m[m.length - 1] + .15, begin: (kit) => (kit ? kit.ac.currentTime : G.T) + .06 - (m[0] - .08) }), ok = await line([w, text], m, r, id, t); t.stop(); return ok || V0.show === id; }
+const ouch = async (r, id) => { if (!V0.ouch) return true; const k = V0.ouch - 1; V0.ouch = null; if (!(await extra("ouch", k, OUCH[takeOf(r)][k], r, id))) return false; await wait(.15); return V0.show === id; };
+async function perform(r) {
+  const id = ++V0.show, name = takeOf(r), meta = TAKES[name], rows = VERSE[name]; let v = null; load(name).then(q => { v = q || 1; }); await until(() => V0.show !== id || V0.step >= 0 && v, 4); /* a slow phone line? then the words start without him */ await wait(.1); let take = null;
+  for (let i = 0; i < rows.length && V0.show === id;) { if (V0.ouch) { if (take) take.stop(); take = null; if (!(await ouch(r, id))) return; continue; } if (!take) take = roll(name, meta, i, r, meta.rows[rows.length - 1].slice(-1)[0] + .12); if (await line(rows[i], meta.rows[i], r, id, take)) i++; }
+  if (V0.show !== id) return; await wait(.12); if (take) take.stop(); if (!(await ouch(r, id))) return;
+  if (!r.fake) { sfx("crowd"); fx.spark(at(-.3, 1.7, -3.5), "#ffd27a", 14, 1.4, .06); } await wait(1.1); if (V0.show !== id) return; if (r.dj && meta.dj) { if (!(await extra("dj", 0, r.dj, r, id, "d"))) return; await wait(1.6); } if (V0.show !== id || !(await ouch(r, id))) return; if (cap) { cap.remove(); cap = null; } V0.idle = true;
+}
+const quietDown = () => { V0.show++; V0.ouch = null; V0.talk = false; V0.idle = false; hush(); if (cap) cap.remove(); cap = null; V0.talk = false; MO.want = 0; MO.mum = false; };
 
 // ---------- a beat out of 64 characters ----------
 const CH = [[[0, 0], [0, 0], [8, 1], [10, 1]], [[0, 0], [5, 0], [0, 0], [7, 0]], [[0, 0], [3, 1], [10, 1], [5, 0]], [[0, 0], [8, 1], [3, 1], [10, 1]], [[5, 0], [0, 0], [10, 1], [0, 0]], [[0, 0], [10, 1], [8, 1], [7, 0]]], STAB = [[0, 10], [2, 8, 14], [0, 6], [4, 11], [0, 3, 11]], PENT = [0, 3, 5, 7, 10, 12, 15, 17, 19, 22], hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
@@ -120,7 +131,7 @@ export function score(id) {
   return { bpm: 82 + (d(6) % 8) * 2, root: [45, 43, 41, 46, 40, 48, 42, 44][d(7) % 8], kick, swing: .10 + d(8) / 15 * .16, prog: CH[d(9) % 6], stab: STAB[d(10) % 5], lead: d(11) % 4, hat: d(12) > 7, ghost: d(13) > 7 ? 9 : 15, bass: [0, d(14) > 7 ? 7 : 0, d(15) > 7 ? 12 : 10], notes };
 }
 function strike(kit, P, n, t, sp) {
-  const { tone, noise } = kit, s = n % 16, bar = Math.floor(n / 16), [cr, mj] = P.prog[bar], b = P.root + cr, tt = t + (s % 2 ? sp * P.swing : 0);
+  const duck = V0.talk ? .55 : 1, tone = (f, t, l, v, ...q) => kit.tone(f, t, l, v * duck, ...q), noise = (t, l, v, ...q) => kit.noise(t, l, v * duck, ...q), s = n % 16, bar = Math.floor(n / 16), [cr, mj] = P.prog[bar], b = P.root + cr, tt = t + (s % 2 ? sp * P.swing : 0);
   if (P.kick.includes(s)) { tone(135, tt, .22, .36, "sine", 42); noise(tt, .012, .07, 2600, .8); const k = P.kick.indexOf(s), m = b - 12 + P.bass[k % 3]; tone(hz(m), tt, sp * 2.6, .25, "triangle"); tone(hz(m + 12), tt, sp * 1.8, .055, "sawtooth"); }
   if (s === 4 || s === 12) { noise(tt, .17, .22, 1900, .7); tone(190, tt, .10, .12, "triangle", 120); } if (s === P.ghost) noise(tt, .06, .06, 2100, .8);
   if (s % 2 === 0) noise(tt, .035, s % 4 === 2 ? .065 : .040, 8200, 1); else if (P.hat && s % 4 === 3) noise(tt, .03, .030, 9000, 1); if (P.stab.includes(s)) for (const q of mj ? [0, 4, 7, 11] : [0, 3, 7, 10]) { const f = hz(b + 12 + q); tone(f, tt, .55, .042, "sine"); tone(f * 2, tt, .30, .012, "triangle"); }
@@ -158,18 +169,18 @@ function sheet(r) {
   const g = el("div", "vin-id", "", p); g.setAttribute("aria-label", "The block's fingerprint"); const z = r.fake ? 0 : zeros(r.id); grid = [...r.id].slice(0, 64).map((ch, i) => { const e = el("i", i < z ? "z" : "", ch, g); if (i < z) e.dataset.z = 1; return e; }); el("div", "vin-foot", r.fake ? "No zeros up front. Real blocks always have them." : `That's the block's fingerprint. ${z} zeros up front, that's the work. After that, every number is a note.`, p); return p;
 }
 async function play(i) {
-  const r = V0.rec[i], d = cast.dj, j = V0.jk[i], from = spotOf(i); V0.mode = "play"; V0.k = i; label(r); disc.visible = true; disc.position.set(from[0], from[1], from[2] + .02); disc.rotation.set(PI / 2, 0, 0); disc.userData.m.rotation.y = 0; V0.spin = 0; sfx("swish");
+  const r = V0.rec[i], d = cast.dj, j = V0.jk[i], from = spotOf(i); load(takeOf(r)); V0.mode = "play"; V0.k = i; label(r); disc.visible = true; disc.position.set(from[0], from[1], from[2] + .02); disc.rotation.set(PI / 2, 0, 0); disc.userData.m.rotation.y = 0; V0.spin = 0; sfx("swish");
   // the record slides out, the jacket comes along and leans on the counter
   await tween(.45, k => { disc.position.y = from[1] + k * .02; disc.position.z = from[2] + .02 + k * .28; j.position.z = from[2] + k * .10; }); stand(tall() ? .26 : -.10, -4.0, PI / 2); d.p.anim = "idle"; d.p.over = (p, g, t) => { const b = V0.kick; g[7] = .24 + b * .16; g[3] = .10; g[9] = .13; g[10] = 1.66; g[11] = .06; g[12] = -.16; g[13] = 1.08; g[14] = .42; g[5] = S(t * 2.2) * .04; }; deck(false); view.shot.see = 0;
   const a = disc.position.clone(), b = V(-.06, 1.054, -3.32), ja = j.position.clone(), jb = tall() ? V(-.31, 1.25 + .06, -3.74) : V(-.66, 1.235 + .075, -3.38), big = tall() ? 1.25 : 1.34; await tween(1.0, k => { disc.position.lerpVectors(a, b, k); disc.position.y += S(k * PI) * .28; disc.rotation.x = lerp(PI / 2, 0, clamp(k * 1.25, 0, 1)); j.position.lerpVectors(ja, jb, k); j.position.y += S(k * PI) * .18; j.scale.setScalar(lerp(1, big, k)); j.rotation.set(lerp(-.05, -.16, k), lerp(0, tall() ? .12 : .52, k), 0); }); sfx("tick"); V0.spin = 1; await tween(.65, k => setArm(k)); synth((t, tone, noise) => { noise(t, .05, .10, 900, 1); for (let q = 0; q < 7; q++) noise(t + .08 + Math.random() * .5, .012, .035, 3200, 3); }); await wait(.45); if (G.skip) { await home(i); return; }
-  player.pose = "dance"; const back = (p) => new Promise(q => { let gone = false; const off = way(() => fin()), fin = () => { if (gone) return; gone = true; off(); quietDown(); q(); }; V0.done = fin; const row = el("div", "vin-row", "", p); if (!r.fake) { const ag = el("button", "vin-sc", "🎤 Again", row); ag.addEventListener("click", () => { prime(); sfx("pop"); quietDown(); perform(r, rows); }); const sc = el("button", "vin-sc vin-try", "✋ Scratch it", row); sc.addEventListener("click", scratch); } const x = el("button", "vin-ok", r.fake ? "🗑️ Give it back to him" : "💿 Put it back", row); x.addEventListener("click", () => { sfx("pop"); fin(); }); });
-  const rows = r.fake ? VERSE.jamie : r.live ? fresh(r) : VERSE[r.h]; wake(i); V0.sung = true;
-  if (r.fake) { start({ ...score("3a91c7e2b5d8f1463a91c7e2b5d8f1463a91c7e2b5d8f1463a91c7e2b5d8f146"), lead: 3 }, true); const off = way(quietDown); await perform(r, rows); off(); stop(); if (cap) cap.remove(); cap = null; sfx("scratch"); sfx("no"); V0.spin = 0; await tween(.2, k => setArm(1 - k)); d.bub("REJECTED!", 3); player.pose = "arms"; if (!G.skip) await back(sheet(r)); }
-  else { start(score(r.id)); V0.played++; const p = sheet(r); perform(r, rows); await back(p); }
+  player.pose = "dance"; const back = (p) => new Promise(q => { let gone = false; const off = way(() => fin()), fin = () => { if (gone) return; gone = true; off(); quietDown(); q(); }; V0.done = fin; const row = el("div", "vin-row", "", p); if (!r.fake) { const ag = el("button", "vin-sc", "🎤 Again", row); ag.addEventListener("click", () => { prime(); sfx("pop"); quietDown(); perform(r); }); const sc = el("button", "vin-sc vin-try", "✋ Scratch it", row); sc.addEventListener("click", scratch); } const x = el("button", "vin-ok", r.fake ? "🗑️ Give it back to him" : "💿 Put it back", row); x.addEventListener("click", () => { sfx("pop"); fin(); }); });
+  wake(i); V0.sung = true;
+  if (r.fake) { start({ ...score("3a91c7e2b5d8f1463a91c7e2b5d8f1463a91c7e2b5d8f1463a91c7e2b5d8f146"), lead: 3 }, true); const off = way(quietDown); await perform(r); off(); stop(); if (cap) cap.remove(); cap = null; sfx("scratch"); sfx("no"); V0.spin = 0; await tween(.2, k => setArm(1 - k)); d.bub("REJECTED!", 3); player.pose = "arms"; if (!G.skip) await back(sheet(r)); }
+  else { start(score(r.id)); V0.played++; const p = sheet(r); perform(r); await back(p); }
   quietDown(); sleep(); V0.sung = false; ui.textContent = ""; cap = null; grid = []; stop(); player.pose = null; await home(i);
 }
 // go ahead, try
-let tries = 0; function scratch() { if (V0.mode !== "play") return; sfx("scratch"); const p = at(-.06, 1.10, -3.24); fx.spark(p, "#ffd27a", 12, 1.0, .05); player.pose = "offer"; setTimeout(() => { if (V0.mode === "play") player.pose = "dance"; }, 700); prime(); const o = OUCH[tries++ % OUCH.length]; if (V0.idle) { V0.idle = false; const r = V0.rec[V0.k], id = ++V0.show; (async () => { if (await line(["b", o], r, id)) { await wait(1.4); if (V0.show === id) { if (cap) cap.remove(); cap = null; V0.idle = true; } } })(); } else { V0.ouch = o; hush(); } }
+let tries = 0; function scratch() { if (V0.mode !== "play") return; sfx("scratch"); const p = at(-.06, 1.10, -3.24); fx.spark(p, "#ffd27a", 12, 1.0, .05); player.pose = "offer"; setTimeout(() => { if (V0.mode === "play") player.pose = "dance"; }, 700); prime(); const o = tries++ % 2 + 1; if (V0.idle) { V0.idle = false; const r = V0.rec[V0.k], id = ++V0.show; V0.ouch = o; (async () => { if (await ouch(r, id)) { await wait(1.4); if (V0.show === id) { if (cap) cap.remove(); cap = null; V0.idle = true; } } })(); } else V0.ouch = o; }
 async function home(i) { const j = V0.jk[i], s = spotOf(i); j.userData.big = j.scale.y; const ja = j.position.clone(), a = disc.position.clone(); if (V0.arm) await tween(.25, k => setArm(1 - k)); V0.spin = 0; await tween(.6, k => { disc.position.lerpVectors(a, V(s[0], s[1], s[2] + .02), k); disc.position.y += S(k * PI) * .2; disc.rotation.x = lerp(0, PI / 2, k); j.position.lerpVectors(ja, V(...s), k); j.scale.setScalar(lerp(j.userData.big || 1, 1, k)); j.rotation.set(lerp(-.16, -.05, k), lerp(.52, 0, k), 0); }); disc.visible = false; setArm(0); sfx("clunk"); V0.k = -1; V0.mode = ""; }
 let trips = 0;
 export async function blockRecords() {

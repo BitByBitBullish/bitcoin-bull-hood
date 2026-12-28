@@ -41,8 +41,8 @@ Nobody in these videos has anything to do with this hood, and nobody asked them 
 
 # Made for this hood
 
-Everything you hear and see in the map version was made for this hood, except three.js and the fonts above. No recordings, no samples.
-The talking records use the voices already on your phone or computer. The live numbers come from mempool.space.
+Everything you hear and see in the map version was made for this hood, except three.js and the fonts above. No samples of anybody's music.
+The voices of the talking records and of DJ Halving's rap are computer voices, made for this hood with Kokoro, an open voice model (Apache License 2.0, https://github.com/hexgrad/kokoro). The words are ours. They aren't recordings of a real artist or a celebrity, and none of them is meant to sound like one. The live numbers come from mempool.space.
 
 - DJ Halving's own music video in Yonkers Records, "Ten Minutes, Give or Take": the beat, the words and the pictures were made for this hood.
 - Captain Mike's four storms in the Sailor Shop: the highs, the lows and the dates are real Bitcoin history, rounded. The waves are drawn.

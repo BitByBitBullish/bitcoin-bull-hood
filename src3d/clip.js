@@ -10,13 +10,13 @@ import { P } from "./props.js";
 import { fx } from "./fx.js";
 import { soundKit, sfx, beat } from "./audio.js";
 import { mood, party, jamieRest } from "./story.js";
-import { speak, hush, prime, canTalk, guess } from "./voice.js";
-import { CAST } from "./verses.js";
+import { Take, load, hush, prime } from "./voice.js";
+import { TAKES } from "./takes.js";
 const V = (x, y, z) => new THREE.Vector3(x, y, z), S = Math.sin, PI = Math.PI, DJ = "DJ Halving", tall = () => innerWidth / innerHeight < .8;
 const BEAT = PI / 4.8, S16 = BEAT / 4, BAR = BEAT * 4, BARS = 14, LAST = BARS * 16, END = BARS * BAR + 1.7; // the dance pose in play.js is sin(t * 4.8)
 // ---------- the words. A bar each ----------
 const SONG = [
-  [1, "Ten minutes, give or take, give or take."], [2, "New block, hot out the oven like a cake."], [3, "Twenty one million. The most they can make."], [4, "Don't trust me. Verify. Go on, I can wait."],
+  [1, "Ten minutes, give or take, give or take."], [2, "New block, fresh out the oven like a cake."], [3, "Twenty one million. The most they can make."], [4, "Don't trust me. Verify. Go on, I can wait."],
   [5, "Your keys, your coins. Your lock, your door."], [6, "Gave 'em to a guy? They're not yours anymore."], [7, "He had a nice smile and a marble floor."], [8, "Now he's in Miami and you're mopping a store."],
   [9, "Grandma runs a node right next to the sauce."], [10, "Checks every block. Nobody's her boss."], [11, "Jamie brought a fake. She told him get lost."], [12, "Twenty two million? Not at any cost."],
   [13, "Ten minutes? I got time for a steak."]];
@@ -43,23 +43,22 @@ const C = { id: 0, on: false, pos: 0, n: 0, dark: true, s0: 0, bus: null, kick: 
 function clock() {
   const kit = G.skip ? null : soundKit(); if (!kit) { C.dark = true; C.pos += G.dt; } else {
     const now = kit.ac.currentTime; if (!C.bus) { C.bus = kit.ac.createGain(); C.bus.connect(kit.out); C.low = false; } if (C.dark) { C.dark = false; C.s0 = now + .05 - C.pos; C.n = Math.max(C.n, Math.ceil(C.pos / S16 - .01)); } C.pos = Math.max(C.pos, now - C.s0);
-    const low = C.sing && canTalk(); if (low !== C.low) { C.low = low; C.bus.gain.setTargetAtTime(low ? .60 : 1, now, .05); } // make room for the voice
+    if (C.sing !== C.low) { C.low = C.sing; C.bus.gain.setTargetAtTime(C.sing ? .62 : 1, now, .05); } // make room for the voice
     while (C.n <= LAST + 15 && C.s0 + C.n * S16 < now + .24) { const t = C.s0 + C.n * S16; if (t > now - .03) strike({ ac: kit.ac, to: C.bus, noiseB: kit.noiseB }, C.n, Math.max(t, now + .004)); C.n++; }
   }
-  const st = Math.floor(C.pos / S16); if (st !== C.step) { C.step = st; if (kicks(st)) C.kick = 1; } C.kick *= Math.exp(-G.dt * 9);
+  if (C.take) C.take.now(); const st = Math.floor(C.pos / S16); if (st !== C.step) { C.step = st; if (kicks(st)) C.kick = 1; } C.kick *= Math.exp(-G.dt * 9);
 }
-function silence() { const b = C.bus; C.bus = null; hush(); if (!b) return; try { b.gain.cancelScheduledValues(0); b.gain.setTargetAtTime(0, b.context.currentTime, .012); } catch (e) { /* already quiet */ } setTimeout(() => b.disconnect(), 140); }
+function silence() { const b = C.bus; C.bus = null; C.take = null; hush(); if (!b) return; try { b.gain.cancelScheduledValues(0); b.gain.setTargetAtTime(0, b.context.currentTime, .012); } catch (e) { /* already quiet */ } setTimeout(() => b.disconnect(), 140); }
 // ---------- the picture ----------
 let ui = null, cap, card, flash, grain, sp = []; const el = (tag, cls, txt, dad) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; if (dad) dad.append(e); return e; };
 function dust() { const c = el("canvas"); c.width = c.height = 160; const x = c.getContext("2d"), d = x.createImageData(160, 160); for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.random() * 255; d.data[i + 3] = 255; } x.putImageData(d, 0, 0); return `url(${c.toDataURL()})`; }
 function openUi() { closeUi(); ui = el("div", "ui"); ui.id = "ui-clip"; $("hood").after(ui); grain = el("i", "clip-grain", "", ui); grain.style.backgroundImage = dust(); flash = el("i", "clip-flash", "", ui); el("i", "clip-bar", "", ui); el("i", "clip-bar low", "", ui); cap = el("p", "clip-words", "", ui); card = el("div", "clip-card", "", ui); el("b", "", "“Ten Minutes, Give or Take”", card); el("span", "", "DJ Halving", card); el("span", "", "with the Bitcoin Bull on moo", card); el("span", "", "Yonkers Records", card); }
 function closeUi() { if (ui) ui.remove(); ui = null; sp = []; }
 const lay = (text) => { cap.textContent = ""; sp = text.split(" ").map((w, i) => { if (i) cap.append(" "); return el("span", "", w, cap); }); $("status").textContent = "DJ Halving: " + text; }, light = (i) => sp.forEach((e, k) => { e.className = k < i ? "on" : k === i ? "on now" : ""; });
-async function sing(id) {
-  const here = () => C.id === id && C.on; for (const [b, text] of SONG) {
-    await until(() => !here() || C.pos >= b * BAR - .03, 1e9); if (!here()) return; lay(text); const left = Math.max(1.4, (b + 1) * BAR - C.pos - .14), rate = clamp((guess(text) - .35) / (left - .35), .9, 1.5); // the rhyme lands before the next bar
-    if (canTalk()) { C.sing = true; await speak(text, { ...CAST.dj, rate }, (i) => { if (here()) light(i); }); C.sing = false; } else { const t0 = C.pos, w = text.split(" ").map(q => 2 + q.length), all = w.reduce((m, q) => m + q, 0); let sum = 0; const at = w.map(q => { const r = sum / all; sum += q; return Math.round(r * left / S16) * S16; }), end = left; let k = -1; await until(() => { while (here() && k + 1 < at.length && C.pos - t0 >= at[k + 1]) light(++k); return !here() || C.pos - t0 >= end; }, 1e9); } // no voice here? then the words land on the beat by themselves
-    if (!here()) return; light(sp.length); if (b === 4 || b === 8) await until(() => !here() || C.pos >= (b + 1) * BAR - .2, 3); }
+async function sing(id) { // the voice runs on the same clock as the beat
+  const here = () => C.id === id && C.on, R = TAKES.song.rows; for (let q = 0; q < SONG.length; q++) {
+    const [b, text] = SONG[q], m = R[q]; await until(() => !here() || C.pos >= Math.min(b * BAR - .03, m[0] - .08), 1e9); if (!here()) return; lay(text); C.sing = true; let was = -1;
+    await until(() => { if (!here()) return true; let i = -1; while (i + 1 < m.length - 1 && C.pos >= m[i + 1] - .02) i++; if (i !== was) { was = i; light(i); } return C.pos >= m[m.length - 1]; }, 6); if (!here()) return; C.sing = false; light(sp.length); }
 }
 // ---------- the shots. When, where the bull is, where the camera starts, where it ends ----------
 const HOME = [-25.2, 0, 7, PI / 2], FE = [-29.3, 7.62, -9.25, PI / 2], ST = [.5, 0, 7.8, .3], CO = [-20.6, 0, -6.5, .6]; let eddie = null, jam = null, hidden = [];
@@ -97,11 +96,11 @@ const bounce = (i) => (p, g) => { const b = C.pos * 4.8 + (i % 2) * PI, s = S(b)
 export async function playClip() {
   prime(); const id = ++C.id, me = player.pos.clone(), keep = view.keep, was = { a: mood.ta, c: mood.tc.clone() }, crew = [["dj", -24.7, 5.25, 1.45], ["kid2", -26.5, 5.75, 1.5], ["kid1", -27.3, 7.75, 1.6], ["kid3", -27.1, 4.75, 1.4]].map(([k, x, z, ry]) => ({ n: cast[k], x, z, ry })).filter(q => q.n && !q.n.off && (q.n.st === "home" || q.n === cast.dj)), old = npcs.map(n => [n, n.pa, n.party]);
   for (const q of crew) Object.assign(q, { p: q.n.pos.clone(), r: q.n.o.rotation.y, h: q.n.hold, f: q.n.fixed, o: q.n.p.over, a: q.n.p.anim }); const j = cast.jamie, jo = j.mode !== "gone" && j.mode !== "scene" && j.st === "home" && j.o.visible ? { m: j.mode, p: j.pos.clone(), r: j.o.rotation.y, o: j.p.over, b: j.board.visible } : null; eddie = cast.shellman && !cast.shellman.off && cast.shellman.o.visible ? cast.shellman : null; jam = null;
-  mood.tf = 1; await wait(.45);
+  let got = 0; load("song").then(() => { got = 1; }); mood.tf = 1; await wait(.45); await until(() => got || G.skip, 4);
   try {
     beat(false); openUi(); party("dance", END + 3); crew.forEach((q, i) => { const n = q.n; n.party = 0; n.hold = n.fixed = true; n.o.position.set(q.x, groundY(q.x, q.z), q.z); n.o.rotation.y = q.ry; n.p.anim = "scroll"; /* eyes front */ n.p.over = bounce(i); });
     if (jo && !G.skip) { jam = j; j.mode = "scene"; j.hold = true; j.party = 0; j.board.visible = j.cig.visible = j.squeegee.visible = false; j.o.position.set(-20.6, groundY(-20.6, -6.5), -6.5); j.o.rotation.y = .75; j.p.anim = "sell"; }
-    player.ride = { pos: me.clone(), ry: PI / 2 }; view.keep = true; Object.assign(C, { on: true, pos: 0, n: 0, dark: true, kick: 0, step: -1, cut: -1, sing: false, lit: 0 }); cuts = CUTS(); film(); await wait((PI - (G.T * 4.8) % PI) / 4.8); mood.tf = 0; sing(id);
+    player.ride = { pos: me.clone(), ry: PI / 2 }; view.keep = true; Object.assign(C, { on: true, pos: 0, n: 0, dark: true, kick: 0, step: -1, cut: -1, sing: false, lit: 0 }); cuts = CUTS(); film(); await wait((PI - (G.T * 4.8) % PI) / 4.8); mood.tf = 0; C.take = new Take("song", { gain: 1.3, sync: true, begin: (kit) => (kit ? C.s0 : G.T - C.pos) }); clock(); sing(id);
     await until(() => { if (G.skip) return true; clock(); film(); if (C.pos > END - .5) mood.tf = 1; return C.pos >= END && (!C.sing || C.pos > END + 3); }, 1e9);
   } finally {
     C.on = false; C.id++; silence(); closeUi(); vis(eddie, true); eddie = null; mood.ta = was.a; mood.tc.copy(was.c); view.keep = keep;

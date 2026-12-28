@@ -1,4 +1,4 @@
-// All sound is made on the spot with simple synths. No recordings, nothing loud, nothing plays before the first tap.
+// All sound in here is made on the spot with simple synths. The voices in the record shop are the only recordings, they're in voice.js. Nothing in here is a recording, nothing loud, nothing plays before the first tap.
 import { strike, ring, hall } from "./bell.js";
 let bellB = null; function bellParts() { if (bellB) return bellB; const sr = ac.sampleRate, buf = (...c) => { const b = ac.createBuffer(c.length, c[0].length, sr); c.forEach((d, i) => b.copyToChannel(d, i)); return b; }; return (bellB = { one: [0, 1].map(k => buf(strike(sr, k))), room: buf(hall(sr, 0), hall(sr, 1)) }); }
 let ac = null, out = null, noiseB = null, muted = false, amb = null;

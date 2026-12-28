@@ -121,8 +121,8 @@ one other place, mempool.space. The whole hood can talk to a second one, YouTube
   "Other videos" after that loads the rest. YouTube's own rules apply to its players. Close the TV and they are gone, and the next time you
   open it you get the list again. The map version has no TV list, no player, and its page policy has no permission to open one.
 
-The records talk with the voices already on your phone or computer. Only voices that work on the device itself are used, so no words are
-sent anywhere. No voice on your device, or the sound is off? The words still show up on the screen.
+The voices in Yonkers Records are files in `voice/`, right next to the game. One loads only when somebody plays that record or the music video. Sound off? The words still
+show up on the screen.
 
 There are no ads in it. The billboards only tell jokes and real Bitcoin numbers.
 
@@ -151,6 +151,7 @@ left out of the file completely, it isn't only hidden. `tv.js` and `radar.js` ar
 | `src3d/city.js`, `props.js`, `windows.js` | buildings, street, things on it |
 | `src3d/people.js`, `cast.js`, `cars.js`, `bull.js` | everybody and everything that moves |
 | `src3d/gfx.js`, `kit.js`, `fx.js`, `audio.js`, `bell.js` | light, materials, signs, smoke, sound, the exchange bell |
+| `src3d/voice.js`, `takes.js`, `voice/`, `sculpt/voice/` | the recorded voices, when every word starts, and the scripts that made them and put them on the beat |
 | `src3d/tv.js`, `tv-none.js` | the TVs with the YouTube players, and the empty one the map version gets |
 | `src3d/chain.js`, `blocks.js` | the live block feed, and 21 St station |
 | `src3d/taxi.js` | the time Juber, the tunnel and the five years |
