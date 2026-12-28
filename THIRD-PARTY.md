@@ -37,7 +37,7 @@ Nobody in these videos has anything to do with this hood, and nobody asked them 
 
 # Names in the hood
 
-**Made up for the hood:** The Sailor Shop and Captain Mike Sailor, Yonkees Stadium and Yonkees hats, Coinrona,
+**Made up for the hood:** The Sailor Shop and Captain Mike Sailor, Yonkees Stadium and Yonkees hats, Coinrona, Aunt Miner, Avalong and Bitwhacks (the miners), Con Eddieson,
 Hodlneken, Juber, Timechains, CHUMP.FUN, Yonkers Records, the Hodltel, Satoshi Towing, Soft Fork ice cream, the
 Reward Riders and Wheelie Dee, Long Chain and his dogs Proof and Work, and everybody you talk to on the street. Some
 are jokes about famous names. None of them are those companies, teams or people, and nobody approved them.
