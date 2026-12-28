@@ -9,7 +9,7 @@ There are two builds of it, made from the same source:
 |---|---|---|
 | Play | https://bitbybitbullish.github.io/bitcoin-bull-hood/ooga/ | https://bitbybitbullish.github.io/bitcoin-bull-hood/ |
 | What it's for | Ooga Booga Land's map | BitByBitBullish's own link |
-| Videos | None. Nothing in it can open YouTube | Lists of videos that play from YouTube, only after you pick one |
+| Videos from other people | None. Nothing in it can open YouTube | Lists of videos that play from YouTube, only after you pick one |
 | Real artists, celebrities, brands | None. Some made up names, like Yonkees Stadium, are jokes about famous ones. All of them are listed in `THIRD-PARTY.md` | The same jokes, plus the artists and the person in those videos |
 | Links to the other one | No | No |
 

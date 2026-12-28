@@ -25,10 +25,10 @@ https://github.com/mrdoob/three.js/blob/dev/LICENSE
 
 SIL Open Font License: https://openfontlicense.org  Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0
 
-**Videos: only in the whole hood, the build in the main folder. The map version for Ooga Booga Land, the `ooga/` folder, has none:**
-no video, no list, no player, no artist's or celebrity's name.
+**Videos from other people: only in the whole hood, the build in the main folder. The map version for Ooga Booga Land, the `ooga/` folder,
+has none:** no clip, no list, no YouTube player, no artist's or celebrity's name.
 
-The videos are not in this repository and are not ours. In the whole hood they play inside YouTube's own player, from the
+Those videos are not in this repository and are not ours. In the whole hood they play inside YouTube's own player, from the
 channels that posted them, and only after a visitor picks one. "No thanks" closes the list and nothing is asked
 from YouTube.
 
