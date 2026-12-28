@@ -104,6 +104,8 @@ Dead Coin Memorial, fire escape, and Jamie Shady Whiner.
 
 **Real numbers:** price, 24 hour change, difficulty, hashrate, fees and blocks on every screen come live from mempool.space. If they can't be read, the screens show no number instead of a made up one. The pizza is the one thing that always has a price: with the live number it's a real dollar in sats, and without it the sign and Slack both say it's a game price.
 
+**No signal:** when the phone itself says there's no connection, every number goes quiet after 8 seconds, all at once, and one small line on top says so. The game keeps running. When the connection is back it asks right away, again after 2, 5 and 10 seconds if nothing answers, and the numbers only come back with a real new answer. A block found while the phone was away just shows up on the boards. Only one that's heard the moment it's found gets the train and the party. To see it on an iPhone: stand by the pizza window, turn on airplane mode (Wi-Fi off too), count to ten, and the orange button says game price. Turn it back on and the real price is there a few seconds later.
+
 **Around the block:** Showtime dancers on the subway who only take Bitcoin tips, the Sailor Shop (Captain Mike, a made up old sea captain with one product he never sells), Fades by Sal the barber shop, an open hydrant, double dutch, dominoes, the Soft Fork ice cream truck, Jamie's car getting towed by Satoshi Towing, a shell game, miner heaters, a block party, robotaxis, window washers, a basket on a string from Grandma Carmela's window, cops, pigeons, a rat with a slice, a blimp, boats on the Hudson, Grandma Carmela's twelve word sauce, and 21 hidden gold coins. There will only ever be 21. Ring the exchange bell a few times and see what the market does.
 
 The bronze bull is an original sculpture made for this hood.
@@ -116,7 +118,8 @@ one other place, mempool.space. The whole hood can talk to a second one, YouTube
 - **mempool.space**, to hear when somebody finds a real Bitcoin block, to read the newest blocks, and to read the price, difficulty, hashrate and
   fees. It only listens. Nothing about you is sent beyond what any web request carries. Every number ages by itself: the price is hidden
   after 3 minutes without a good answer, fees after 11, difficulty after 25, hashrate after two and a half hours, and the newest block after 4
-  minutes without hearing from the feed. It all comes back by itself with the next good answer.
+  minutes without hearing from the feed. When the browser itself says there's no connection, all of it is hidden after 8 seconds. It all comes back by itself
+  with the next good answer.
 - **YouTube**, only in the whole hood, never in the map version, and only after you pick a video on the TV in the record store or the Sailor Shop. Opening the TV shows a list that is drawn
   on this page, and "No thanks" closes it, so nothing is asked from YouTube until you choose one. The pick loads that one player.
   "Other videos" after that loads the rest. YouTube's own rules apply to its players. Close the TV and they are gone, and the next time you

@@ -83,7 +83,7 @@ function front(r, dt) { // up, hold it there, set it down
 export function stepCrew2(dt, t) {
   if (!scene) return; const p = player.pos;
   if (X.riders.length < WHO.length) { if (G.T > 3 && !G.busy && G.T > (X.bt || 0)) { X.bt = G.T + .35; makeRider(X.riders.length); } } // put together one at a time once the street is up
-  const b = chain.tip && chain.tip.h; if (b && X.h && b > X.h) { X.block = b; X.next = Math.min(X.next, G.T + 1.2); } if (b) X.h = b;
+  const b = chain.tip && chain.tip.h; if (b && X.h && b > X.h && chain.hot === b) { X.block = b; X.next = Math.min(X.next, G.T + 1.2); } if (b) X.h = b;
   if (X.ride) stepRide(dt, t);
   if (!X.on) { if (G.T > X.next && !cleared() && !G.skip && p.y > -5 && p.y < 9 && X.riders.length === WHO.length) call(); if (!X.ride) return settle(dt); }
   else if (cleared() && !X.ride && !X.show) { clear(); return; }

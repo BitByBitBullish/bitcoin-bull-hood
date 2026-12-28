@@ -1,6 +1,6 @@
 // Every spot, every scene, every joke.
 import * as THREE from "three";
-import { G, $, say, ask, wait, until, tween, toast, bubble, pay, earn, hud, pick, rand, clamp, lerp, angDiff, holdMeter, holdLong, inGreen, meter, ease } from "./core.js";
+import { G, $, say, ask, reword, wait, until, tween, toast, bubble, pay, earn, hud, pick, rand, clamp, lerp, angDiff, holdMeter, holdLong, inGreen, meter, ease } from "./core.js";
 import * as tv from "./tv.js";
 import { subway } from "./train.js";
 import { sailor, barber, slice } from "./shops.js";
@@ -187,8 +187,9 @@ async function bodega() {
     if (food) { fx.spark(mouthPos(), "#ffd27a", 10, 1); await say(BB, pick(["I just saw my ancestors. They want one too.", "Worth every sat. I'd fight a bear for this. I probably will.", "YUM. If this was a coin I'd never sell."])); } else { G.beers = (G.beers || 0) + 1; await say(BB, G.beers >= 3 ? "I love you, AK. I love the cat. I love this STREET." : "GLUG. Ice cold. My horns are ringing."); if (G.beers === 3) { G.wobble = G.T + 25; await say("AK", "Okay boss, that's three. The street's going to move a little. That's normal.", true); } } hold(null); player.pose = null; shot(...spotById("bodega").cam);
   } ak.p.anim = "cook";
 }
+const slack = () => (dollar() ? `DOLLAR SLICE! One dollar! That's ${n0(slice())} sats right now. What are we doing?` : "DOLLAR SLICE! My phone can't get the real Bitcoin price right now, so it's 2,000 sats. That's a GAME price. I made it up. What are we doing?");
 async function pizza() {
-  const cost = slice(); const w = await ask("Slack the pizza man", dollar() ? `DOLLAR SLICE! One dollar! That's ${n0(cost)} sats right now. What are we doing?` : "DOLLAR SLICE! My phone can't get the real Bitcoin price right now, so it's 2,000 sats. That's a GAME price. I made it up. What are we doing?", [["🍕 Pepperoni", "slice"], ["🧀 Plain", "sliceplain"], ["🍍 Pineapple", "pine"], ["Nothing", 0, true]]); if (!w) return;
+  let w; ask("Slack the pizza man", slack(), [["🍕 Pepperoni", "slice"], ["🧀 Plain", "sliceplain"], ["🍍 Pineapple", "pine"], ["Nothing", 0, true]]).then(v => { w = v; }); while (w === undefined) { await until(() => w !== undefined, .2); if (w === undefined) reword(slack()); } /* the price can change, or the signal can drop, while he's standing there */ const cost = slice(); if (!w) return;
   if (w === "pine") { sfx("no"); cast.pizza.p.anim = "hips"; view.shake = .5; await say("Slack the pizza man", "..."); await say("Slack the pizza man", "Get out."); await say(BB, "I was just asking."); await say("Slack the pizza man", "My father built this place with his hands. GET OUT. Come back when you're sorry.", true); cast.pizza.p.anim = "cook"; return; }
   if (await broke("Slack the pizza man", cost)) return; pay(cost); hold(item(w)); await say("Slack the pizza man", "Fold it. You don't fold it, I take it back. That's the law in this store."); await bite("slice", 1.7); if (!G.ratted) { G.ratted = true; await ratHeist(); return; } await say(BB, pick(["The best slice on the block. I'll stamp anybody who says different.", "Still a dollar. When Bitcoin goes up, I pay you less sats for the same slice. I love this place.", "That's a perfect fold. My mother would cry.", "Ten thousand bitcoin for two pies, back in the day. This one's a bargain."]), true);
 }
