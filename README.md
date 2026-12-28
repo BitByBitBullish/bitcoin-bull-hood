@@ -38,7 +38,7 @@ Everybody grew up on a block, in every hood there is, and Bitcoin is made of blo
 
 **21 spots:** the Bull of the Block, Bitcoin Stock Exchange, Trading Desk Cave, AK's bodega, pawn shop,
 pizza, Italian ices, banana cart, Bitcoin Mining Store, ice cold water, subway, streetball, Cee-lo
-(bananas only), Yankee Stadium, Yankee hats, the ticket scalper, bull mural, Yonkers Records, the
+(bananas only), Yonkees Stadium, Yonkees hats, the ticket scalper, bull mural, Yonkers Records, the
 Dead Coin Memorial, fire escape, and Jamie Shady Whiner.
 
 **The real block train:** the train at 21 St only pulls in when somebody really finds a Bitcoin block, live from mempool.space. The board shows the last block, who found it, how many transactions rode it and what they paid. When a real one lands while you are playing, the whole hood knows.
@@ -77,9 +77,9 @@ Dead Coin Memorial, fire escape, and Jamie Shady Whiner.
 
 **Timechains:** the boot shop. Pick a pair, then walk half a block without creasing them. The mark on the box is our own: a Merkle tree, the way a Bitcoin block packs all of its payments into one fingerprint.
 
-**Real numbers:** price, 24 hour change, difficulty, hashrate, fees and blocks on every screen come live from mempool.space. If they can't be read, the screens show no number instead of a made up one.
+**Real numbers:** price, 24 hour change, difficulty, hashrate, fees and blocks on every screen come live from mempool.space. If they can't be read, the screens show no number instead of a made up one. The pizza is the one thing that always has a price: with the live number it's a real dollar in sats, and without it the sign and Slack both say it's a game price.
 
-**Around the block:** Showtime dancers on the subway who only take Bitcoin tips, the Saylor Shop (an unofficial fan shop with real YouTube videos), Fades by Sal the barber shop, an open hydrant, double dutch, dominoes, the Soft Fork ice cream truck, Jamie's car getting towed by Satoshi Towing, a shell game, miner heaters, a block party, robotaxis, window washers, a basket on a string from Grandma Carmela's window, cops, pigeons, a rat with a slice, a blimp, boats on the Hudson, Grandma Carmela's twelve word sauce, and 21 hidden gold coins. There will only ever be 21. Ring the exchange bell a few times and see what the market does.
+**Around the block:** Showtime dancers on the subway who only take Bitcoin tips, the Sailor Shop (Captain Mike Sailor, a made up old sea captain with one product he never sells, and clips on the TVs), Fades by Sal the barber shop, an open hydrant, double dutch, dominoes, the Soft Fork ice cream truck, Jamie's car getting towed by Satoshi Towing, a shell game, miner heaters, a block party, robotaxis, window washers, a basket on a string from Grandma Carmela's window, cops, pigeons, a rat with a slice, a blimp, boats on the Hudson, Grandma Carmela's twelve word sauce, and 21 hidden gold coins. There will only ever be 21. Ring the exchange bell a few times and see what the market does.
 
 The bronze bull is an original sculpture made for this hood.
 
@@ -92,7 +92,7 @@ two other places and that is all:
   fees. It only listens. Nothing about you is sent beyond what any web request carries. Every number ages by itself: the price is hidden
   after 3 minutes without a good answer, fees after 11, difficulty after 25, hashrate after two and a half hours, and the newest block after 4
   minutes without hearing from the feed. It all comes back by itself with the next good answer.
-- **YouTube**, only after you pick a video on the TV in the record store or the Saylor Shop. Opening the TV shows a list that is drawn
+- **YouTube**, only after you pick a video on the TV in the record store or the Sailor Shop. Opening the TV shows a list that is drawn
   on this page, and "No thanks" closes it, so nothing is asked from YouTube until you choose one. The pick loads that one player.
   "Other videos" after that loads the rest. YouTube's own rules apply to its players. Close the TV and they are gone, and the next time you
   open it you get the list again.
@@ -127,7 +127,7 @@ edit `hood3d.js` by hand.
 | `src3d/tv.js` | the TVs with the YouTube players |
 | `src3d/chain.js`, `blocks.js` | the live block feed, and 21 St station |
 | `src3d/taxi.js` | the time Juber, the tunnel and the five years |
-| `src3d/train.js`, `shops.js`, `tow.js`, `block.js` | the subway show, the Saylor Shop and barber, the towing, the summer block |
+| `src3d/train.js`, `shops.js`, `tow.js`, `block.js` | the subway show, the Sailor Shop and barber, the towing, the summer block |
 | `src3d/sauce.js`, `radar.js`, `blimp.js` | Grandma's kitchen, an app sign that is switched off, the blimp |
 | `src3d/parade.js`, `balloon.js`, `folk.js`, `march.js`, `drop.js` | the parade and its band, big crowds, the Bitcoin drop |
 | `src3d/fight.js`, `fightbear.js`, `fightset.js`, `front_gym.js`, `blob.js` | fight night |

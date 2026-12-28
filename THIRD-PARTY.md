@@ -25,5 +25,27 @@ https://github.com/mrdoob/three.js/blob/dev/LICENSE
 
 SIL Open Font License: https://openfontlicense.org  Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0
 
-**Music videos** are not in this repository. The record store window plays the artists' official
-YouTube videos, inside YouTube's own player, only after a visitor picks one.
+**Videos** are not in this repository and are not ours. They play inside YouTube's own player, from the
+channels that posted them, and only after a visitor picks one. "No thanks" closes the list and nothing is asked
+from YouTube.
+
+- Yonkers Records, three official music videos: DMX, Mary J. Blige, The LOX. Their names are in the list
+  because it's their video. They are nowhere else in the hood.
+- The Sailor Shop, six public clips with Michael Saylor in them. His name and his face are nowhere else in the hood.
+
+Nobody in these videos has anything to do with this hood, and nobody asked them to.
+
+# Names in the hood
+
+**Made up for the hood:** The Sailor Shop and Captain Mike Sailor, Yonkees Stadium and Yonkees hats, Coinrona,
+Hodlneken, Juber, Timechains, CHUMP.FUN, Yonkers Records, the Hodltel, Satoshi Towing, Soft Fork ice cream, and
+everybody you talk to on the street. Some are jokes about famous names. None of them are those companies, teams or
+people, and nobody approved them.
+
+**Real, used as history or as plain facts:** Satoshi Nakamoto, Hal Finney, the pizza day, the halvings, and the dead coins
+on the corner with their real dates (BitConnect, Luna, the Squid coin, SafeMoon). XRP is there as a joke about a coin that isn't dead.
+
+**Real places:** Yonkers, Manhattan, Central Park, the Hudson, the Brooklyn Bridge, Jersey.
+
+**Everything else**, the people, the buildings, the signs, the words, the beats and the sounds, was made for this hood
+and is CC0.

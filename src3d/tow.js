@@ -24,7 +24,7 @@ let empty = false; export function lanes(clear) { if (clear === empty) return; e
 const follow = (o, d, dist = 0) => { const k = clamp(dist, 0, 1); o.position.y = groundY(o.position.x, o.position.z); if (d) o.userData.roll(d); return k; };
 export async function uber() {
   const c = cast.merkle; if (P.towed) { await say(M, pick(["Spot's open. The hydrant sends its regards.", "He'll be back. They always park back on the hydrant.", "I miss that heap already. That was my whole month."]), true); return; }
-  if (!met++) { await say(M, "This heap yours?"); await say(BB, "That's Jamie's. It's a Juber. Like an Uber, but it's Jamie."); await say(M, "It's been on my hydrant since yesterday. One ticket every ten minutes. That's a hundred and forty four tickets."); await say(BB, "That's a full day of blocks."); await say(M, "And I still got ink."); }
+  if (!met++) { await say(M, "This heap yours?"); await say(BB, "That's Jamie's. It's a Juber. Like a real car service, but it's Jamie."); await say(M, "It's been on my hydrant since yesterday. One ticket every ten minutes. That's a hundred and forty four tickets."); await say(BB, "That's a full day of blocks."); await say(M, "And I still got ink."); }
   else await say(M, `Ticket number ${count}. I'm running out of windshield.`);
   const w = await ask(M, "So what are we doing, Bull?", [["🚨 Call the tow truck", "tow"], ["🎫 Pay one ticket, 2,000 sats", "pay"], ["I didn't see nothing", 0, true]]);
   if (!w) { count++; await say(M, `Smart bull. That's ${count}.`, true); return; }

@@ -35,7 +35,7 @@ export const FACTS = {
   dutch: "Two ropes, one jumper. You can't be in two places, and you can't spend the same Bitcoin twice. That's the puzzle Satoshi solved.",
   domino: "Every block carries a fingerprint of the one before it. Change an old one and every block after it falls over.",
   icecream: "A soft fork is a rule change the old computers can still live with. A hard fork is when the road splits in two.",
-  saylor: "It's not only people. Companies hold Bitcoin too. One of them has hundreds of thousands.",
+  sailor: "It's not only people. Companies hold Bitcoin too. One of them has hundreds of thousands.",
   barber: "The halving is a haircut for miners. Every 210,000 blocks, about four years, what they get for a block is cut in half.",
   parade: "There have been four halvings so far: 2012, 2016, 2020 and 2024. The last new piece of Bitcoin should come around the year 2140.",
   drop: "Nobody got to buy Bitcoin before it opened. Satoshi told people it was coming, turned it on, and anybody could mine from the start.",
