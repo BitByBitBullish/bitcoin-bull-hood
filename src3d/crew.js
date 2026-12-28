@@ -2,7 +2,7 @@
 // Every quad wears what a block paid: 50, 25, 12.5, 6.25 and 3.125. They come through on their own, and every time somebody finds a real block.
 // Dee lets you ride hers. Hold the wheelie while the reward keeps getting cut in half. Nobody can ever make more than 21,000 on one ride, the same math as the 21 million.
 import * as THREE from "three";
-import { G, $, say, ask, wait, until, way, earn, pick, rand, clamp, lerp, angDiff, toast, bubble } from "./core.js";
+import { G, $, say, ask, wait, until, way, earn, tween, pick, rand, clamp, lerp, angDiff, toast, bubble } from "./core.js";
 import { player, bull, view, shot, face, camera, headPos } from "./play.js";
 import { Npc, cast, npcs } from "./cast.js";
 import { Person } from "./people.js";
@@ -12,9 +12,10 @@ import { P } from "./props.js";
 import { fx } from "./fx.js";
 import { sfx, synth } from "./audio.js";
 import { mood, EXTRA_OF, jamieRest } from "./story.js";
+import { U } from "./gfx.js";
 import { driveOn, carPose, dockY } from "./pier.js";
 import { MID, FROM, END, STRAIGHT, RAMP, LAND, sAt, path, hop, put, buildRun, showRun } from "./pierrun.js";
-import { barge, waterY, yachtUp } from "./river.js";
+import { barge, waterY, jamRiver } from "./river.js";
 import { lanes, cleared } from "./tow.js";
 import { chain } from "./chain.js";
 import { machine, rideOn, print, RR } from "./bikes.js";
@@ -67,7 +68,7 @@ function steer(r, wish, list) { // where to, and how fast he may go on the way t
   return [best === null ? c.z : best, top, bull];
 }
 export function call(dir = Math.random() < .5 ? -1 : 1, s0 = null) {
-  while (X.riders.length < WHO.length) makeRider(X.riders.length); /* somebody came straight here with a link and they are not all put together yet: do it now, never an empty street */ X.on = true; X.dir = dir; X.passes++; X.said = 0; const start = s0 ?? (dir < 0 ? 64 : -90), row = [0, 5, 1, 7, 2, 6, 3, 8, 4];
+  while (X.riders.length < WHO.length) makeRider(X.riders.length); /* somebody came straight here with a link and they are not all put together yet: do it now, never an empty street */ X.on = true; X.dir = dir; X.passes++; X.said = 0; X.low = X.ride ? -1 : X.show ? 0 : Math.floor(Math.random() * 4); /* one of the quads keeps all four on the ground, so you see his face */ const start = s0 ?? (dir < 0 ? 64 : -90), row = [0, 5, 1, 7, 2, 6, 3, 8, 4];
   row.forEach((i, k) => { const r = X.riders[i], c = r.c; c.dir = dir; c.s = start - dir * (k * 4.3 + (i === 4 ? 5 : 0)); c.tilt = false; c.z = r.z = MID; r.side = (k % 2 ? 1 : -1); r.v = 11; r.wait = r.out = 0; r.t = .4 + k * .22; r.big = 0; r.m.up(0); r.m.g.rotation.set(0, dir < 0 ? PI : 0, 0); r.m.g.visible = true; r.done = false; driveOn(c); r.p.cur.set(r.p.goal); });
   return true;
 }
@@ -79,7 +80,7 @@ function engines(dt, list) { // two strokes, up to three of them, louder when th
   synth((t, tone, noise) => { near.forEach(([m, d], i) => { const v = .070 * hush * Math.pow(1 - d / 46, 2) / (1 + i * .5), k = m.kind === "road" ? 82 : m.kind === "dirt" ? 128 : 104, f = k * (m.s < 1 ? 1.5 : 1) * (1 + m.a * .55) * (1 + S(t * 7 + i * 2) * .05); tone(f, t + i * .017, .078, v, "sawtooth", f * .93); tone(f * 2.02, t + .012 + i * .017, .05, v * .4, "square", f * 1.8); if (!i) noise(t, .060, v * .75, 1500 + m.a * 900, .9); }); });
 }
 function front(r, dt) { // up, hold it there, set it down
-  r.t -= dt; const o = r.o; if (r.brake) { r.goal = 0; r.t = .5; } else if (r.t < 0) { r.big = r.big ? 0 : 1; r.t = r.big ? (o.small ? rand(.35, .7) : rand(3.6, 7)) : (o.small ? rand(.5, .9) : rand(.7, 1.5)); r.goal = r.big ? o.up * rand(.88, 1.06) : 0; }
+  r.t -= dt; const o = r.o; if (r.brake || X.low === r.i) { r.goal = 0; r.t = .5; } else if (r.t < 0) { r.big = r.big ? 0 : 1; r.t = r.big ? (o.small ? rand(.35, .7) : rand(3.6, 7)) : (o.small ? rand(.5, .9) : rand(.7, 1.5)); r.goal = r.big ? o.up * rand(.88, 1.06) : 0; }
   const g = r.goal || 0, was = r.up; r.up += (g + (g ? S(G.T * 3.1 + r.i) * .06 : 0) - r.up) * (1 - Math.exp(-(g > r.up ? 3.4 : 5.2) * dt)); if (r.up < .03 && !g) { if (was >= .03 && r.m.g.position.distanceTo(camera.position) < 16) { sfx("bounce", .35); const p = r.m.g.position; fx.dust(V(p.x + r.c.dir * .7, p.y + .05, p.z), 3); } r.up = 0; } r.m.up(r.up);
 }
 export function stepCrew2(dt, t) {
@@ -107,7 +108,7 @@ export function stepCrew2(dt, t) {
     if (want === 0) r.v = Math.max(0, r.v - 30 * dt); r.wait = r.v < .4 && !me ? (r.wait || 0) + dt : 0; if (r.wait > 9) { fx.dust(V(r.m.g.position.x, r.m.g.position.y + .3, r.m.g.position.z), 10); r.wait = 0; r.done = true; r.m.g.visible = false; continue; } // nobody waits forever
     r.v += clamp(want - r.v, -16 * dt, 7 * dt); const oz = c.z; c.z += me && x <= -64 ? clamp(z - c.z, -4.6 * dt, 4.6 * dt) * clamp(r.v / 3, 0, 1) : clamp(z - c.z, -3.4 * dt, 3.4 * dt) * clamp(r.v / 4, .34, 1); c.s += d * r.v * dt; const vz = (c.z - oz) / Math.max(dt, .001); r.lean = lerp(r.lean || 0, vz, 1 - Math.exp(-7 * dt)); if (me && c.s < -47) { c.tilt = true; put(c.o, path(c.s, c.z - MID), -Math.atan2(r.lean, Math.max(4, r.v))); } else driveOn(c); if (Math.abs(r.out) > .01) { r.m.g.position.x += S(c.yaw) * r.out; r.m.g.position.z += C(c.yaw) * r.out; } if (c.s > -47) r.m.g.rotation.y = (d < 0 ? PI : 0) - d * Math.atan2(r.lean, Math.max(4, r.v)); r.m.tilt.rotation.x = clamp(r.lean * (r.m.kind === "quad" ? .03 : .10), -.4, .4);
     r.m.roll(r.v * dt); front(r, dt); r.m.g.visible = !!me || !(d < 0 ? c.s < -86 : c.s > 66 || c.s < -88); { const sh = r.m.g.position.distanceTo(camera.position) < 13; if (sh !== r.sh) { r.sh = sh; if (!r.cast) { r.cast = []; r.m.g.traverse(o => { if (o.isMesh && o.castShadow) r.cast.push(o); }); } for (const o of r.cast) o.castShadow = sh; } } /* far down the road nobody sees his shadow, the same as the people */ if (r.m.g.visible) r.p.update(dt, t); if (!me && (d < 0 ? c.s < -90 : c.s > 67)) { r.done = true; r.m.g.visible = false; }
-    if (!me && r.i === 0 && X.said < 1 && Math.abs(x - p.x) < 9) { X.said = 1; bubble(r.p.root, X.block ? `BLOCK ${n0(X.block)}! LET'S RIDE!` : pick(YELL), 2.4, 2.2); X.block = 0; } if (!me && r.i === 4 && X.said < 2 && Math.abs(x - p.x) < 7) { X.said = 2; bubble(r.p.root, pick(["Wait UP!", "Three and an EIGHTH! That's all I GET!", "I'm SMALL, not SLOW!"]), 2.2, 1.7); }
+    if (!me && r.i === 0 && X.said < 1 && Math.abs(x - p.x) < 9) { X.said = 1; bubble(r.p.root, X.block ? `BLOCK ${n0(X.block)}! LET'S RIDE!` : pick(X.low === 0 ? ["SOMEBODY'S GOTTA DRIVE STRAIGHT!", ...YELL.filter(q => !q.startsWith("FRONT"))] : YELL), 2.4, 2.2); X.block = 0; } if (!me && r.i === 4 && X.said < 2 && Math.abs(x - p.x) < 7) { X.said = 2; bubble(r.p.root, pick(["Wait UP!", "Three and an EIGHTH! That's all I GET!", "I'm SMALL, not SLOW!"]), 2.2, 1.7); }
   }
   P.moto = X.on && !me ? X.riders.filter(r => !r.done && r.c.s > -64).map(r => r.m.g.position) : null; // and the cars don't run them over
   // the cars make room
@@ -133,27 +134,42 @@ const ROAD = (s) => s > -46 ? 8.6 : s > -70 ? 9.8 : s > STRAIGHT ? 8.2 : 9.7; //
 function stepRide(dt, t) {
   const r = X.ride, m = mine; if (!r.go) { sit(); film(); return; } if (r.end) { r.end += dt; r.v = Math.max(0, r.v - 13 * dt); } r.t += dt; const gone = FROM - r.s, era = clamp(Math.floor(gone / LAP), 0, PAY.length - 1), up = r.a > 9 || r.hop > .2, x = -88 - (STRAIGHT - r.s), pier = r.s < STRAIGHT;
   if (!r.flip) {
-    r.w += ((held && !r.end ? 128 : -92) + (r.a - 56) * .9) * dt; r.w *= Math.exp(-2.1 * dt); r.a += r.w * dt; if (r.a <= 0) { if (r.a < 0 && r.w < -22) { sfx("bounce", .8); view.shake = .35; const q = path(r.s - 1); fx.dust(V(q.x, q.y + .14, q.z), 5); } r.a = 0; r.w = Math.max(0, r.w); } if (r.a > 98) { if (r.hop > .05) { r.a = 97; r.w = -20; } else { r.flip = G.T; sfx("crash"); sfx("yell"); view.shake = 1; } } // nobody falls off in the air
+    r.w += ((held && !r.end ? 128 : -92) + (r.a - 56) * .9) * dt; r.w *= Math.exp(-2.1 * dt); r.a += r.w * dt; if (r.a <= 0) { if (r.a < 0 && r.w < -22) { sfx("bounce", .8); view.shake = .35; const q = path(r.s - 1); fx.dust(V(q.x, q.y + .14, q.z), 5); } r.a = 0; r.w = Math.max(0, r.w); } if (r.a > 98) { if (r.hop > .05 || r.fly) { r.a = 97; r.w = -20; } else { r.flip = G.T; sfx("crash"); sfx("yell"); view.shake = 1; } } // nobody falls off in the air
     if (!r.end) r.v += clamp((pier && x < LAND ? Math.sqrt(Math.max(.02, r.s - END) * 24) : ROAD(r.s)) - r.v, -14 * dt, 4 * dt);
   } else { r.a = Math.min(176, r.a + 210 * dt); r.v = Math.max(0, r.v - 9 * dt); const q = path(r.s + 1); if (Math.random() < dt * 24) r.v > .5 && fx.spark(V(q.x, q.y + .24, q.z), "#ffd27a", 4, 2); if (G.T - r.flip > 2.4) r.done = true; }
   const go = Math.min(r.v * dt, r.s - END); r.s -= go; if (up && !r.flip && !r.end) { r.sats += RATE * PAY[era] / 50 * go; r.air += dt; }
   if (era !== r.era) { r.era = era; if (era) { sfx("gate"); r.pop = G.T + .5; } }
   const w = r.w0 = path(r.s), [h, k] = pier ? hop(-88 - (STRAIGHT - r.s)) : [0, 0], was = r.hop; r.hop = h; r.yaw = w.yaw; r.nose = put(m.g, w, 0, h ? clamp(Math.atan(k), -.20, .36) : 0, h); m.up(r.a / 57.3); m.roll(go); sit(); film();
   // the end of the pier
-  if (!r.show && r.s < -74) { r.show = 1; barge(11); } const J = X.jam; if (J) stepJam(J, r, dt);
+  if (!r.show && r.s < -74) { r.show = 1; barge(15); } const J = X.jam; if (J) stepJam(J, r, dt);
   if (h && !r.fly && k < .36 && x < RAMP[1]) { r.fly = 1; sfx("whoosh"); } if (was > 0 && !h && r.fly === 1) { r.fly = 2; sfx("crash", .5); sfx("bounce", 1); view.shake = .9; fx.dust(V(w.x, w.y + .1, w.z), 16); if (cast.rivera) cast.rivera.bub("HEY! You'll scare the DIP!", 2.6); } if (r.fly === 2 && r.v > 2 && Math.random() < dt * 40) { const q = path(r.s + 1.2); fx.dust(V(q.x, q.y + .1, q.z), 2); }
-  if (!r.end && !r.flip && r.s <= END + .06) { r.end = .001; sfx("win"); sfx("crowd"); } if (r.end || r.fly === 2 && !r.flip) { const y = dockY(-99), T = tall(); view.shot = T ? { p: V(-97.6, y + 3.0, 37.4), t: V(-112, y + 4.2, 34.9), fov: 62, see: 1 } : { p: V(-98.2, y + 2.5, 38.0), t: V(-112, y + 3.6, 34.8), fov: 56, see: 1 }; if (!r.cut) { r.cut = 1; view.cut = true; } if (r.end && !r.yo) { r.yo = 1; X.riders.forEach((q, i) => { if (i % 3 === 0) bubble(q.p.root, pick(["YOOOOO!", "TO THE RIVER!", "THAT'S how you ride!"]), 2.4, 2.1); }); } if (r.end > 3.4) r.done = true; }
-  const u = X.ui; if (u) { u.w.textContent = WHEN[era]; u.p.textContent = PAY[era] + " BTC"; u.s.textContent = n0(Math.min(21000, r.sats)); u.h.style.width = (1 - clamp((FROM - r.s) / LAP - era, 0, 1)) * 100 + "%"; u.a.style.left = clamp(r.a / 100, 0, 1) * 100 + "%"; u.top.classList.toggle("cut", G.T < (r.pop || 0)); u.top.classList.toggle("up", up); btn.classList.toggle("on", held); if (r.end) btn.style.visibility = "hidden"; }
+  if (!r.end && !r.flip && r.s <= END + .06) { r.end = .001; sfx("win"); sfx("crowd"); } const cam = J && J.st >= 2 && !r.flip ? jamCam(J, r) : r.end || r.fly === 2 && !r.flip; if (cam === true) { r.last = (r.last || 0) + dt; const y = dockY(-99), T = tall(); view.shot = T ? { p: V(-97.6, y + 3.0, 37.4), t: V(-112, y + 4.2, 34.9), fov: 62, see: 1 } : { p: V(-98.2, y + 2.5, 38.0), t: V(-112, y + 3.6, 34.8), fov: 56, see: 1 }; if (!r.cut) { r.cut = 1; view.cut = true; } if (r.end && !r.yo) { r.yo = 1; X.riders.forEach((q, i) => { if (i % 3 === 0) bubble(q.p.root, pick(["YOOOOO!", "TO THE RIVER!", "THAT'S how you ride!"]), 2.4, 2.1); }); } if (r.end && r.last > 3.4) r.done = true; }
+  const u = X.ui; if (u) { u.w.textContent = WHEN[era]; u.p.textContent = PAY[era] + " BTC"; u.s.textContent = n0(Math.min(21000, r.sats)); u.h.style.width = (1 - clamp((FROM - r.s) / LAP - era, 0, 1)) * 100 + "%"; u.a.style.left = clamp(r.a / 100, 0, 1) * 100 + "%"; u.top.classList.toggle("cut", G.T < (r.pop || 0)); u.top.classList.toggle("up", up); btn.classList.toggle("on", held); btn.parentNode.classList.toggle("film", !!J && J.st > 1 && J.st < 5); if (r.end || J && J.st >= 2) { btn.style.visibility = "hidden"; u.a.parentNode.style.visibility = "hidden"; } }
 }
 // ---------- somebody is always selling something at the end of the pier ----------
+// Jamie stands on the last bench, right where the road ends. The quad comes off the ramp, he goes over the rail, and the camera goes with him.
+const JX = -109.35, JZ = 36, SPLASH = [-117.4, 34.9], LEAP = .95, FLY = 1.10;
 function stepJam(J, r, dt) {
-  const j = cast.jamie; if (J.st === 0) { if (r.s < sAt(-86)) { J.st = 1; j.bub(pick(["Fresh fish! Slightly used!", "Pier for sale! One owner!", "Boat tours! Bring your own boat!"]), 1.5); } } else if (J.st === 1) { if (r.fly === 2 && !r.flip) { J.st = 2; J.t = 0; j.p.anim = "cheer"; j.bub("NOPE! NOPE! NOPE!", 1.2); sfx("yell"); } }
-  else if (J.st === 2) { J.t += dt; const k = clamp((J.t - .35) / 1.3, 0, 1), y0 = dockY(-108.3), x = lerp(-108.3, -116, k); j.o.position.set(x, lerp(y0, waterY(x) - 1.4, k * k) + S(k * PI) * 3.0, 32.7 - k * .4); j.o.rotation.y = lerp(PI / 2, -PI / 2, clamp(J.t / .35, 0, 1)); j.p.body.rotation.x = k * 2.4; if (k >= 1) { J.st = 3; J.wet = true; j.o.visible = false; const w = V(x, waterY(x) + .2, 32.3); sfx("glug"); sfx("spray"); for (let i = 0; i < 5; i++) fx.water(V(w.x + (Math.random() - .5), w.y, w.z + (Math.random() - .5)), V(0, 0, 0), 12); for (let i = 0; i < 9; i++) fx.puff(w.x, w.y, w.z, (Math.random() - .5) * 2.4, 2.5 + Math.random() * 2.5, (Math.random() - .5) * 2.4, "#b8d4f4", .4, 1.2, 1.1, 1.5); } }
+  const j = cast.jamie, y0 = dockY(JX) + .53; J.t += dt;
+  if (J.st === 0) { if (r.s < sAt(-86)) { J.st = 1; j.bub(pick(["Fresh fish! Slightly used!", "Pier for sale! One owner!", "Boat tours! Bring your own boat!"]), 1.7); } }
+  else if (J.st === 1) { if (r.fly === 1 && !r.flip && r.hop && -88 - (STRAIGHT - r.s) < -93.8) { J.st = 2; J.t = 0; j.p.anim = "cheer"; j.bub("NOPE! NOPE! NOPE!", 1.5); sfx("yell"); } }
+  else if (J.st === 2) { // turn around, one look, and over he goes
+    const k = clamp((J.t - LEAP) / FLY, 0, 1), x = lerp(JX, SPLASH[0], k), z = lerp(JZ, SPLASH[1], k); j.o.rotation.y = lerp(PI / 2, -PI / 2, clamp((J.t - .55) / .32, 0, 1)); j.o.position.set(x, lerp(y0, waterY(x) - .9, k * k) + S(k * PI) * 2.1, z); if (k > 0) j.p.anim = "tumble"; j.p.body.rotation.x = k * .9;
+    if (k >= 1) { J.st = 3; J.t = 0; J.wet = true; j.o.visible = false; sfx("spray"); sfx("glug"); view.shake = .5; const y = waterY(x); jamRiver.splash(x, z); for (let i = 0; i < 16; i++) { const a = i / 16 * 6.28; fx.puff(x, y + .2, z, C(a) * 1.7, 3.2 + Math.random() * 3.2, S(a) * 1.7, "#b8d4f4", .45, 1.5, 1.2, 1.5); } } }
+  else if (J.st === 3) { const x = SPLASH[0], z = SPLASH[1]; jamRiver.wade(x, -.2, z, 0); if (J.t > .85) { J.st = 4; J.t = 0; j.p.anim = "cheer"; j.p.body.rotation.x = 0; j.o.rotation.y = PI / 2 - .35; j.o.visible = true; jamRiver.splash(x, z, .5); sfx("spray"); j.bub(pick(["IT'S FREEZING!", "COLD! COLD! COLD!", "WHO PUT A RIVER HERE?"]), 1.6); } }
+  else if (J.st === 4) { const x = SPLASH[0], z = SPLASH[1], by = -(1 - clamp(J.t / .3, 0, 1)) * 1.4 + S(G.T * 2.6) * .07; j.o.position.set(x, waterY(x) + by - 1.02, z); j.o.rotation.z = S(G.T * 3.1) * .08; jamRiver.wade(x, -.1, z, G.T); if (J.t > 1.8 && !J.two) { J.two = 1; j.p.anim = "wave"; j.bub(pick(["PIER'S STILL FOR SALE!", "I MEANT TO DO THAT!", "NO REFUNDS!"]), 1.6); } if (J.t > 3.3) J.st = 5; }
 }
-function jamIn() { // only when he isn't already swimming away from another yacht
-  const j = cast.jamie; X.jam = null; if (!yachtUp() || j.st !== "home") return; X.jam = { st: 0, t: 0, mode: j.mode, pos: j.pos.clone(), ry: j.o.rotation.y, vis: j.o.visible, board: j.board.visible }; j.mode = "scene"; j.hold = true; j.o.visible = true; j.cig.visible = j.squeegee.visible = false; j.o.position.set(-108.3, dockY(-108.3), 32.7); j.o.rotation.y = PI / 2 - .2; j.p.anim = "sell";
+function jamCam(J, r) { // 2: from over the water, looking back at all of it coming. 3 and 4: over the rail, down at him. then everybody
+  if (J.st > 4) { key(); return true; } const T = tall(), y = dockY(-111), one = J.st === 2 && J.t < LEAP + FLY * .52, id = one ? 1 : 2; if (J.cam !== id) { J.cam = id; view.cut = true; U.see.value = 0; } key(cast.jamie.pos, one ? 26 : 16);
+  view.shot = one ? T ? { p: V(-113.9, y + 1.36, 37.0), t: V(-108, y + 1.80, 36.0), fov: 53, see: 0 } : { p: V(-114.1, y + 1.36, 37.5), t: V(-108, y + 1.66, 36.1), fov: 46, see: 0 }
+    : T ? { p: V(-111.6, y + 2.35, 36.9), t: V(-117.2, y - .05, 34.95), fov: 56, see: 0 } : { p: V(-111.6, y + 2.3, 37.4), t: V(-117.2, y + .15, 34.95), fov: 44, see: 0 };
+  return false;
 }
-function jamOut() { const J = X.jam, j = cast.jamie; X.jam = null; if (!J) return false; j.p.body.rotation.x = 0; j.o.position.copy(J.pos); j.o.rotation.set(0, J.ry, 0); j.o.visible = J.vis; j.board.visible = J.board; j.hold = false; jamieRest(45); if (J.mode === "scene") j.mode = "scene"; return !!J.wet; }
+const key = (p, k = 9, x = -1.1, y = 2.5, z = 1.2) => { G.key = p ? (G.key || V(0, 0, 0)).set(p.x + x, p.y + y, p.z + z) : null; G.bullLight.intensity = p ? k : 9; }; // the bull's own light, borrowed
+function jamIn() { // he's always there. if somebody just knocked him over, or he's swimming home from a yacht, that part is over now
+  const j = cast.jamie; if (j.st !== "home") { j.st = "home"; j.p.body.rotation.x = 0; j.p.body.position.y = 0; j.p.rate = 7; } jamRiver.hold(true); X.jam = { st: 0, t: 0, mode: j.mode, pos: j.pos.clone(), ry: j.o.rotation.y, vis: j.o.visible, board: j.board.visible }; j.mode = "scene"; j.hold = true; j.o.visible = true; j.board.visible = j.cig.visible = j.squeegee.visible = false; j.o.position.set(JX, dockY(JX) + .53, JZ); j.o.rotation.set(0, PI / 2, 0); j.p.anim = "sell";
+}
+function jamOut() { const J = X.jam, j = cast.jamie; X.jam = null; key(); jamRiver.hold(false); if (!J) return false; j.p.body.rotation.x = 0; j.o.position.copy(J.pos); j.o.rotation.set(0, J.ry, 0); j.o.visible = J.vis; j.board.visible = J.board; j.hold = false; jamieRest(45); if (J.mode === "scene") j.mode = "scene"; return !!J.wet; }
 // where everybody rides on the way down, and where they stop: x and how far left of the middle
 const LINE = { 0: [5.4, -1.9, 1, -101.6, -3.0], 5: [10.2, .5, 1, -104.7, -3.3], 1: [8.4, -2.6, 0, -103.0, 2.9], 7: [14.6, -1.2, 1, -107.5, -4.6], 2: [-5.2, -2.3, 1, -96.8, -2.0], 6: [18.6, 1.0, 0, -107.4, 4.8], 3: [12.6, 2.0, 0, -106.2, 2.6], 8: [-9.0, -1.4, 1, -93.4, -2.0], 4: [-12.4, -3.0, 1, -90.4, -2.0] };
 async function rideIt() {
@@ -171,7 +187,7 @@ export async function riders() {
   else await say(DE, pick(["Back for more! How's your tail?", "The horns make you top heavy. I love it."]));
   for (;;) {
     n.p.anim = "arms"; const w = await ask(DE, rode ? "Go again?" : "You want to ride mine?", [["🛞 Let me ride it", 1], ["👀 Just watch them go by", 2], ["I'm good", 0, true]]); if (!w) break;
-    if (w === 2) { n.p.anim = "callout"; sfx("horn"); await say(DE, "YOOOO! BRING IT AROUND!", true); X.show = true; clear(); lanes(true); call(-1, 17); X.said = 0; const cam = (x, z) => { shot(-20.5, 1.25, 20.75, x, 1.35, z, tall() ? 40 : 55, true); view.shot.see = 1; }; cam(-9, 18.0); await wait(3.0); cam(-31, 18.0); await wait(2.8); X.show = false; lanes(false); base(true); await say(BB, "Where are they going?"); await say(DE, "Around the block. It's always the block.", true); continue; }
+    if (w === 2) { n.p.anim = "callout"; sfx("horn"); await say(DE, "YOOOO! BRING IT AROUND!", true); X.show = true; clear(); lanes(true); call(-1, 44); X.said = 0; const lead = X.riders[0].m.g.position; await tween(2.9, () => { const T = tall(); view.cut = true; U.see.value = 0; key(lead, 20, -3.4, 1.9, 1.0); view.shot = { p: V(lead.x - (T ? 4.4 : 3.9), 1.02, lead.z + (T ? .62 : 1.05)), t: V(lead.x + .4, T ? .98 : .96, lead.z - (T ? .05 : .15)), fov: T ? 46 : 42, see: 0 }; }, k => k); key(); const cam = (x, z) => { shot(-20.5, 1.25, 20.75, x, 1.35, z, tall() ? 40 : 55, true); view.shot.see = 0; U.see.value = 0; }; cam(-9, 18.0); await wait(3.0); cam(-31, 18.0); await wait(2.8); X.show = false; lanes(false); base(true); await say(BB, "Where are they going?"); await say(DE, "Around the block. It's always the block.", true); continue; }
     if (!rode) { await say(DE, "The whole crew rides with you. All the way down to the pier. There's a ramp. Don't think about the ramp."); await say(DE, "Hold it up as long as you can. The reward gets cut in half the whole way. So the START is where the money is.", true); } const { sats, flip, wet } = await rideIt(); rode++; n.p.anim = "talk";
     if (flip) await say(DE, pick(["Everybody eats the street once. Your horns are fine. The street's not.", "You went all the way over! Beautiful! Never do it again!"])); else await say(DE, sats > 15000 ? "You were BORN with a back wheel!" : sats > 6000 ? "Not bad for a guy with hooves." : "You kept that street from floating away. Real good.");
     if (wet && !X.splash) { X.splash = 1; await say(BB, "I think Jamie's in the river."); await say(DE, "Again?"); }

@@ -75,7 +75,7 @@ const place = (l, x, z) => { const q = 38 / 2048 * 4; x = Math.round(x / q) * q;
 function stepLights(dt) {
   const f = view.shot ? view.shot.t : player.pos, fy = view.shot ? f.y : player.pos.y + 2.2, all = lamps.map(l => [l, Math.hypot(l.x - f.x, l.z - f.z, (Math.abs(l.y - fy) > 5 ? l.y - fy : 0) * 1.5)]).sort((a, b) => a[1] - b[1]).slice(0, spots.length).map(a => a[0]);
   for (const s of spots) { if (s.l && !all.includes(s.l)) { s.k -= dt * 4; if (s.k <= 0) { s.k = 0; s.l = null; } } if (!s.l) { const n = all.find(l => !spots.some(q => q.l === l)); if (n) { s.l = n; s.p.position.set(n.x, n.y, n.z); s.p.color.copy(n.color); s.p.distance = n.reach; } } else if (all.includes(s.l)) s.k = Math.min(1, s.k + dt * 3); s.p.intensity = s.l ? s.l.power * s.k : 0; }
-  const b = player.pos; G.bullLight.position.set(b.x + S(view.yaw) * 1.9 + .6, b.y + 3.0, b.z + C(view.yaw) * 1.9); place(sun, f.x * .5 + b.x * .5, f.z * .5 + b.z * .5);
+  const b = player.pos; G.bullLight.position.set(b.x + S(view.yaw) * 1.9 + .6, b.y + 3.0, b.z + C(view.yaw) * 1.9); if (G.key) G.bullLight.position.copy(G.key); /* a scene borrowed his light for somebody else */ place(sun, f.x * .5 + b.x * .5, f.z * .5 + b.z * .5);
 }
 // ---------- cars, lights, washers ----------
 const sig = { s: "green", t: 0 };
