@@ -30,7 +30,7 @@ channels that posted them, and only after a visitor picks one. "No thanks" close
 from YouTube.
 
 - Yonkers Records, three official music videos: DMX, Mary J. Blige, The LOX. Their names are in the list
-  because it's their video. They are nowhere else in the hood.
+  because it's their video. Those names are nowhere else in the hood.
 - The Sailor Shop, six public clips with Michael Saylor in them. His name and his face are nowhere else in the hood.
 
 Nobody in these videos has anything to do with this hood, and nobody asked them to.
@@ -38,14 +38,17 @@ Nobody in these videos has anything to do with this hood, and nobody asked them 
 # Names in the hood
 
 **Made up for the hood:** The Sailor Shop and Captain Mike Sailor, Yonkees Stadium and Yonkees hats, Coinrona,
-Hodlneken, Juber, Timechains, CHUMP.FUN, Yonkers Records, the Hodltel, Satoshi Towing, Soft Fork ice cream, and
-everybody you talk to on the street. Some are jokes about famous names. None of them are those companies, teams or
-people, and nobody approved them.
+Hodlneken, Juber, Timechains, CHUMP.FUN, Yonkers Records, the Hodltel, Satoshi Towing, Soft Fork ice cream, the
+Reward Riders and Wheelie Dee, Long Chain and his dogs Proof and Work, and everybody you talk to on the street. Some
+are jokes about famous names. None of them are those companies, teams or people, and nobody approved them.
+
+RR stands for Reward Riders. Their quads, dirt bikes and street bikes are our own shapes, and there is no brand on them.
 
 **Real, used as history or as plain facts:** Satoshi Nakamoto, Hal Finney, the pizza day, the halvings, and the dead coins
 on the corner with their real dates (BitConnect, Luna, the Squid coin, SafeMoon). XRP is there as a joke about a coin that isn't dead.
 
-**Real places:** Yonkers, Manhattan, Central Park, the Hudson, the Brooklyn Bridge, Jersey.
+**Real places:** Yonkers, Manhattan, Central Park, the Hudson, the Brooklyn Bridge, Jersey, and a few faraway ones that people
+only talk about.
 
 **Everything else**, the people, the buildings, the signs, the words, the beats and the sounds, was made for this hood
 and is CC0.
