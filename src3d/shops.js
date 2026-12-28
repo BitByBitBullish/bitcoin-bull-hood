@@ -10,6 +10,7 @@ import { dollar } from "./chain.js";
 import { fx } from "./fx.js";
 import { sfx } from "./audio.js";
 import { mood, item, wear, openTv, broke, party } from "./story.js";
+import { storms } from "./storms.js";
 const V = (x, y, z) => new THREE.Vector3(x, y, z), S = Math.sin, PI = Math.PI, BB = "Bitcoin Bull", n0 = (n) => Math.floor(n).toLocaleString("en-US");
 export function buildShopCast(scene) {
   const N = (...a) => { const n = new Npc(...a); scene.add(n.o); return n; };
@@ -28,13 +29,17 @@ export function stepSlice(t) {
   c.fillStyle = "#fff6dc"; fit(c, v ? n0(v) + " SATS" : "2,000 SATS", w * .66, h * .38, w * .62, h * .46, F.fat); c.fillStyle = "#ffb03a"; fit(c, v ? "THAT'S A DOLLAR RIGHT NOW" : "GAME PRICE, NOT THE REAL ONE", w * .66, h * .74, w * .60, h * .20, F.fat); c.fillStyle = "rgba(0,0,0,.25)"; for (let i = 0; i < h; i += 4) c.fillRect(0, i, w, 1); x.needsUpdate = true;
 }
 // ---------- the Sailor Shop ----------
-// Captain Mike Sailor is made up: an old sea captain with one product he will never sell. The clips on his TVs belong to other people, see THIRD-PARTY.md.
+// Captain Mike Sailor is made up: an old sea captain with one product he will never sell. His four storms are in storms.js.
+// The TVs are only in the root build. The clips on them belong to other people, see THIRD-PARTY.md.
 export const SAILOR = __OOGA__ ? [] : [["Best moments", "fUFnLPblsBg"], ["We call them poor, the song", "B5if2hthPCs"], ["How many chairs?", "qjjNgW4bZm8"], ["Forever, Laura", "zTPoRDrtc0s"], ["No second best", "wIhTGB3wqV0"], ["We call them poor, the interview", "zT6Lj2JdYd8"]];
 let been = 0;
 export async function sailor() {
-  const L = "Captain Mike Sailor"; if (!been++) { await say(L, "Ahoy, horns. Welcome to the only store on this block with one product."); await say(BB, "What else you got?"); await say(L, "There is no else."); await say(L, "See that shelf? That's for second best. Been empty since 2009. I swab it every morning."); await say(BB, "So how much for the one product?"); await say(L, "It's not for sale. I took it through four halvings and every storm in between. Never sold. I don't even know where that button is."); await say(L, "But the TVs work. Two of them are SONGS. Pick one.", true); }
-  else await say(L, pick(["Back for the product? It's still the same product.", "Jamie came aboard asking for something cheaper. I pointed at the shelf.", "A guy offered me gold for it. I said, sir, that's what they tie to things so they sink.", "Somebody asked if we do returns. Nobody returns it. They just ask for more."]), true);
-  if (__OOGA__) return; player.pose = "arms"; openTv(SAILOR, "Real videos, played by YouTube. Not financial advice."); await until(() => !$("tv").classList.contains("show"), 1e9); player.pose = null; await say(L, pick(["Now it's stuck in your head till the next halving. You're welcome.", "Watch it again tomorrow. It's the same tomorrow. That's the whole point.", "Tell your friends. Tell your enemies. Don't tell Jamie, he'll make a coin about it."]), true);
+  const L = __OOGA__ ? "Captain Mike" : "Captain Mike Sailor", first = !been++; if (first) { await say(L, "Ahoy, horns. Welcome to the only store on this block with one product."); await say(BB, "What else you got?"); await say(L, "There is no else."); await say(L, __OOGA__ ? "See that shelf? That's for everything else. Been empty since 2009. I swab it every morning." : "See that shelf? That's for second best. Been empty since 2009. I swab it every morning."); await say(BB, "So how much for the one product?"); await say(L, "It's not for sale. I took it through four halvings and every storm in between. Never sold. I don't even know where that button is."); if (__OOGA__) await say(L, "But I kept the ship's log. Come see what we sailed through."); }
+  else await say(L, pick(["Back for the product? It's still the same product.", "Jamie came aboard asking for something cheaper. I pointed at the shelf.", "A guy offered me gold for it. I said, sir, that's what they tie to things so they sink.", "Somebody asked if we do returns. Nobody returns it. They just ask for more."]));
+  const w = __OOGA__ ? "log" : await ask(L, first ? "The TVs work, two of them are SONGS. Or I show you my four storms. Which one?" : "The storms, or the TVs?", [["⛵ Your four storms", "log"], ["📺 The TVs", "tv"], ["Just looking", 0, true]]);
+  if (w === "log") { player.pose = "arms"; await storms(L); player.pose = null; return; }
+  if (__OOGA__ || !w) { await say(L, "Look all you want. It's still not for sale.", true); return; }
+  player.pose = "arms"; openTv(SAILOR, "Real videos, played by YouTube. Not financial advice."); await until(() => !$("tv").classList.contains("show"), 1e9); player.pose = null; await say(L, pick(["Now it's stuck in your head till the next halving. You're welcome.", "Watch it again tomorrow. It's the same tomorrow. That's the whole point.", "Tell your friends. Tell your enemies. Don't tell Jamie, he'll make a coin about it."]), true);
 }
 // ---------- Fades by Sal ----------
 let cape = null, mark = null, half = null, sat = 0, arg = 0;

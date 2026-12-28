@@ -84,9 +84,7 @@ Dead Coin Memorial, fire escape, and Jamie Shady Whiner.
 
 **DJ Halving's own music video:** "Ten Minutes, Give or Take", 38 seconds in Yonkers Records, starring the bull. The beat, the words and the pictures were made for this hood, and it's played live by the game itself, so there's no video file. The horn plays 21 notes. It lives in `src3d/clip.js`.
 
-<!-- NEW: Captain Mike's four storms. The helper who builds it fills this in and takes the comment marks off.
-**Captain Mike's four storms:** (what you do in the Sailor Shop.) The highs, the lows and the dates are real. The waves are drawn.
--->
+**Captain Mike's four storms:** the four big price crashes, in the Sailor Shop: 2011, 2013, 2017 and 2021. The highs, the lows and the dates are real, rounded. The waves are drawn. You steer his boat and try to hold on till the next high. It lives in `src3d/storms.js`.
 
 **Jamie does every job:** horse, bellboy, hotel security, room service, robot driver, pigeon salesman, dog walker, meme coin dev, fake customer support, lonely stranger online. Every time you catch him doing a new one it goes on his resume. They live in `src3d/jobs.js`.
 
@@ -104,7 +102,7 @@ Dead Coin Memorial, fire escape, and Jamie Shady Whiner.
 
 **No signal:** when the phone itself says there's no connection, every number goes quiet after 8 seconds, all at once, and one small line on top says so. The game keeps running. When the connection is back it asks right away, again after 2, 5 and 10 seconds if nothing answers, and the numbers only come back with a real new answer. A block found while the phone was away just shows up on the boards. Only one that's heard the moment it's found gets the train and the party. To see it on an iPhone: stand by the pizza window, turn on airplane mode (Wi-Fi off too), count to ten, and the orange button says game price. Turn it back on and the real price is there a few seconds later.
 
-**Around the block:** Showtime dancers on the subway who only take Bitcoin tips, the Sailor Shop (Captain Mike, a made up old sea captain with one product he never sells), Fades by Sal the barber shop, an open hydrant, double dutch, dominoes, the Soft Fork ice cream truck, Jamie's car getting towed by Satoshi Towing, a shell game, miner heaters, a block party, robotaxis, window washers, a basket on a string from Grandma Carmela's window, cops, pigeons, a rat with a slice, a blimp, boats on the Hudson, Grandma Carmela's twelve word sauce, and 21 hidden gold coins. There will only ever be 21. Ring the exchange bell a few times and see what the market does.
+**Around the block:** Showtime dancers on the subway who only take Bitcoin tips, the Sailor Shop (Captain Mike, a made up old sea captain with one product he never sells, and the four big price crashes you ride out in his boat), Fades by Sal the barber shop, an open hydrant, double dutch, dominoes, the Soft Fork ice cream truck, Jamie's car getting towed by Satoshi Towing, a shell game, miner heaters, a block party, robotaxis, window washers, a basket on a string from Grandma Carmela's window, cops, pigeons, a rat with a slice, a blimp, boats on the Hudson, Grandma Carmela's twelve word sauce, and 21 hidden gold coins. There will only ever be 21. Ring the exchange bell a few times and see what the market does.
 
 The bronze bull is an original sculpture made for this hood.
 
@@ -156,6 +154,7 @@ left out of the file completely, it isn't only hidden. `tv.js` and `radar.js` ar
 | `src3d/tv.js`, `tv-none.js` | the TVs with the YouTube players, and the empty one the map version gets |
 | `src3d/chain.js`, `blocks.js` | the live block feed, and 21 St station |
 | `src3d/taxi.js` | the time Juber, the tunnel and the five years |
+| `src3d/storms.js` | Captain Mike's four storms: the real highs, lows and dates, and the boat ride over them |
 | `src3d/train.js`, `shops.js`, `tow.js`, `block.js` | the subway show, the Sailor Shop and barber, the towing, the summer block |
 | `src3d/sauce.js`, `blimp.js` | Grandma's kitchen, the blimp |
 | `src3d/radar.js`, `radar-none.js` | an app sign that is switched off, and the empty one the map version gets |
