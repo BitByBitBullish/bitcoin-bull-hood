@@ -61,4 +61,4 @@ const outs = new Set(); export const way = (f) => { outs.add(f); if (G.skip) wai
 export function unstick() { toLive(); if (talkState.open) { if (talkState.pick) talkState.exit(); else { typing = null; nextTalk(); } } if (meter.on) endMeter(meter.mode === "power" ? 5 : false); for (const f of [...outs]) { outs.delete(f); f(); } }
 export function clearBubbles() { for (const b of bubs.splice(0)) b.el.remove(); }
 export function startSkip() { G.skip = { sats: G.sats, bananas: G.bananas, shit: G.shitcoins, seen: {} }; quiet(true); unstick(); clearToast(); }
-export function endSkip() { const k = G.skip; G.skip = null; if (k) { G.sats = k.sats; G.bananas = k.bananas; G.shitcoins = k.shit; hud(); } outs.clear(); clearBubbles(); clearToast(); quiet(false); }
+export function endSkip() { const k = G.skip; G.skip = null; if (k) { G.sats = k.sats; G.bananas = k.bananas; G.shitcoins = k.shit; hud(); } outs.clear(); talk.classList.remove("asking"); clearBubbles(); clearToast(); quiet(false); }

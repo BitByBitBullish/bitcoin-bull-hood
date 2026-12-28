@@ -37,7 +37,7 @@ export function hold(m, left = false) { const h = left ? bull.handL : bull.hand;
 const KEYS = ["tp", "tr", "ty", "hp", "hy", "hr", "aLx", "aLz", "eL", "aRx", "aRz", "eR", "lL", "lR", "by", "bp"], cur = Object.fromEntries(KEYS.map(k => [k, 0]));
 const S = Math.sin, C = Math.cos;
 const POSE = {
-  moto(o, t) { o.lL = o.lR = -1.02; o.aLx = o.aRx = -1.18 + S(t * 9) * .02; o.eL = o.eR = -.34; o.aLz = -.10; o.aRz = .10; o.tp = .10; o.hp = -.05; o.hy = S(t * .9) * .12; },
+  moto(o, t) { o.lL = o.lR = -1.02; o.aLx = o.aRx = -.70 + S(t * 9) * .02; o.eL = o.eR = -.52; o.aLz = -.16; o.aRz = .16; o.tp = .20; o.hp = -.05; o.hy = S(t * .9) * .12; },
   dance(o, t) { const b = t * 4.8; o.by = Math.abs(S(b)) * .10; o.tr = S(b * .5) * .16; o.ty = S(b * .5) * .35; o.hp = S(b) * .16; o.hr = S(b * .5) * -.2; o.aLx = -1.5 + S(b) * .5; o.aRx = -1.5 - S(b) * .5; o.eL = o.eR = -1.1; o.aLz = -.35; o.aRz = .35; o.lL = Math.max(0, S(b * .5)) * -.5; o.lR = Math.max(0, -S(b * .5)) * -.5; },
   ball(o, t) { o.aLx = o.aRx = -1.02; o.eL = o.eR = -.55; o.aLz = .22; o.aRz = -.22; o.hp = .06; o.by = S(t * 2) * .01; }, wind(o, t) { o.aLx = o.aRx = -2.05; o.eL = o.eR = -.9; o.aLz = .22; o.aRz = -.22; o.by = -.06; o.tp = -.06; o.hp = -.1; }, shoot(o) { o.aLx = o.aRx = -2.75; o.eL = -.1; o.eR = .0; o.by = .16; o.tp = .05; o.hp = -.2; },
   eat(o, t) { o.aRx = -.80 + S(t * 5) * .06; o.eR = -.84; o.aRz = -.46; o.hp = .06 + S(t * 9) * .06; }, drink(o, t) { o.aRx = -.92; o.eR = -.98 + S(t * 6) * .03; o.aRz = -.46; o.hp = -.26 + S(t * 6) * .03; o.tp = -.08; }, offer(o, t) { o.aRx = -1.15; o.eR = -.45; o.hp = .05; }, smoke(o, t) { const k = S(t * 1.3) > 0 ? 1 : 0; o.aRx = -.9 - .66 * k; o.eR = -1.0 - .3 * k; o.aRz = -.42 * k; o.hp = -.06 - .1 * (1 - k); o.tr = .03; },
