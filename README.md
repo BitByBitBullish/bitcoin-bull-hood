@@ -15,13 +15,14 @@ money, no wallet, no trading, nothing to buy. Jamie Shady Whiner is not a broker
 | | Phone | Computer |
 |---|---|---|
 | Walk | Tap the street | Click the street, or WASD / arrows |
-| Walk, the other way | Push the circle | Drag the circle |
+| Walk, the other way | Push the left circle | Drag the left circle |
 | Go somewhere far | Map button, tap a place | Map button, click a place |
 | Get out of anything | The X | The X, or Esc |
 | Read the last line again | Back | Back, or the left arrow |
 | Do the thing | Tap a shop, a person or a car, or the orange button | Click it, or E |
-| Look around | Drag | Drag |
-| Zoom | Pinch | Mouse wheel |
+| Look around, he stays put | Push the right circle, or drag anywhere | The right circle, two fingers on the trackpad, drag anywhere, or I J K L |
+| Look straight ahead again | Tap the right circle | Click the right circle |
+| Zoom | Pinch | Pinch, or the mouse wheel |
 | Charge | Charge button | Shift |
 | Next spot | Compass button | G |
 | Take a photo | Camera button | P |
