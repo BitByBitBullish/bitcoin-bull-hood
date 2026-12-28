@@ -52,7 +52,7 @@ Dead Coin Memorial, fire escape, and Jamie Shady Whiner.
 
 **The Reward Riders:** Wheelie Dee and a crew on five quads, two dirt bikes and two street bikes, doing wheelies down the avenue. They come through on their own, and every time somebody finds a real block. RR on the shirts. Each quad wears what a block paid: 50, 25, 12.5, 6.25, and 3.125 on the little one at the back. Dee lets you ride hers. Hold the front up while the reward keeps getting cut in half. Do it perfect and you still never pass 21,000 sats, the same math as the 21 million.
 
-**Proof and Work:** a guy called Long Chain and his two pit bulls, right in front of Yonkers Records. Proof is the gray one, Work is the brown one. Finding the right number takes a mountain of guesses, checking it takes one look, and that's the fact you leave with.
+**Proof and Work:** Long Chain and his two pit bulls, right in front of Yonkers Records. Proof is the gray one, Work is the brown one, and nobody gets past them without showing some work: guess numbers till the mess the computer makes starts with two zeros. Every guess is a real SHA-256. Finding one takes a pile of guesses. Checking it takes one sniff. You can also ask why he wears five chains, pet the dogs, or let Jamie walk them.
 
 **Lou's blanket:** fake bags, fake movies, fake gold and Bitcoin number 21,000,001, all on one blanket on the sidewalk. No real brands. Ask about the coin and everybody's computer checks it, one by one, and says no. Then somebody yells cops, and the whole store is gone in two seconds. Jamie is the lookout.
 
@@ -70,7 +70,7 @@ Dead Coin Memorial, fire escape, and Jamie Shady Whiner.
 
 **The block records:** in the back of Yonkers Records every jacket is a real Bitcoin block: the first one, the pizza block, all four halvings, and the three newest, live from mempool.space. Each one plays its own beat, made from the 64 characters of its fingerprint. The zeros up front are the quiet part. Then the cover wakes up and raps its own story, with the words on the screen: a grumpy old block 0, two coins arguing on block 170, a block that only gets to finish half of every line, one that's on mute. The newest ones read off their own real age, payments and tips. You can try to scratch them, and they talk back. One of them is Jamie's, and it gets rejected.
 
-**Jamie does every job:** horse, bellboy, hotel security, room service, robot driver, pigeon salesman, meme coin dev, fake customer support, lonely stranger online. Every time you catch him doing a new one it goes on his resume. They live in `src3d/jobs.js`.
+**Jamie does every job:** horse, bellboy, hotel security, room service, robot driver, pigeon salesman, dog walker, meme coin dev, fake customer support, lonely stranger online. Every time you catch him doing a new one it goes on his resume. They live in `src3d/jobs.js`.
 
 **The candles on the corner:** a street shrine for coins that really died, with real dates and prices: BitConnect, Luna, the Squid coin and SafeMoon, and one empty frame reserved for Bitcoin since 2009. Light a candle, or hold a moment of silence and see who tiptoes by with the rug. Down the block, one man swears XRP is only resting.
 

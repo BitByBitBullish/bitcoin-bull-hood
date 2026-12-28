@@ -12,7 +12,7 @@ import { P } from "./props.js";
 import { fx } from "./fx.js";
 import { sfx, synth } from "./audio.js";
 import { mood, EXTRA_OF } from "./story.js";
-import { driveOn } from "./pier.js";
+import { driveOn, carPose } from "./pier.js";
 import { lanes, cleared } from "./tow.js";
 import { chain } from "./chain.js";
 import { machine, rideOn, print, RR } from "./bikes.js";
@@ -49,12 +49,27 @@ export function buildCrew2(sc) {
 }
 function park() { mine.up(0); mine.tilt.rotation.x = 0; mine.g.position.set(LO[0], -.14, LO[1]); mine.g.rotation.set(0, PI + .10, 0); }
 // ---------- riding through ----------
+// Everything that can be in the way, as boxes on the road: what's parked, the cars, people, the bull. A rider looks ahead and takes the free strip that costs him the least.
+let still = null; const parked = () => still || (still = solids.filter(s => s !== box && s.z + (s.r ?? s.hz) > 13.9 && s.z - (s.r ?? s.hz) < 21.2 && s.x > -64 && s.x < 66).map(s => ({ x: s.x, z: s.z, hx: s.r ?? s.hx, hz: s.r ?? s.hz, v: 0, m: .16 })));
+const wide = (r) => r.m.kind === "quad" ? .72 * (r.o.s || 1) : .42;
+function inTheRoad(me) {
+  const l = [...parked()]; if (box && !box.off) l.push({ x: box.x, z: box.z, hx: box.hx, hz: box.hz, v: 0, m: .16 }); if (P.hold) l.push({ x: P.hold.x, z: P.hold.z, hx: .5, hz: .5, v: 0, m: .2 }); if (me) l.push({ x: me.s, z: MID, hx: 1.3, hz: .85, v: -me.v, m: .1 });
+  for (const c of P.cars) if (c.o.visible) l.push({ x: c.o.position.x, z: c.o.position.z, hx: 2.4, hz: .97, v: c.ctrl ? 0 : c.dir * c.v, m: .16, car: true });
+  if (!player.ride && player.pos.z > 12.8 && player.pos.z < 22) l.push({ x: player.pos.x, z: player.pos.z, hx: .55, hz: .62, v: 0, m: .42, bull: true }); for (const n of npcs) if (!n.off && n.o.visible && n.id !== "dee" && n.pos.z > 13.4 && n.pos.z < 21) l.push({ x: n.pos.x, z: n.pos.z, hx: .35, hz: .38, v: 0, m: .35 }); return l;
+}
+function steer(r, wish, list) { // where to, and how fast he may go on the way there
+  const c = r.c, d = c.dir, w = wide(r), lo = 14.05 + w, hi = 20.95 - w, near = [], cuts = []; let a = lo, b = hi;
+  for (const o of list) { const q = (o.x - c.s) * d, shut = r.v - o.v * d; if (q + o.hx < -1.35 || q - o.hx > (o.v * d < -1 ? 4 + (8 - o.v * d) * 1.35 : 3.2 + Math.max(r.v, shut) * .85)) continue; /* somebody coming at him counts from far away */ const u = o.z - o.hz - w - o.m, v = o.z + o.hz + w + o.m, g = q - o.hx - 1.25; near.push([o, u, v, g]); cuts.push([u, v]); if (g < .25) { if (c.z < (u + v) / 2) { if (c.z < u + o.m) b = Math.min(b, Math.max(u, c.z)); } else if (c.z > v - o.m) a = Math.max(a, Math.min(v, c.z)); } } // next to him right now: stay on this side of it
+  const ok = (z) => z >= a - .001 && z <= b + .001 && !cuts.some(([u, v]) => z > u + .001 && z < v - .001); let best = null, bc = 1e9; for (const z of [clamp(wish, a, b), c.z, ...cuts.flat()]) if (ok(z)) { const k = Math.abs(z - wish) + Math.abs(z - c.z) * .7; if (k < bc) { bc = k; best = z; } }
+  let top = 99, bull = false; for (const [o, u, v, g] of near) if (c.z > u + .04 && c.z < v - .04) { const lat = best === null ? 9 : Math.abs(best - c.z), deep = Math.min(c.z - u, v - c.z), k = g < .1 ? (deep > o.m * .9 ? 0 : 99) : Math.max(0, g - .35) / Math.max(.2, lat / 2.7) + Math.max(0, o.v * d); if (g > -o.hx * 2 - 2.4 && k < top) { top = k; bull = !!o.bull; } }
+  return [best === null ? c.z : best, top, bull];
+}
 export function call(dir = Math.random() < .5 ? -1 : 1, s0 = null) {
   if (X.riders.length < WHO.length) return false; X.on = true; X.dir = dir; X.passes++; X.said = 0; const start = s0 ?? (dir < 0 ? 64 : -90), row = [0, 5, 1, 7, 2, 6, 3, 8, 4];
-  row.forEach((i, k) => { const r = X.riders[i], c = r.c; c.dir = dir; c.s = start - dir * (k * 4.3 + (i === 4 ? 5 : 0)); c.tilt = false; c.z = r.z = MID; r.side = (k % 2 ? 1 : -1); r.v = 11; r.t = .4 + k * .22; r.big = 0; r.m.up(0); r.m.g.rotation.set(0, dir < 0 ? PI : 0, 0); r.m.g.visible = true; r.done = false; driveOn(c); r.p.cur.set(r.p.goal); });
+  row.forEach((i, k) => { const r = X.riders[i], c = r.c; c.dir = dir; c.s = start - dir * (k * 4.3 + (i === 4 ? 5 : 0)); c.tilt = false; c.z = r.z = MID; r.side = (k % 2 ? 1 : -1); r.v = 11; r.wait = r.out = 0; r.t = .4 + k * .22; r.big = 0; r.m.up(0); r.m.g.rotation.set(0, dir < 0 ? PI : 0, 0); r.m.g.visible = true; r.done = false; driveOn(c); r.p.cur.set(r.p.goal); });
   return true;
 }
-export function clear() { X.on = false; X.escort = false; for (const r of X.riders) r.m.g.visible = false; X.next = G.T + rand(26, 44); }
+export function clear() { X.on = false; P.moto = null; X.escort = false; for (const r of X.riders) r.m.g.visible = false; X.next = G.T + rand(26, 44); }
 const YELL = ["WOOOOOO!", "FRONT WHEELS ARE FOR PARKING!", "HALVSIES, KEEP UP!", "RIDE WITH US, HORNS!", "WE GOT PAID!"];
 let snd = 0;
 function engines(dt, list) { // two strokes, up to three of them, louder when they're close
@@ -72,18 +87,26 @@ export function stepCrew2(dt, t) {
   if (X.ride) stepRide(dt, t);
   if (!X.on) { if (G.T > X.next && !cleared() && !G.skip && p.y > -5 && p.y < 9 && X.riders.length === WHO.length) call(); if (!X.ride) return settle(dt); }
   else if (cleared() && !X.ride && !X.show) { clear(); return; }
-  const me = X.ride, road = [], walkers = player.ride ? [] : [p]; for (const n of npcs) if (!n.off && n.o.visible && n.pos.z > 13.4 && n.pos.z < 21 && n.id !== "dee") walkers.push(n.pos); if (X.on) for (const r of X.riders) road.push(r); let live = 0;
-  const cars = P.cars.filter(c => !c.ctrl); for (const r of X.riders) if (X.on && !r.done) {
+  const me = X.ride, list = X.on ? inTheRoad(me) : []; let live = 0;
+  for (const r of X.riders) if (X.on && !r.done) {
     live++; const c = r.c, d = c.dir, x = c.s; let want = 12.2, z = MID + r.side * 1.35 + S(t * .8 + r.i * 1.7) * .45; r.brake = false;
-    if (cars.some(q => Math.abs(q.o.position.x - x) < 8)) z = MID + .16 + r.side * .05; for (const q of [-16.9, 5.2, 9.4, 13.6]) if (Math.abs(q - x) < 3.4) z = Math.max(z, MID - .55);
+    if (P.cars.some(q => !q.ctrl && Math.abs(q.o.position.x - x) < 8)) z = MID + .16 + r.side * .05;
     if (me) { const k = me.s + d * r.slot; want = clamp(me.v + (k - x) * d * 1.1, 2, 17); z = r.sz; }
     else for (const o of X.riders) if (o !== r && !o.done) { const q = (o.c.s - x) * d; if (q > 0 && q < 5.4) want = Math.min(want, Math.max(3, o.v + (q - 3.7) * 2)); }
-    if (x > -50) for (const w of walkers) { const q = (w.x - x) * d; if (q > -1.2 && q < 11 && Math.abs(w.z - z) < 1.9) { const s = c.z >= w.z ? 1 : -1; z = clamp(w.z + s * 2.0, 14.0, 20.5); if (q > 0 && q < 4.6 && Math.abs(w.z - c.z) < 1.35) { want = 0; r.brake = true; if (w === p && G.T > (X.yo || 0)) { X.yo = G.T + 6; bubble(r.p.root, pick(["YO! HORNS! MOVE!", "Watch the paint, Goldie!", "You're standing in the FAST lane!"]), 2.2, 2.1); sfx("horn"); } } } }
-    if (x < -46) z = lerp(z, d < 0 ? 16.35 : 19.1, clamp((-46 - x) / 13, 0, 1));
-    r.v += clamp(want - r.v, -16 * dt, 7 * dt); const oz = c.z; c.z += clamp(z - c.z, -3.4 * dt, 3.4 * dt) * Math.min(1, r.v / 4); c.s += d * r.v * dt; const vz = (c.z - oz) / Math.max(dt, .001); r.lean = lerp(r.lean || 0, vz, 1 - Math.exp(-7 * dt)); driveOn(c); if (c.s > -47) r.m.g.rotation.y = (d < 0 ? PI : 0) - d * Math.atan2(r.lean, Math.max(4, r.v)); r.m.tilt.rotation.x = clamp(r.lean * (r.m.kind === "quad" ? .03 : .10), -.4, .4);
+    if (x < -46) z = lerp(z, d < 0 ? 16.35 : 19.1, clamp((-46 - x) / 13, 0, 1)); let out = 0, shy = false;
+    if (x > -64) { if (r.out) { c.z += C(c.yaw) * r.out; r.out = 0; } const [to, top, bull] = steer(r, z, list); z = to; if (top < want) { want = top; r.brake = top < 5; shy = bull && top < 4; } }
+    else { // down in the bend there's no strip to pick, so he leans out around him, or waits behind a car
+      for (const q of P.cars) if (q.o.visible && !q.ctrl && q.dir === d) { const g = (q.s - x) * d; if (g > 0 && g < 9) want = Math.min(want, Math.max(0, (g - 4.4) * 1.6)); }
+      const lane = d < 0 ? 16.35 : 19.1; if (d > 0 || x <= -64.3) { if (d < 0) r.out = (r.out || 0) - (c.z - lane); c.z = lane; } z = c.z;
+      if (!player.ride) { let am = 9; for (const k of [8, 6.6, 5.3, 4.1, 3, 2, 1, .1, -.8, -1.7]) { const q = carPose(c, x + d * k), nx = S(q.yaw), nz = C(q.yaw), ex = p.x - q.x, ez = p.z - q.z, side = ex * nx + ez * nz, al = Math.abs(ex * nz - ez * nx) ; if (Math.abs(side) > 1.95 || al > .8) continue; if (al < am) { am = al; out = side - (side >= 0 ? 1 : -1) * 1.85; } if (k > .5 && Math.abs(side - (r.out || 0)) < 1.35) { want = Math.min(want, Math.max(0, k - 2.1) * 1.7); shy = r.brake = true; } } }
+    }
+    r.out = lerp(r.out || 0, out, 1 - Math.exp(-3 * dt)); if (shy && G.T > (X.yo || 0)) { X.yo = G.T + 6; bubble(r.p.root, pick(["YO! HORNS! MOVE!", "Watch the paint, Goldie!", "You're standing in the FAST lane!"]), 2.2, 2.1); sfx("horn"); }
+    if (want === 0) r.v = Math.max(0, r.v - 30 * dt); r.wait = r.v < .4 && !me ? (r.wait || 0) + dt : 0; if (r.wait > 9) { fx.dust(V(r.m.g.position.x, r.m.g.position.y + .3, r.m.g.position.z), 10); r.wait = 0; r.done = true; r.m.g.visible = false; continue; } // nobody waits forever
+    r.v += clamp(want - r.v, -16 * dt, 7 * dt); const oz = c.z; c.z += clamp(z - c.z, -3.4 * dt, 3.4 * dt) * clamp(r.v / 4, .34, 1); c.s += d * r.v * dt; const vz = (c.z - oz) / Math.max(dt, .001); r.lean = lerp(r.lean || 0, vz, 1 - Math.exp(-7 * dt)); driveOn(c); if (Math.abs(r.out) > .01) { r.m.g.position.x += S(c.yaw) * r.out; r.m.g.position.z += C(c.yaw) * r.out; } if (c.s > -47) r.m.g.rotation.y = (d < 0 ? PI : 0) - d * Math.atan2(r.lean, Math.max(4, r.v)); r.m.tilt.rotation.x = clamp(r.lean * (r.m.kind === "quad" ? .03 : .10), -.4, .4);
     r.m.roll(r.v * dt); front(r, dt); r.m.g.visible = !(d < 0 ? c.s < -86 : c.s > 66 || c.s < -88); if (r.m.g.visible) r.p.update(dt, t); if (d < 0 ? c.s < -90 : c.s > 67) { r.done = true; r.m.g.visible = false; }
     if (!me && r.i === 0 && X.said < 1 && Math.abs(x - p.x) < 9) { X.said = 1; bubble(r.p.root, X.block ? `BLOCK ${n0(X.block)}! LET'S RIDE!` : pick(YELL), 2.4, 2.2); X.block = 0; } if (!me && r.i === 4 && X.said < 2 && Math.abs(x - p.x) < 7) { X.said = 2; bubble(r.p.root, pick(["Wait UP!", "Three and an EIGHTH! That's all I GET!", "I'm SMALL, not SLOW!"]), 2.2, 1.7); }
   }
+  P.moto = X.on && !me ? X.riders.filter(r => !r.done && r.c.s > -64).map(r => r.m.g.position) : null; // and the cars don't run them over
   // the cars make room
   for (const c of P.cars) { if (c.z0 === undefined) c.z0 = c.z; if (c.ctrl) continue; const x = c.o.position.x, close = X.on && X.riders.some(r => !r.done && Math.abs(r.c.s - x) < 17), tight = c.dir < 0 && x > -21 && x < 19, z = c.z0 + (close ? (c.dir < 0 ? (tight ? 0 : -.55) : .95) : 0); c.z += clamp(z - c.z, -1.3 * dt, 1.3 * dt); }
   engines(dt, [...X.riders.filter(r => X.on && !r.done && r.m.g.visible).map(r => r.m), ...(me ? [mine] : [])]);
@@ -116,9 +139,9 @@ async function rideIt() {
   X.ride = null; bull.root.rotation.x = 0; bull.root.rotation.order = "XYZ"; clear(); park(); box.off = false; lanes(false); n.o.visible = true; jam.o.visible = jv; player.ride = null; player.pose = null; player.pos.set(keep.x, 0, keep.z); player.y = null; face(...HOME); base(true); mood.tf = 0; await wait(.2); const sats = Math.min(21000, Math.round(r.sats)); if (sats) earn(sats); if (sats > X.best) X.best = sats; return { sats, flip: !!r.flip };
 }
 // ---------- the scene ----------
-const base = (cut) => tall() ? shot(-14.2, 2.0, 18.3, -18.1, 1.15, 13.0, 50, cut) : shot(-14.4, 1.75, 17.5, -17.9, 1.15, 13.0, 50, cut);
+const base = (cut) => { tall() ? shot(-14.2, 2.0, 18.3, -18.1, 1.15, 13.0, 50, cut) : shot(-14.4, 1.75, 17.5, -17.9, 1.15, 13.0, 50, cut); view.shot.see = 0; };
 export async function riders() {
-  const n = cast.dee, first = !X.met++; player.pos.set(BULLAT[0], 0, BULLAT[1]); face(...HOME); n.p.anim = "talk"; base(); let rode = 0;
+  const n = cast.dee, first = !X.met++; P.hold = V(-14.3, 0, 17.7); /* the cars wait while they talk, the camera stands in the road */ const stop = way(() => { P.hold = null; }); player.pos.set(BULLAT[0], 0, BULLAT[1]); face(...HOME); n.p.anim = "talk"; base(); let rode = 0;
   if (first) { await say(DE, "You heard us coming, right? Everybody hears us coming."); await say(BB, "What's RR?"); await say(DE, "Reward Riders. Somebody finds a block, they get paid a reward. So we ride."); await say(BB, "Why's there a different number on every quad?"); await say(DE, "That's what a block paid. 50 at the start. Then 25. Then 12 and a half. Little guy in the back is 3 and an eighth. That's today."); }
   else await say(DE, pick(["Back for more! How's your tail?", "The horns make you top heavy. I love it."]));
   for (;;) {
@@ -128,7 +151,7 @@ export async function riders() {
     if (flip) await say(DE, pick(["Everybody eats the street once. Your horns are fine. The street's not.", "You went all the way over! Beautiful! Never do it again!"])); else await say(DE, sats > 15000 ? "You were BORN with a back wheel!" : sats > 6000 ? "Not bad for a guy with hooves." : "You kept that street from floating away. Real good.");
     await say(DE, `${n0(sats)} sats.`); if (!X.told) { X.told = 1; await say(BB, "What if I never put it down? From start to end?"); await say(DE, "21,000. Not one sat more."); await say(BB, "Why not?"); await say(DE, "'Cause every ride's half the last one. Half of a half of a half. You can add forever, you never get past it. That's Bitcoin. 21 million.", true); }
   }
-  n.p.anim = "arms";
+  stop(); P.hold = null; n.p.anim = "arms";
 }
 export const crewQa = { X, call, clear, riders: () => X.riders, mine: () => mine, WHO, hold: grab };
 void angDiff; void C;
