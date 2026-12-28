@@ -54,6 +54,8 @@ Dead Coin Memorial, fire escape, and Jamie Shady Whiner.
 
 **Proof and Work:** Long Chain and his two pit bulls, right in front of Yonkers Records. Proof is the gray one, Work is the brown one, and nobody gets past them without showing some work: guess numbers till the mess the computer makes starts with two zeros. Every guess is a real SHA-256. Finding one takes a pile of guesses. Checking it takes one sniff. You can also ask why he wears five chains, pet the dogs, or let Jamie walk them.
 
+**Sneakers on the wire:** Laces and Stitch tie old pairs together and throw them up over the low line, the phone one, every time you walk by the court. Throw one yourself, or let Jamie try to get one down and end up with one more on top. There are 21 pairs, the last one is gold, and number 22 gets rejected. Once it's up, it's up, the same as a payment with blocks piled on it.
+
 **Lou's blanket:** fake bags, fake movies, fake gold and Bitcoin number 21,000,001, all on one blanket on the sidewalk. No real brands. Ask about the coin and everybody's computer checks it, one by one, and says no. Then somebody yells cops, and the whole store is gone in two seconds. Jamie is the lookout.
 
 **The moon rocket:** it stands on a pad in the river, across from the pier. The way up is the whole history of Bitcoin: how high it is, is the block number, and it flies through four rings, one for every halving. The bottom half comes back and two big arms catch it. The top half puts the Bitcoin sign on the moon, and it stays up there. Professor Maybe has a theory about who Satoshi is and never says a name. Nobody knows who Satoshi is, and the fact card says so.
@@ -141,6 +143,7 @@ edit `hood3d.js` by hand.
 | `src3d/lift.js`, `front_lift.js`, `river.js`, `hill.js` | the elevator, the roof, the Hudson, the boats and the fireworks |
 | `src3d/crew.js`, `bikes.js` | the Reward Riders, and the quads, dirt bikes and street bikes they ride |
 | `src3d/pit.js`, `pitbull.js` | Long Chain, Proof and Work, and how the dogs are made |
+| `src3d/kicks.js` | the sneakers on the wire, and Laces and Stitch who throw them |
 | `src3d/tour.js` | Jamie's tour of every place |
 | `src3d/pier.js`, `map.js` | the pier, the tunnel, both shores, Mr. Rivera, and the map |
 | `src3d/boots.js`, `bootmodel.js`, `bootset.js`, `bootwalk.js`, `front_boots.js` | the boot shop and the walk |

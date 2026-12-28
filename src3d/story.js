@@ -16,6 +16,7 @@ import { rocket } from "./rocket.js";
 import { blanket } from "./blanket.js";
 import { riders } from "./crew.js";
 import { proof } from "./pit.js";
+import { kicks } from "./kicks.js";
 import { tour, stops } from "./tour.js";
 import { boots } from "./boots.js";
 import { blockRecords } from "./vinyl.js";
@@ -161,6 +162,7 @@ export const EXTRAS = [
   { id: "river", label: "🌊 Sit and watch the river", at: [-108.1, 36], r: 2.6, face: [-140, 36], fn: riverLook },
   { id: "blanket", label: "👜 Stuff on the blanket", at: [3.75, 22.5], r: 2.5, face: [6.1, 23.0], get cam() { return innerHeight > innerWidth ? [8.6, 2.5, 18.3, 6.0, .85, 23.0, 50] : [8.3, 2.35, 19.0, 5.75, .85, 23.0, 50]; }, fn: blanket },
   { id: "riders", label: "🛞 The Reward Riders", at: [-16.9, 12.2], r: 2.5, face: [-19.15, 12.45], get cam() { return innerHeight > innerWidth ? [-14.2, 2.0, 18.3, -18.1, 1.15, 13.0, 50] : [-14.4, 1.75, 17.5, -17.9, 1.15, 13.0, 50]; }, fn: riders },
+  { id: "kicks", label: "👟 Sneakers on the wire", at: [17.0, 10.0], r: 2.3, face: [18.9, 10.7], get cam() { return innerHeight > innerWidth ? [22.6, 1.2, 7.5, 18.6, 3.7, 11.7, 62] : [23.4, 1.2, 7.9, 18.6, 3.75, 11.8, 58]; }, fn: kicks },
   { id: "proof", label: "🐕 The guy with the two pit bulls", at: [-23.5, 8.8], r: 2.3, face: [-26.4, 8.8], get cam() { return innerHeight > innerWidth ? [-22.35, 1.95, 5.15, -24.95, 1.20, 8.85, 50] : [-23.0, 1.55, 5.35, -25.1, 1.06, 8.75, 47]; }, fn: proof },
   { id: "rocket", label: "🚀 Watch the moon rocket", at: [-105.8, 31.4], r: 2.7, face: [-104.4, 28.9], get cam() { const y = dockY(-104.4); return innerHeight > innerWidth ? [-101.6, y + 2.1, 34.2, -105.0, y + 1.75, 29.0, 46] : [-100.7, y + 1.95, 33.2, -104.6, y + 1.55, 28.9, 50]; }, fn: rocket },
   { id: "radar", label: "🪧 The billboard", at: [16.6, -8.2], r: 1.4, face: [21.6, -14], cam: [23.4, 2.0, -.4, 21.7, 13.2, -14.2, 52], fn: radarLook },

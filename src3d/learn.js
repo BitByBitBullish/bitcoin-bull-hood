@@ -51,6 +51,7 @@ export const FACTS = {
   blanket: "You can fake a handbag, a movie or a gold chain. Bitcoin isn't a vote: every full node checks each block and payment by itself, and throws out a fake. Don't trust, verify.",
   rocket: "Nobody knows who Satoshi is. He wrote nine pages in 2008, turned Bitcoin on in January 2009, and by 2011 he was gone. It never stopped for one day to look for him.",
   riders: "The first reward was 50 Bitcoin a block. Then 25, 12.5, 6.25, and now 3.125. Add up every one there will ever be and you never get past 21 million.",
+  kicks: "Once a payment is in a block, every new block on top makes it harder to undo. A lot of people wait for six, about an hour, and call it final.",
   proof: "It's called proof of work. Finding the right number takes a mountain of guesses. Checking it takes one look. That's why nobody can fake a block.",
   river: "When somebody loses their keys, that Bitcoin sinks for good. People who study it think a few million are at the bottom already."
 };
