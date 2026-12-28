@@ -147,7 +147,7 @@ function sheet(style, kind, W, bump) {
   c.restore();
   // tongue label
   const box = (r, f) => { const x = r[0] * W, y = (1 - r[3]) * H, w = (r[2] - r[0]) * W, h = (r[3] - r[1]) * H; c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.translate(x, y); f(w, h); c.restore(); };
-  if (!bump) { box(TAG, (w, h) => { c.fillStyle = T.tong; c.fillRect(0, 0, w, h); c.fillStyle = style === "orange" ? "#fff4e0" : "#f7931a"; const lw = w * .56, lh = h * .34, lx = (w - lw) / 2, ly = h * .10; c.beginPath(); c.roundRect(lx, ly, lw, lh, 8 * u); c.fill(); c.save(); c.translate(lx, ly); logo(c, lw, lh, "#17120a", .36, .46); c.fillStyle = "#17120a"; fit(c, style === "gold" ? "21 OF 21" : "BLOCK HEIGHTS, NY", lw / 2, lh * .78, lw * .8, lh * .28, F.ui); c.restore(); });
+  if (!bump) { box(TAG, (w, h) => { c.fillStyle = T.tong; c.fillRect(0, 0, w, h); c.fillStyle = style === "orange" ? "#fff4e0" : "#f7931a"; const lw = w * .56, lh = h * .34, lx = (w - lw) / 2, ly = h * .10; c.beginPath(); c.roundRect(lx, ly, lw, lh, 8 * u); c.fill(); c.save(); c.translate(lx, ly); logo(c, lw, lh, "#17120a", .36, .46); c.fillStyle = "#17120a"; fit(c, style === "gold" ? "21 OF 21" : "THE BITCOIN BLOCK", lw / 2, lh * .78, lw * .8, lh * .28, F.ui); c.restore(); });
     if (T.news) box(NEWS, (w, h) => news(c, w, h)); }
   return cv;
 }

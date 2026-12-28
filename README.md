@@ -1,11 +1,11 @@
-# Block Heights, Bitcoin Bull's Hood
+# The Bitcoin Block
 
-A real 3D New York block you walk around as a gold bull. An independent land for
+**Every hood has a block.** A real 3D hood you walk around as a gold bull. An independent land for
 [Ooga Booga Land](https://oogabooga.land/), made by BitByBitBullish. Bitcoin only.
 
 **Play: https://bitbybitbullish.github.io/bitcoin-bull-hood/**
 
-![The gold bull in front of the Bitcoin Stock Exchange](preview.png)
+![The gold bull under the Welcome to The Bitcoin Block sign](preview.png)
 
 Everything you spend, win or lose is pretend game money: sats, bananas and shitcoins. No real
 money, no wallet, no trading, nothing to buy. Jamie Shady Whiner is not a broker. That is the joke.
@@ -32,11 +32,11 @@ Next, and number keys pick an answer.
 
 ## The name
 
-A block height is how many Bitcoin blocks have been found so far. It also sounds like a New York neighborhood. The sign over the avenue shows the real number, live, as the elevation. The name lives in `src3d/name.js`.
+Everybody grew up on a block, in every hood there is, and Bitcoin is made of blocks. The sign over the avenue shows how many have been found so far, live, as the elevation. The name lives in `src3d/name.js`.
 
 ## What is in it
 
-**21 spots:** the Bull of Block Heights, Bitcoin Stock Exchange, Trading Desk Cave, AK's bodega, pawn shop,
+**21 spots:** the Bull of the Block, Bitcoin Stock Exchange, Trading Desk Cave, AK's bodega, pawn shop,
 pizza, Italian ices, banana cart, Bitcoin Mining Store, ice cold water, subway, streetball, Cee-lo
 (bananas only), Yankee Stadium, Yankee hats, the ticket scalper, bull mural, Yonkers Records, the
 Dead Coin Memorial, fire escape, and Jamie Shady Whiner.

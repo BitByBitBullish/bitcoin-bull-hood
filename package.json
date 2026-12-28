@@ -2,7 +2,7 @@
   "name": "bitcoin-bull-hood",
   "version": "2.0.0",
   "private": true,
-  "description": "Bitcoin Bull Hood, a real 3D New York block for Ooga Booga Land. Game money only.",
+  "description": "The Bitcoin Block, a real 3D hood for Ooga Booga Land. Game money only.",
   "license": "CC0-1.0",
   "scripts": { "build": "node build.mjs" },
   "dependencies": {

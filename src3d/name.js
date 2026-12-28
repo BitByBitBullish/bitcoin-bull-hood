@@ -1,2 +1,2 @@
-// The name of the place, in one spot. A block height is how many Bitcoin blocks have been found so far, and it sounds like a New York neighborhood.
-export const HOOD = "Block Heights", HOODS = HOOD.toUpperCase(), UNDER = "Bitcoin Bull's Hood";
+// The name of the place, in one spot. The block you grew up on, and what Bitcoin is made of. Any hood, everywhere.
+export const HOOD = "The Bitcoin Block", HOODS = HOOD.toUpperCase(), UNDER = "Every hood has a block";

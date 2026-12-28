@@ -72,13 +72,13 @@ export function shoreFronts(scene) {
 // ---------- the man who was here first ----------
 export function buildPier(scene) {
   const n = new Npc("rivera", RV, { head: "head_long", skin: "#c98f66", hair: null, hat: "hat_bucket", hatC: "#5a6a4a", stache: 1, stacheC: "#d8d4cc", hairC: "#d8d4cc", glasses: 1, top: "top_puffer", topC: "#d8a01e", pantC: "#3a4048", shoeC: "#1c3a2a" }, -111.25, 42.35, -PI / 2, "pockets", [
-    "Shh. You'll scare the dip.", "I caught one coin here in 2009. I threw it back. It was small.", "One bite every ten minutes. On average. Sometimes it's an hour. You don't yell at the river.", "The Brooklyn Bridge. In Block Heights. A guy named Jamie sold it to me. Twice.", "See that yacht? It says rented. The guy on it says something else.", "Jamie sinks a boat, swims in, rents another one. I bring a chair now.", "Everybody wants to buy the dip. Nobody wants to carry a chair down the hill.", "My wife says sell the rod. I said it's a LONG TERM rod."], { fixed: true }); scene.add(n.o);
+    "Shh. You'll scare the dip.", "I caught one coin here in 2009. I threw it back. It was small.", "One bite every ten minutes. On average. Sometimes it's an hour. You don't yell at the river.", "The Brooklyn Bridge. On MY block. A guy named Jamie sold it to me. Twice.", "See that yacht? It says rented. The guy on it says something else.", "Jamie sinks a boat, swims in, rents another one. I bring a chair now.", "Everybody wants to buy the dip. Nobody wants to carry a chair down the hill.", "My wife says sell the rod. I said it's a LONG TERM rod."], { fixed: true }); scene.add(n.o);
 }
 let seen = 0;
 export async function riverLook() {
   const y = dockY(-109.4), tall = innerHeight > innerWidth; player.ride = { pos: V(-109.35, y - .16, 36), ry: -PI / 2 }; player.pose = "sit"; view.keep = false;
   if (tall) { shot(-104.4, y + 2.9, 37.7, -140, y + 7.0, 35.5, 58, true); view.shot.see = 1; } else shot(-103.9, y + 2.5, 39.2, -140, y + 8.0, 34, 54, true); await wait(1.0); barge(13); await wait(2.6);
-  if (!seen++) { await say(RV, "Best seat in Block Heights. And it's free. Don't tell the landlord."); await say(BB, "What are you fishing for?"); await say(RV, "The dip. Everybody says buy it. I'm trying to CATCH it.", true); }
+  if (!seen++) { await say(RV, "Best seat on the whole block. And it's free. Don't tell the landlord."); await say(BB, "What are you fishing for?"); await say(RV, "The dip. Everybody says buy it. I'm trying to CATCH it.", true); }
   else await say(RV, pick(cast.rivera.lines), true);
   for (;;) { await wait(7.5); const w = await ask("", "The river. It's been going down the hill since before the first block.", [["🎆 Stay for the fireworks", 1], ["🐂 Get up", 0, true]]); if (!w) break; barge(12); }
   player.ride = null; player.pose = null; player.pos.set(-108.1, dockY(-108.1), 36); player.ry = PI / 2;
