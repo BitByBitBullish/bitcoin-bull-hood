@@ -24,7 +24,7 @@ let scene, prints = null, mine = null, box = null, plates = [];
 const J = (head, skin, o) => ({ head, skin, hair: null, ...TEE, pants: "pants_jeans", pantC: "#1a2438", shoeC: "#e8e6e0", ...o });
 const WHO = [
   ["quad", W, "#1f5ad0", K, "50", J("head_lean", "#7d4c2e", { hat: "hat_beanie", hatC: "#0d0e11", chain: 1, stubble: .6 }), { h: 1.06, up: 1.02 }],
-  ["quad", K, "#f2b81a", W, "25", J("head_wide", "#a86f48", { hair: "hair_crop", beard: 1, chain: 1, pantC: "#1c1d22" }), { h: 1.02, up: .92 }],
+  ["quad", K, "#eceff3", "#f7931a", "25", J("head_wide", "#a86f48", { hair: "hair_crop", beard: 1, chain: 1, pantC: "#1c1d22" }), { h: 1.02, up: .92 }],
   ["quad", W, "#c81e1e", K, "12.5", J("head_fem", "#c98f66", { hair: "hair_bun", hairC: "#1c1410", pants: "pants_slim" }), { h: .98, up: 1.06 }],
   ["quad", K, "#7a35c8", W, "6.25", J("head_long", "#5a3520", { hat: "hat_cap", hatC: "#7a35c8", stache: 1, chain: 1 }), { h: 1.05, up: .86 }],
   ["quad", W, "#f7831a", K, "3.125", J("head_wide", "#e2ad86", { hat: "hat_bucket", hatC: "#f7931a", beard: 1, hairC: "#5a3a1c" }), { h: .80, s: .66, up: .42, small: 1 }],
@@ -35,7 +35,7 @@ const WHO = [
 ];
 const wear = (p) => { for (const q of prints) p.bone("chest").add(q.clone()); return p; };
 function dress(m, n) { // the plate on the nose and the one on the back
-  if (m.kind === "quad") { const a = plates[0].clone(); a.position.set(.905, .610, 0); a.rotation.set(0, PI / 2, 0); m.inn.add(a); const b = plates[n + 1].clone(); b.position.set(-1.045, .775, 0); b.rotation.set(0, -PI / 2, 0); m.inn.add(b); }
+  if (m.kind === "quad") { const a = plates[0].clone(); a.scale.setScalar(.70); a.position.set(.905, .6385, 0); a.rotation.set(-PI / 2 + .47, PI / 2, 0, "YXZ"); m.inn.add(a); const b = plates[n + 1].clone(); b.position.set(-1.045, .775, 0); b.rotation.set(0, -PI / 2, 0); m.inn.add(b); }
   if (m.kind === "dirt") { const a = plates[0].clone(); a.scale.set(.80, 1.15, 1); a.position.set(.556, .975, 0); a.rotation.set(-.32, PI / 2, 0, "YXZ"); m.inn.add(a); }
 }
 function makeRider(i) { const [k, l, d, q, , look, o] = WHO[i], m = machine(k, l, d, q, { s: o.s }), p = wear(new Person(look, { h: o.h, w: o.h * 1.04 })); rideOn(m, p, { stand: i % 3 === 1 ? .8 : 0 }); dress(m, i); m.g.visible = false; scene.add(m.g); X.riders[i] = { i, m, p, o, c: { o: m.g, dir: -1, z: MID, s: 99 }, v: 0, z: MID, up: 0, t: 0, big: 0 }; }
