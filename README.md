@@ -60,7 +60,7 @@ Dead Coin Memorial, fire escape, and Jamie Shady Whiner.
 
 **The Bitcoin drop:** a ball on the roof of the exchange with a live countdown to New Year's in your own time zone. Walk up to the lit sign on the plaza and watch it drop any night you want, with fireworks.
 
-**The Reward Riders:** Wheelie Dee and a crew on five quads, two dirt bikes and two street bikes, doing wheelies down the avenue. They come through on their own, and every time somebody finds a real block. RR on the shirts. Each quad wears what a block paid: 50, 25, 12.5, 6.25, and 3.125 on the little one at the back. Dee lets you ride hers. Hold the front up while the reward keeps getting cut in half. Do it perfect and you still never pass 21,000 sats, the same math as the 21 million.
+**The Reward Riders:** Wheelie Dee and a crew on five quads, two dirt bikes and two street bikes, doing wheelies down the avenue. They come through on their own, and every time somebody finds a real block. RR on the shirts. Each quad wears what a block paid: 50, 25, 12.5, 6.25, and 3.125 on the little one at the back. Dee lets you ride hers, with the whole crew around you: down the avenue, down the hill, through the gate, off a ramp and onto the end of the pier, where Jamie is in the way. Hold the front up while the reward keeps getting cut in half. Do it perfect and you still never pass 21,000 sats, the same math as the 21 million.
 
 **Proof and Work:** Long Chain and his two pit bulls, right in front of Yonkers Records. Proof is the gray one, Work is the brown one, and nobody gets past them without showing some work: guess numbers till the mess the computer makes starts with two zeros. Every guess is a real SHA-256. Finding one takes a pile of guesses. Checking it takes one sniff. You can also ask why he only wears one chain, pet the dogs, or let Jamie walk them.
 
@@ -163,7 +163,7 @@ left out of the file completely, it isn't only hidden. `tv.js` and `radar.js` ar
 | `src3d/cypher.js`, `bars.js` | the rap circle and its rhyme book |
 | `src3d/park.js`, `park_set.js`, `park_kit.js`, `park_sound.js`, `pigeons.js`, `toys.js`, `hotel.js` | Central Park, the pigeons, the toy store, the hotel |
 | `src3d/lift.js`, `front_lift.js`, `river.js`, `hill.js` | the elevator, the roof, the Hudson, the boats and the fireworks |
-| `src3d/crew.js`, `bikes.js` | the Reward Riders, and the quads, dirt bikes and street bikes they ride |
+| `src3d/crew.js`, `bikes.js`, `pierrun.js` | the Reward Riders, the quads, dirt bikes and street bikes they ride, and the road down to the pier |
 | `src3d/pit.js`, `pitbull.js` | Long Chain, Proof and Work, and how the dogs are made |
 | `src3d/kicks.js` | the sneakers on the wire, and Laces and Stitch who throw them |
 | `src3d/tour.js` | Jamie's tour of every place |
