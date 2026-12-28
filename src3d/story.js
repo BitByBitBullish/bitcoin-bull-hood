@@ -28,7 +28,8 @@ import { uber, uberHome } from "./tow.js";
 import { grandmaUp } from "./sauce.js";
 import { realBlocks } from "./blocks.js";
 import { timecab } from "./taxi.js";
-import { hydrant, dutch, domino, icecream, setExtras } from "./block.js";
+import { hydrant, dutch, domino } from "./block.js";
+import { TRUCK } from "./truck.js";
 import { player, bull, view, shot, freeCam, twoShot, run, hold, walkTo, goTo, face, headPos, mouthPos, stop, onBump, camera } from "./play.js";
 import { cast, npcs } from "./cast.js";
 import { P, paintMural, sliceMesh } from "./props.js";
@@ -141,7 +142,7 @@ export const EXTRAS = [
   { id: "hydrant", label: "💦 The open hydrant", at: [-22.6, -5.2], r: 2.2, face: [-25.4, -7.8], cam: [-19.4, 2.2, -8.9, -24.7, 1.1, -6.9, 52], fn: hydrant },
   { id: "dutch", label: "🪢 Double dutch", at: [-20.4, .9], r: 2.3, face: [-18.6, -1.6], cam: [-23.4, 2.1, -.2, -18.4, 1.45, -1.6, 50], fn: dutch },
   { id: "domino", label: "👴 Dominoes", at: [-24.0, -4.0], r: 1.9, face: [-25.6, -4.7], cam: [-22.2, 2.2, -6.5, -25.5, 1.0, -4.6, 50], fn: domino },
-  { id: "icecream", label: "🍦 Soft Fork ice cream", at: [-14.4, -1.5], r: 2.1, face: [-12.1, -1.9], cam: [-16.4, 2.1, -4.7, -12.6, 2.05, -1.75, 50], fn: icecream },
+  TRUCK, // the ice cream truck drives around, so where it stands is up to truck.js
   { id: "xrp", label: "💐 The one who's not dead", at: [23.9, 22.2], face: [26.0, 24.2], r: 2.5, get cam() { return xrpCam(); }, fn: resting },
   { id: "trench", label: "🪖 The Trenches", at: [-45.1, 21.4], face: [-44.2, 23.6], r: 3.4, get cam() { return trenchCam(); }, fn: trenches },
   { id: "sailor", label: "⚓ The Sailor Shop", at: [-1.5, 22.3], r: 3.0, face: [-1.6, 26], cam: [-5.9, 1.95, 20.5, -2.0, 1.85, 23.9, 50], fn: sailor },
@@ -321,7 +322,6 @@ async function rideOffer() { const w = await ask(JN, "How about a ride? I drive,
 const SPOT_OF = { benny: "rip", dolores: "rip", ak: "bodega", pizza: "pizza", pawn: "pawn", miner: "mining", bananaman: "banana", water1: "water", water2: "water", hatman: "hat", scalper: "scalper", dj: "records", ceelo1: "ceelo", ceelo2: "ceelo", ceelo3: "ceelo", ceelo4: "ceelo", ceelo5: "ceelo", kid1: "court", kid2: "court", kid3: "court", horns: "statue", balls: "statue" };
 export function touchNpc(n) { if (G.busy) return; if (n === J()) { startJamie(); return; } if (n.id === "bear") { goTo(n.pos.x, n.pos.z); return; } if (n.id === "shellman") return doExtra(EXTRAS.find(e => e.id === "shell")); if (n.id === "grandma") return grandma(); const s = SPOT_OF[n.id]; if (s) return doSpot(spotById(s)); const x = EXTRA_OF[n.id]; if (x) return doExtra(EXTRAS.find(e => e.id === x)); chat(n); }
 export const EXTRA_OF = { sonny: "xrp", mike: "sailor", salb: "barber", genesis: "barber", papo: "barber", merkle: "uber", frank: "icecream", cheo: "domino", otis: "domino", pops: "domino", kiki: "dutch", tasha: "dutch", bri: "dutch", manny: "hydrant", luz: "hydrant" };
-setExtras(EXTRAS);
 export function grandma() { run("grandma", grandmaUp); }
 export function chat(n) { if (n.st !== "home" && n.st !== "return") return; const a = player.pos, d = Math.hypot(a.x - n.pos.x, a.z - n.pos.z) || 1, k = Math.min(1, 1.55 / d); goTo(n.pos.x + (a.x - n.pos.x) * k, n.pos.z + (a.z - n.pos.z) * k, () => run("chat", async () => { const h = n.hold, an = n.p.anim; n.hold = true; const w = n.path ? n.o.position.clone() : null; face(n.pos.x, n.pos.z); if (!["phone", "sit", "crouch", "arms"].includes(an) && !n.fixed) { n.p.anim = "talk"; n.p.turnTo(player.pos, 1, 30); } twoShot(n.pos, 1.45, 4.2); await wait(.3); if (n.id.startsWith("wash")) { const q = await ask(n.name, "Wash something for you, Bull? 1,000 sats. Real clean, not Jamie clean.", [["🪟 Sure, do the horns", 1], ["Not today", 0, true]]); if (q && G.sats >= 1000) { pay(1000); n.p.anim = "cook"; fx.water(headPos(), V(0, 0, 0), 24); sfx("squeak"); await wait(1.3); fx.spark(headPos(), "#fff", 16, 1); await say(n.name, "Look at that shine. I can see Manhattan.", true); } else await say(n.name, q ? "No sats? Go see the pawn man. Tell him I said hi." : "God bless. You'll be back when the pigeons find you.", true); } else await say(n.name, n.line(), true); n.hold = h; if (n.st === "home") n.p.anim = an; }), [n.pos.x, n.pos.z]); }
 // ---------- banana peels ----------

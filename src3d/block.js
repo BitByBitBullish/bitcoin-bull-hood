@@ -1,4 +1,4 @@
-// Summer on the block: an open hydrant, double dutch, a loud game of dominoes and the Soft Fork ice cream truck.
+// Summer on the block: an open hydrant, double dutch, and a loud game of dominoes. The ice cream truck has its own file, truck.js.
 import * as THREE from "three";
 import { G, say, ask, wait, pay, earn, pick, tween, lerp, clamp, holdMeter, inGreen, meter } from "./core.js";
 import { player, bull, shot, hold, face, headPos, view } from "./play.js";
@@ -8,11 +8,11 @@ import { solidBox, solidRound, solids, hit, lamps } from "./city.js";
 import { addWheels } from "./cars.js";
 import { Batch, F, drawBitcoin, fit, geo, thing, haloTex } from "./kit.js";
 import { fx } from "./fx.js";
-import { sfx, jingle } from "./audio.js";
+import { sfx } from "./audio.js";
 import { mood, broke, item, jamieRest, party } from "./story.js";
 const V = (x, y, z) => new THREE.Vector3(x, y, z), S = Math.sin, C = Math.cos, PI = Math.PI, BB = "Bitcoin Bull";
-const HY = [-27.0, .41, -7.6], RC = [-18.6, -1.6], RL = 2.3, DT = [-25.6, -4.75], TR = [-12.1, -2.6];
-const B = { reach: 1, rope: 0, sp: 1, big: 0, slam: 0, next: 3, hose: 1, aim: 0, wet: 0 }; let water, wmat, puddle, ropes, dom, tiles, chant = 0, chT = 0, quiet = 0, lastJ = -99, M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = V(0, 1, 0), A = V(0, 0, 0), D = V(0, 0, 0), SC = V(1, 1, 1);
+const HY = [-27.0, .41, -7.6], RC = [-18.6, -1.6], RL = 2.3, DT = [-25.6, -4.75];
+const B = { reach: 1, rope: 0, sp: 1, big: 0, slam: 0, next: 3, hose: 1, aim: 0, wet: 0 }; let water, wmat, puddle, ropes, dom, tiles, chant = 0, chT = 0, M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = V(0, 1, 0), A = V(0, 0, 0), D = V(0, 0, 0), SC = V(1, 1, 1);
 export function buildBlock(scene) {
   const N = (...a) => { const n = new Npc(...a); scene.add(n.o); return n; };
   // ---- hydrant water: three curved sheets with streaks running down them ----
@@ -35,20 +35,7 @@ export function buildBlock(scene) {
   old("cheo", "Don Cheo", { head: "head_long", skin: "#c98f66", hair: null, hat: "hat_bucket", hatC: "#b8a67c", stache: 1, stacheC: "#d8d4cc", top: "top_tee_big", topC: "#c8b48a", pantC: "#8a7a5a", glasses: 1 }, -.98, 0, PI / 2, LN[0]); old("otis", "Mr. Otis", { head: "head_wide", skin: "#5a3520", hair: null, hat: "hat_cap", hatC: "#1c4ab0", beard: 1, hairC: "#e8e4dc", top: "top_tee_big", topC: "#7ab8d8", pantC: "#3a3a40" }, 0, -.98, 0, LN[1]); old("pops", "Pops", { head: "head_wide", skin: "#e2ad86", hair: "hair_slick", hairC: "#a8a49c", top: "top_tee", topC: "#cfcabc", chain: 1, pantC: "#26344f" }, 0, .98, PI, LN[2]);
   ["cheo", "otis", "pops"].forEach((id, i) => { cast[id].p.over = (p, g) => { g[9] = .16; g[10] = .93; g[11] = .34; g[12] = -.15; g[13] = .93; g[14] = .36; g[7] = .22; if (B.who === i) { const k = B.slam; g[13] = k > 0 ? (k > .22 ? 1.62 : .92) : g[13]; g[14] = k > .22 ? .22 : .50; g[12] = -.06; g[3] = k > .22 ? -.05 : .16; } }; });
   lamps.push({ x: DT[0], y: 2.6, z: DT[1], color: new THREE.Color("#ffc070"), power: 9, reach: 6 });
-  // ---- the Soft Fork truck ----
-  const tr = new THREE.Group(); tr.position.set(TR[0], 0, TR[1]); tr.rotation.y = PI / 2; scene.add(tr); P.icetruck = tr; const W = "#e2ddd2", PK = "#ff7aa8", OR = "#f7931a", MT = "#8ae0c8";
-  tr.add(thing(b => {
-    b.box("paint", 4.9, .26, 1.5, "#15171b", 0, .56, 0).soft("gloss", 3.7, .82, 2.08, .07, W, -.55, 1.08, 0).soft("gloss", 3.7, .34, 2.08, .07, W, -.55, 2.66, 0).box("gloss", .10, 1.2, 2.02, W, -2.33, 2.0, 0).box("gloss", .10, 1.2, 2.02, W, 1.25, 2.0, 0).box("gloss", 3.5, 1.2, .06, W, -.55, 2.0, .99).box("gloss", .62, 1.2, .06, W, .92, 2.0, -.99).box("gloss", .62, 1.2, .06, W, -2.02, 2.0, -.99).box("paint", 3.4, .02, 1.9, "#2a2c33", -.55, 1.02, 0).box("paint", 3.4, 1.2, .03, "#d8a878", -.55, 2.0, .94, { glow: .05 });
-    b.soft("gloss", 1.25, 1.75, 1.98, .16, W, 1.86, 1.62, 0).soft("gloss", .55, .72, 1.92, .12, W, 2.55, 1.02, 0).box("gloss", .03, .74, 1.62, "#05070a", 2.475, 1.92, 0, { rz: .10 }); for (const s of [-1, 1]) b.box("gloss", .72, .66, .03, "#05070a", 1.92, 1.94, s * .985).box("metal", .04, .04, .24, "#2a2d33", 2.35, 1.8, s * 1.06).soft("paint", .08, .30, .18, .03, "#15171b", 2.38, 1.95, s * 1.20).cyl("chrome", .12, .12, .04, "#fff", 2.83, 1.10, s * .66, { rz: PI / 2, glow: 2.6 }).box("paint", .02, .10, .24, "#ff9a10", 2.83, .84, s * .70, { glow: 1.4 }).box("paint", .02, .14, .16, "#c01810", -2.42, 1.0, s * .84, { glow: 1.6 });
-    b.soft("chrome", .16, .20, 2.06, .05, "#d8dce2", 2.84, .62, 0).box("chrome", .03, .22, .8, "#aeb4bc", 2.835, 1.06, 0); for (const s of [-1, 1]) { b.box("gloss", 5.1, .16, .012, PK, .12, 1.30, s * 1.045).box("gloss", 5.1, .07, .012, OR, .12, 1.17, s * 1.045).box("gloss", 5.1, .07, .012, MT, .12, 1.09, s * 1.045); for (let i = 0; i < 34; i++) b.box("paint", .075, .022, .012, [PK, OR, MT, "#ffd23a", "#7a5aff"][i % 5], -2.25 + (i * .619) % 3.4, .78 + (i * .37) % .24, s * 1.045, { rz: i * 1.3 }); for (let i = 0; i < 17; i++) b.sph("gloss", .035, ["#ffe0a0", "#ff9ac0", "#a0ffe0"][i % 3], -2.3 + i * .22, 2.86, s * 1.02, { n: 8, glow: 1.7 }); }
-    b.box("chrome", 2.26, .05, .44, "#d8dce2", -.55, 1.49, -1.18).soft("gloss", 2.34, .05, .70, .02, PK, -.55, 2.62, -1.34, { rx: -.32 }); for (let i = 0; i < 6; i++) b.box("gloss", .19, .056, .702, W, -1.53 + i * .39, 2.622, -1.34, { rx: -.32 }); b.box("metal", .5, .55, .5, "#c8ccd2", -1.3, 1.75, .60).cyl("chrome", .035, .03, .14, "#d8dce2", -1.42, 1.60, .30, { n: 10 }).cyl("chrome", .035, .03, .14, "#d8dce2", -1.18, 1.60, .30, { n: 10 }).box("paint", 1.3, .03, .28, "#e8c890", -.1, 1.52, .72); for (let i = 0; i < 6; i++) b.cyl("paint", .052, .02, .19, "#d89a4a", -.6 + i * .2, 1.64, .72, { n: 10 });
-    const cone = (x, y, z, s) => b.at(x, y, z, 0, () => { b.cyl("paint", .34, .06, .95, "#d8923a", 0, .48, 0, { n: 18, glow: .06 }); for (let i = 0; i < 5; i++) b.shape("paint", new THREE.TorusGeometry(.10 + i * .058, .013, 5, 20), "#a8641e", 0, .18 + i * .18, 0, { rx: PI / 2 }); for (let i = 0; i < 5; i++) b.shape("gloss", new THREE.TorusGeometry(.30 - i * .058, .135 - i * .012, 10, 26), i % 2 ? "#fff6e4" : "#fffdf6", 0, 1.0 + i * .175, 0, { rx: PI / 2 + .08, glow: .22 }); b.cyl("gloss", .012, .09, .26, "#fffdf6", .02, 1.92, 0, { n: 12, rz: -.25, glow: .22 }); }, s);
-    cone(-1.75, 2.80, 0, 1.02); b.cyl("paint", .30, .30, .05, "#5a2f14", -1.42, 4.12, -.30, { rx: PI / 2, ry: .4, n: 30 }); b.face(.54, .54, 220, (c, w, h) => { c.fillStyle = "#5a2f14"; c.fillRect(0, 0, w, h); drawBitcoin(c, w / 2, h / 2, w * .5, "#5a2f14", "#ffb84a"); }, -1.432, 4.12, -.33, { ry: PI + .4, round: true, glow: .5 });
-    b.box("paint", 2.7, .86, .16, "#15171b", .10, 3.26, 0); const sign = (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#c8306c"); g.addColorStop(1, "#c8600a"); c.fillStyle = g; c.fillRect(0, 0, w, h); c.fillStyle = "#fff"; fit(c, "SOFT FORK", w / 2, h * .42, w * .92, h * .72, F.fat); c.fillStyle = "#3a1404"; fit(c, "ICE CREAM  ·  BACKWARDS COMPATIBLE", w / 2, h * .85, w * .9, h * .17, F.sign); }; for (const s of [-1, 1]) b.face(2.62, .78, 190, sign, .10, 3.26, s * .085, { ry: s < 0 ? PI : 0, glow: .30 });
-    b.face(.58, 1.04, 330, (c, w, h) => { c.fillStyle = "#fff8ea"; c.fillRect(0, 0, w, h); c.fillStyle = "#e0407a"; fit(c, "MENU", w / 2, h * .09, w * .8, h * .12, F.fat); c.fillStyle = "#2a1404"; [["SOFT FORK", "3,000"], ["HARD FORK", "6,000"], ["LIGHTNING POP", "2,000"]].forEach(([a, p], i) => { fit(c, a, w / 2, h * (.24 + i * .17), w * .92, h * .10, F.fat); c.fillStyle = "#e0641e"; fit(c, p + " SATS", w / 2, h * (.315 + i * .17), w * .8, h * .065, F.sign); c.fillStyle = "#2a1404"; }); c.fillStyle = "#c01810"; fit(c, "NO MEME COINS", w / 2, h * .80, w * .92, h * .10, F.fat); fit(c, "STOP ASKING, JAMIE", w / 2, h * .90, w * .9, h * .07, F.sign); }, .92, 2.02, -1.025, { ry: PI, glow: .10 }); b.face(1.2, .30, 260, (c, w, h) => { c.fillStyle = "#fff"; c.fillRect(0, 0, w, h); c.fillStyle = "#c01810"; fit(c, "WATCH FOR CHILDREN", w / 2, h * .34, w * .94, h * .50, F.fat); c.fillStyle = "#222"; fit(c, "AND ONE LARGE BULL", w / 2, h * .76, w * .9, h * .36, F.sign); }, -2.445, 1.35, 0, { ry: -PI / 2, glow: .3 }); b.shadow(0, 0, 7.6, 4.0);
-  })); addWheels(tr, [1.75, -1.55], .92, 1.08); solidBox(TR[0], TR[1], 1.12, 2.75, 0, 3.0); lamps.push({ x: TR[0] - 1.5, y: 2.9, z: TR[1] - .55 + .55 + .5, color: new THREE.Color("#ffd0b0"), power: 7, reach: 7 });
-  N("frank", "Frosty Frank", { head: "head_wide", skin: "#f0c6a4", hair: null, hat: "hat_paper", stache: 1, stacheC: "#5a3a20", top: "top_tee", topC: "#b8b4a8", apron: "#d85a88", pantC: "#fff" }, TR[0] - .25, TR[1] + .55, -PI / 2, "hips", ["The song? You get used to it. I haven't."], { fixed: true, y: .62 }); cast.frank.o.position.y = .62;
-  st.build(scene); hit("icecream", TR[0], 1.6, TR[1], 1.15, 1.7, 2.8); hit("domino", DT[0], .6, DT[1], .6, .6, .6); hit("hydrant", HY[0] - .2, .4, HY[2], .4, .5, .4);
+  st.build(scene); hit("domino", DT[0], .6, DT[1], .6, .6, .6); hit("hydrant", HY[0] - .2, .4, HY[2], .4, .5, .4);
 }
 // ---------- every frame ----------
 export function stepBlock(dt, t, cam) {
@@ -58,7 +45,6 @@ export function stepBlock(dt, t, cam) {
   // chants, slams and that song
   const p = player.pos, near = !G.busy && !document.querySelector("#tv.show"); if (near && Math.hypot(p.x - RC[0], p.z - RC[1]) < 8 && t > chT) { chT = t + 2.6; cast[chant % 2 ? "tasha" : "kiki"].bub(CHANT[chant++ % CHANT.length], 2.3); }
   if (B.slam > 0) { const was = B.slam; B.slam -= dt; if (was > .22 && B.slam <= .22) { const q = Math.hypot(p.x - DT[0], p.z - DT[1]); if (q < 14) sfx("domino", clamp(1.1 - q / 13, .15, 1)); dom.position.y = .035; } } else if (t > B.next && !B.game) { B.next = t + 3 + Math.random() * 4; B.who = Math.floor(Math.random() * 3); B.slam = .75; if (near && Math.hypot(p.x - DT[0], p.z - DT[1]) < 9 && Math.random() < .55) cast[["cheo", "otis", "pops"][B.who]].bub(pick(["CAPICÚ!", "Pass.", "Who taught you? JAMIE?", "That tile's been confirmed, papa.", "Slam it like you MEAN it!", "I got nothing. I got NOTHING."]), 1.8); } dom.position.y *= Math.exp(-dt * 22);
-  const q = Math.hypot(p.x - TR[0], p.z - TR[1]); if (t > lastJ + 17 && t > quiet && q < 13 && near && !player.ride) { lastJ = t; jingle(clamp(1.15 - q / 13, .12, .9)); }
   if (B.wet > 0) { B.wet -= dt; if (Math.random() < dt * 7) fx.steam(headPos()); }
 }
 const CHANT = ["Fifty! Twenty five! Twelve and a half!", "Jamie bought a meme coin, everybody laughed!", "Six and a quarter! Three and a bit!", "Bull's too heavy! He can't jump it!"];
@@ -94,18 +80,3 @@ export async function domino() {
   }
   mood.tf = 1; await wait(.45); dom.rotation.x = 0; dom.position.y = 0; tiles.visible = true; player.ride = null; player.pose = null; player.pos.set(-23.3, 0, -4.2); player.ry = PI / 2; view.cut = true; B.game = false; mood.tf = 0; await wait(.2);
 }
-// ---------- the Soft Fork truck ----------
-let ate = 0;
-export async function icecream() {
-  const FF = "Frosty Frank"; if (!ate++) { await say(FF, "Welcome to Soft Fork! It's ice cream, but better, and it still works with all your old spoons!"); await say(BB, "Why does the song sound like that?"); await say(FF, "It's stuck between two versions. Nobody agreed on the update."); }
-  let first = true; for (;;) {
-    const w = await ask(FF, first ? "What are we having, big fella?" : "Anything else?", [["🍦 Soft Fork cone, 3,000", "soft"], ["🍨 The Hard Fork, 6,000", "hard"], ["⚡ Lightning pop, 2,000", "pop"], ["🔇 Stop the song, 5,000", "hush"], ["I'm good, Frank", 0, true]]); first = false; if (!w) { await say(FF, "Tell your friends! Tell Jamie NOTHING!", true); return; }
-    const cost = { soft: 3000, hard: 6000, pop: 2000, hush: 5000 }[w]; if (await broke(FF, cost)) continue; pay(cost); const close = () => shot(player.pos.x - 2.0, 2.05, player.pos.z + 1.9, player.pos.x + .1, 1.75, player.pos.z, 42);
-    if (w === "soft") { hold(item("cone")); player.pose = "offer"; await wait(.5); close(); player.ry = -PI / 2; face(player.pos.x - 3, player.pos.z + 2); player.pose = "eat"; for (let i = 0; i < 4; i++) { sfx("crunch"); await wait(.42); } hold(null); player.pose = "freeze"; mood.tc.set(.55, .8, 1); mood.ta = .45; sfx("laser"); await say(BB, "BRAIN! MY BRAIN!"); mood.ta = 0; player.pose = null; await say(FF, "That's the upgrade kicking in. Totally optional. You could've said no."); }
-    else if (w === "hard") { hold(item("cone")); const two = item("cone2"); hold(two, true); player.pose = "ball"; close(); face(player.pos.x - 3, player.pos.z + 2); await say(FF, "The Hard Fork! One cone goes in, two cones come out!"); await say(BB, "Which one's the real one?"); await say(FF, "They BOTH say they are."); player.pose = "eat"; for (let i = 0; i < 3; i++) { sfx("crunch"); await wait(.4); } await say(BB, "This one's real. The other one tastes like a lawsuit."); hold(null); player.pose = null; }
-    else if (w === "pop") { hold(item("pop")); player.pose = "offer"; close(); face(player.pos.x - 3, player.pos.z + 2); await wait(.45); player.pose = "eat"; await wait(.18); hold(null); sfx("laser"); fx.flash(headPos()); fx.spark(headPos(), "#ffe04a", 26, 3); player.pose = "flex"; await say(BB, "It's gone. I paid and it was just... gone."); player.pose = null; await say(FF, "Instant! Tiny! Almost no fee! That's the Lightning pop."); }
-    else { quiet = G.T + 150; lastJ = G.T; jingle(0); sfx("tick"); await wait(.5); cast.kiki.bub("Thank you, Bull!", 2.6); cast.pops.bub("FINALLY!", 2.4); await say(FF, "Fine. It's off."); await say("Everybody on the block", "THANK YOU!"); await say(FF, "I give it two minutes. It's got a mind of its own."); }
-    const e = [...EX].find(q => q.id === "icecream"); shot(...e.cam);
-  }
-}
-let EX = []; export const setExtras = (a) => { EX = a; };

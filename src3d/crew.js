@@ -88,7 +88,7 @@ export function stepCrew2(dt, t) {
   if (X.riders.length < WHO.length) { if ((G.T > 3 && !G.busy || G.busy === "riders") && G.T > (X.bt || 0)) { X.bt = G.T + .35; makeRider(X.riders.length); } } // put together one at a time once the street is up
   const b = chain.tip && chain.tip.h; if (b && X.h && b > X.h && chain.hot === b) { X.block = b; X.next = Math.min(X.next, G.T + 1.2); } if (b) X.h = b;
   if (X.ride) stepRide(dt, t);
-  if (!X.on) { if (G.T > X.next && !cleared() && !G.skip && p.y > -5 && p.y < 9 && X.riders.length === WHO.length) call(); if (!X.ride) return settle(dt); }
+  if (!X.on) { if (G.T > X.next && !P.truck.busy && !cleared() && !G.skip && p.y > -5 && p.y < 9 && X.riders.length === WHO.length) call(); if (!X.ride) return settle(dt); }
   else if (cleared() && !X.ride && !X.show) { clear(); return; }
   const me = X.ride, list = X.on ? inTheRoad(me) : []; let live = 0;
   for (const r of X.riders) if (X.on && !r.done) {
@@ -112,11 +112,12 @@ export function stepCrew2(dt, t) {
   }
   P.moto = X.on && !me ? X.riders.filter(r => !r.done && r.c.s > -64).map(r => r.m.g.position) : null; // and the cars don't run them over
   // the cars make room
-  for (const c of P.cars) { if (c.z0 === undefined) c.z0 = c.z; if (c.ctrl) continue; const x = c.o.position.x, close = X.on && X.riders.some(r => !r.done && Math.abs(r.c.s - x) < 17), tight = c.dir < 0 && x > -21 && x < 19, z = c.z0 + (close ? (c.dir < 0 ? (tight ? 0 : -.55) : .95) : 0); c.z += clamp(z - c.z, -1.3 * dt, 1.3 * dt); }
+  for (const c of P.cars) { if (c.own) continue; if (c.z0 === undefined) c.z0 = c.z; if (c.ctrl) continue; const x = c.o.position.x, close = X.on && X.riders.some(r => !r.done && Math.abs(r.c.s - x) < 17), tight = c.dir < 0 && x > -21 && x < 19, by = around(c), z = c.z0 + (by ? by : close ? (c.dir < 0 ? (tight ? 0 : -.55) : .95) : 0); c.z += clamp(z - c.z, -1.3 * dt, 1.3 * dt); }
   engines(dt, [...X.riders.filter(r => X.on && !r.done && r.m.g.visible).map(r => r.m), ...(me ? [mine] : [])]);
   if (X.on && !live && !me) clear();
 }
-function settle(dt) { for (const c of P.cars) if (c.z0 !== undefined && !c.ctrl) c.z += clamp(c.z0 - c.z, -1.3 * dt, 1.3 * dt); }
+const around = (c) => { const i = P.truck; return i.park && !i.ctrl && Math.abs(c.o.position.x - i.o.position.x) < 12.5 ? (c.dir < 0 ? 1.2 : .55) : 0; }; // the ice cream truck is at the curb: go around it, and the other side gives him room
+function settle(dt) { for (const c of P.cars) if (!c.own && !c.ctrl) { if (c.z0 === undefined) c.z0 = c.z; c.z += clamp(c.z0 + around(c) - c.z, -1.5 * dt, 1.5 * dt); } }
 // ---------- your turn ----------
 const PAY = [50, 25, 12.5, 6.25, 3.125, 1.5625], WHEN = ["2009", "2012", "2016", "2020", "TODAY", "NEXT"], LAP = (FROM - END) / PAY.length, RATE = 21000 / PAY.reduce((a, p) => a + p / 50, 0) / LAP; // every stretch of the road pays half of the last one, and all of it together is 21,000
 let btn = null, held = false; const grab = (v) => { if (held !== v) { held = v; if (v) sfx("tick"); } }, mineKey = (e) => { const k = e.key.toLowerCase(); return k === " " || k === "e" || k === "enter" || k === "arrowup" || k === "w"; }, kd = (e) => { if (mineKey(e)) { e.preventDefault(); if (!e.repeat) grab(true); } }, ku = (e) => { if (mineKey(e)) grab(false); }, off = () => grab(false);
@@ -195,5 +196,5 @@ export async function riders() {
   }
   stop(); P.hold = null; n.p.anim = "arms";
 }
-export const crewQa = { X, call, clear, riders: () => X.riders, mine: () => mine, WHO, hold: grab };
+export const crewQa = { X, cars: () => P.cars, call, clear, riders: () => X.riders, mine: () => mine, WHO, hold: grab };
 void angDiff; void C;
