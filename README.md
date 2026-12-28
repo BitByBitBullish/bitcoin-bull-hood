@@ -82,9 +82,7 @@ Dead Coin Memorial, fire escape, and Jamie Shady Whiner.
 
 **The block records:** in the back of Yonkers Records every jacket is a real Bitcoin block: the first one, the pizza block, all four halvings, and the three newest, live from mempool.space. Each one plays its own beat, made from the 64 characters of its fingerprint. The zeros up front are the quiet part. Then the cover wakes up and raps its own story, with the words on the screen: a grumpy old block 0, two coins arguing on block 170, a block that only gets to finish half of every line, one that's on mute. The newest ones read off their own real age, payments and tips. You can try to scratch them, and they talk back. One of them is Jamie's, and it gets rejected.
 
-<!-- NEW: DJ Halving's own track. The helper who builds it fills this in and takes the comment marks off.
-**DJ Halving's own track:** (what you hear and see in Yonkers Records.) The beat, the words and the pictures were made for this hood.
--->
+**DJ Halving's own music video:** "Ten Minutes, Give or Take", 38 seconds in Yonkers Records, starring the bull. The beat, the words and the pictures were made for this hood, and it's played live by the game itself, so there's no video file. The horn plays 21 notes. It lives in `src3d/clip.js`.
 
 <!-- NEW: Captain Mike's four storms. The helper who builds it fills this in and takes the comment marks off.
 **Captain Mike's four storms:** (what you do in the Sailor Shop.) The highs, the lows and the dates are real. The waves are drawn.

@@ -44,9 +44,7 @@ Nobody in these videos has anything to do with this hood, and nobody asked them 
 Everything you hear and see in the map version was made for this hood, except three.js and the fonts above. No recordings, no samples.
 The talking records use the voices already on your phone or computer. The live numbers come from mempool.space.
 
-<!-- NEW: DJ Halving's own track in Yonkers Records. The helper who builds it checks this line and takes the comment marks off.
-- DJ Halving's own track in Yonkers Records: the beat, the words and the pictures were made for this hood.
--->
+- DJ Halving's own music video in Yonkers Records, "Ten Minutes, Give or Take": the beat, the words and the pictures were made for this hood.
 <!-- NEW: Captain Mike's four storms in the Sailor Shop. The helper who builds it checks this line and takes the comment marks off.
 - Captain Mike's four storms in the Sailor Shop: the highs, the lows and the dates are real Bitcoin history. The waves are drawn.
 -->
