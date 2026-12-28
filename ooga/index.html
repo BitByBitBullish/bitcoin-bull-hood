@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0a0e1c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src https://mempool.space wss://mempool.space; base-uri 'none'; form-action 'none'">
+<title>The Bitcoin Block. Every hood has a block</title>
+<meta name="description" content="Walk a real 3D hood as a gold bull. Ring the Bitcoin Stock Exchange bell, order a chopped cheese, roll Cee-lo, ride the BTC train, dodge Jamie Shady Whiner. An Ooga Booga Land independent land. Game money only.">
+<meta property="og:title" content="The Bitcoin Block. Every hood has a block">
+<meta property="og:description" content="Walk a real 3D hood as a gold bull. Game money only.">
+<meta property="og:image" content="https://bitbybitbullish.github.io/bitcoin-bull-hood/preview.png">
+<meta property="og:url" content="https://bitbybitbullish.github.io/bitcoin-bull-hood/ooga/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="./style.css?v=b9ec417771">
+</head>
+<body>
+<main id="stage">
+  <canvas id="hood" tabindex="0" aria-label="The Bitcoin Block, a 3D hood. Tap the street to walk. Arrow keys also walk. J, L, I and K look around. Press E to do the thing on the orange button."></canvas>
+
+  <div id="hud" aria-live="off">
+    <span class="chip" id="hud-sats" title="Game sats, pretend money"></span>
+    <span class="chip" id="hud-bananas" title="Bananas"></span>
+    <span class="chip" id="hud-spots" title="Spots visited"></span>
+    <span class="chip" id="hud-coins" title="Hidden gold coins found"></span>
+  </div>
+
+  <div id="utility">
+    <button id="mapb" type="button" aria-label="Map. Tap a place and walk there"><svg viewBox="0 0 24 24"><path d="M3.5 6.5l5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/></svg></button>
+    <button id="guide" type="button" aria-label="Guide me to the next spot"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" class="f"/></svg></button>
+    <button id="photo" type="button" aria-label="Take a photo"><svg viewBox="0 0 24 24"><path d="M4 8h3.2L9 5.5h6L16.8 8H20v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
+    <button id="sound" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" class="f"/><path class="on" d="M15 9.2a4 4 0 010 5.6M17.6 6.8a7.5 7.5 0 010 10.4"/><path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button>
+    <button id="fullscreen" type="button" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="stoptag" aria-hidden="true"></div>
+  <button id="fact" type="button" aria-live="polite"><b id="fact-n"></b><span id="fact-t"></span><i>Tap to close</i></button>
+  <div id="timer"></div>
+  <div id="timeboard" aria-hidden="true"><div><b id="tb-when">DATE</b><span id="tb-date"></span></div><div><b>BLOCK</b><span id="tb-block"></span></div><div><b>NEW COINS A BLOCK</b><span id="tb-reward"></span></div><div><b id="tb-what">1 BITCOIN IS</b><span id="tb-price"></span></div></div>
+
+  <div id="talk" role="dialog" aria-live="polite" aria-labelledby="talk-who">
+    <button id="talk-x" class="x" type="button" aria-label="Leave this">✕</button>
+    <div id="talk-who"></div>
+    <div id="talk-text"></div>
+    <div id="talk-choices"></div>
+    <button id="talk-back" type="button" hidden>‹ Back</button>
+    <button id="talk-next" type="button">Next</button>
+  </div>
+
+<!-- block records -->
+  <div id="ui-vinyl" class="ui"></div>
+  <div id="ui-trench" class="ui"></div>
+
+<!-- parade -->
+  <div id="ui-parade" class="ui" aria-live="off"></div>
+
+  <!-- drop -->
+  <div id="ui-drop" class="ui" aria-live="off"></div>
+  <div id="ui-blanket" class="ui" aria-live="polite"></div>
+  <div id="ui-crew" class="ui" aria-live="off"></div>
+  <div id="ui-pit" class="ui" aria-live="off"></div>
+
+  <!-- fight -->
+  <div id="ui-fight" class="ui" aria-live="off"></div>
+
+  <!-- cypher -->
+  <div id="ui-cypher" class="ui" aria-live="off"></div>
+
+  <!-- park -->
+  <div id="ui-park" class="ui" aria-live="off"></div>
+
+  <!-- lift -->
+  <div id="ui-lift" class="ui" aria-live="off"></div>
+
+  <!-- boots -->
+  <div id="ui-boots" class="ui" aria-live="off"></div>
+
+  <div id="recipe" role="dialog" aria-label="Grandma's sauce">
+    <div id="rec-top"><span id="rec-tip" role="status"></span><button type="button" id="rec-go">I got it</button></div>
+    <div id="rec-slots"></div>
+    <div id="rec-tiles"></div>
+  </div>
+
+  <div id="controls">
+    <div id="joystick" class="pad" aria-hidden="true"><div></div><span>WALK</span></div>
+    <div id="center">
+      <div id="meter" aria-hidden="true"><div id="meter-label"></div><div id="meter-track"><div id="meter-green"></div><div id="meter-fill"></div></div></div>
+      <button id="action" type="button"></button>
+    </div>
+    <div id="right">
+    <button id="charge" type="button" aria-label="Charge"><svg viewBox="0 0 32 32"><path d="M3 5c1 6 4 8 8 8.5h10c4-.5 7-2.5 8-8.5 1.5 7-1 12-6 13.5V22c0 4-3 7-7 7s-7-3-7-7v-3.5C4 17 1.5 12 3 5z" class="f"/></svg><span>Charge</span></button>
+    <div id="look" class="pad" aria-hidden="true"><div><svg viewBox="0 0 24 24"><path d="M2.5 12C5 7.6 8.300 5.500 12 5.500s7 2.100 9.500 6.500c-2.500 4.400-5.800 6.500-9.500 6.500S5 16.400 2.500 12z"/><circle cx="12" cy="12" r="3.100"/></svg></div><span>LOOK</span></div>
+    </div>
+  </div>
+
+  <div id="map" role="dialog" aria-label="Map of the hood"><div id="map-in"><div id="map-top"><b>WHERE TO?</b><span>Tap a place. He walks there.</span><button id="map-x" class="x" type="button" aria-label="Close the map">✕</button></div><div id="map-box"><div id="map-pad"></div></div><div id="map-list"></div></div></div>
+
+  <button id="leave" class="x" type="button" aria-label="Leave this">✕</button>
+  <div id="curtain" aria-hidden="true"><span></span></div>
+
+  <div id="tv" hidden><button type="button" id="tv-back"></button><button type="button" id="tv-close"></button></div>
+
+  <div id="snap" role="dialog" aria-label="Your photo">
+    <img id="snap-img" alt="Your photo from the hood">
+    <div id="snap-row"><button type="button" id="snap-share">Share</button><button type="button" id="snap-save">Save</button><button type="button" id="snap-close">Close</button></div>
+  </div>
+
+  <div id="loading">
+    <div id="loading-box"><div id="loading-name"><span>THE</span>BITCOIN<br>BLOCK</div><div id="loading-sub">EVERY HOOD HAS A BLOCK</div><div id="loading-bar"><div id="loading-fill"></div></div><div id="loading-joke">Polishing the horns</div></div>
+  </div>
+  <p id="status" class="sr-only" role="status" aria-live="polite"></p>
+</main>
+<script src="./hood3d.js?v=a2c3f15aac"></script>
+</body>
+</html>

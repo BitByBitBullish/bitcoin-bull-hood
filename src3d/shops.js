@@ -29,12 +29,12 @@ export function stepSlice(t) {
 }
 // ---------- the Sailor Shop ----------
 // Captain Mike Sailor is made up: an old sea captain with one product he will never sell. The clips on his TVs belong to other people, see THIRD-PARTY.md.
-export const SAILOR = [["Best moments", "fUFnLPblsBg"], ["We call them poor, the song", "B5if2hthPCs"], ["How many chairs?", "qjjNgW4bZm8"], ["Forever, Laura", "zTPoRDrtc0s"], ["No second best", "wIhTGB3wqV0"], ["We call them poor, the interview", "zT6Lj2JdYd8"]];
+export const SAILOR = __OOGA__ ? [] : [["Best moments", "fUFnLPblsBg"], ["We call them poor, the song", "B5if2hthPCs"], ["How many chairs?", "qjjNgW4bZm8"], ["Forever, Laura", "zTPoRDrtc0s"], ["No second best", "wIhTGB3wqV0"], ["We call them poor, the interview", "zT6Lj2JdYd8"]];
 let been = 0;
 export async function sailor() {
   const L = "Captain Mike Sailor"; if (!been++) { await say(L, "Ahoy, horns. Welcome to the only store on this block with one product."); await say(BB, "What else you got?"); await say(L, "There is no else."); await say(L, "See that shelf? That's for second best. Been empty since 2009. I swab it every morning."); await say(BB, "So how much for the one product?"); await say(L, "It's not for sale. I took it through four halvings and every storm in between. Never sold. I don't even know where that button is."); await say(L, "But the TVs work. Two of them are SONGS. Pick one.", true); }
   else await say(L, pick(["Back for the product? It's still the same product.", "Jamie came aboard asking for something cheaper. I pointed at the shelf.", "A guy offered me gold for it. I said, sir, that's what they tie to things so they sink.", "Somebody asked if we do returns. Nobody returns it. They just ask for more."]), true);
-  player.pose = "arms"; openTv(SAILOR, "Real videos, played by YouTube. Not financial advice."); await until(() => !$("tv").classList.contains("show"), 1e9); player.pose = null; await say(L, pick(["Now it's stuck in your head till the next halving. You're welcome.", "Watch it again tomorrow. It's the same tomorrow. That's the whole point.", "Tell your friends. Tell your enemies. Don't tell Jamie, he'll make a coin about it."]), true);
+  if (__OOGA__) return; player.pose = "arms"; openTv(SAILOR, "Real videos, played by YouTube. Not financial advice."); await until(() => !$("tv").classList.contains("show"), 1e9); player.pose = null; await say(L, pick(["Now it's stuck in your head till the next halving. You're welcome.", "Watch it again tomorrow. It's the same tomorrow. That's the whole point.", "Tell your friends. Tell your enemies. Don't tell Jamie, he'll make a coin about it."]), true);
 }
 // ---------- Fades by Sal ----------
 let cape = null, mark = null, half = null, sat = 0, arg = 0;
