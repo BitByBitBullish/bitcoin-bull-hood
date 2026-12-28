@@ -65,7 +65,7 @@ function steer(r, wish, list) { // where to, and how fast he may go on the way t
   return [best === null ? c.z : best, top, bull];
 }
 export function call(dir = Math.random() < .5 ? -1 : 1, s0 = null) {
-  if (X.riders.length < WHO.length) return false; X.on = true; X.dir = dir; X.passes++; X.said = 0; const start = s0 ?? (dir < 0 ? 64 : -90), row = [0, 5, 1, 7, 2, 6, 3, 8, 4];
+  while (X.riders.length < WHO.length) makeRider(X.riders.length); /* somebody came straight here with a link and they are not all put together yet: do it now, never an empty street */ X.on = true; X.dir = dir; X.passes++; X.said = 0; const start = s0 ?? (dir < 0 ? 64 : -90), row = [0, 5, 1, 7, 2, 6, 3, 8, 4];
   row.forEach((i, k) => { const r = X.riders[i], c = r.c; c.dir = dir; c.s = start - dir * (k * 4.3 + (i === 4 ? 5 : 0)); c.tilt = false; c.z = r.z = MID; r.side = (k % 2 ? 1 : -1); r.v = 11; r.wait = r.out = 0; r.t = .4 + k * .22; r.big = 0; r.m.up(0); r.m.g.rotation.set(0, dir < 0 ? PI : 0, 0); r.m.g.visible = true; r.done = false; driveOn(c); r.p.cur.set(r.p.goal); });
   return true;
 }
@@ -82,7 +82,7 @@ function front(r, dt) { // up, hold it there, set it down
 }
 export function stepCrew2(dt, t) {
   if (!scene) return; const p = player.pos;
-  if (X.riders.length < WHO.length) { if (G.T > 3 && !G.busy && G.T > (X.bt || 0)) { X.bt = G.T + .35; makeRider(X.riders.length); } } // put together one at a time once the street is up
+  if (X.riders.length < WHO.length) { if ((G.T > 3 && !G.busy || G.busy === "riders") && G.T > (X.bt || 0)) { X.bt = G.T + .35; makeRider(X.riders.length); } } // put together one at a time once the street is up
   const b = chain.tip && chain.tip.h; if (b && X.h && b > X.h && chain.hot === b) { X.block = b; X.next = Math.min(X.next, G.T + 1.2); } if (b) X.h = b;
   if (X.ride) stepRide(dt, t);
   if (!X.on) { if (G.T > X.next && !cleared() && !G.skip && p.y > -5 && p.y < 9 && X.riders.length === WHO.length) call(); if (!X.ride) return settle(dt); }
