@@ -25,27 +25,47 @@ https://github.com/mrdoob/three.js/blob/dev/LICENSE
 
 SIL Open Font License: https://openfontlicense.org  Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0
 
-**Videos** are not in this repository and are not ours. They play inside YouTube's own player, from the
+**Videos: only in the whole hood, the build in the main folder. The map version for Ooga Booga Land, the `ooga/` folder, has none:**
+no video, no list, no player, no artist's or celebrity's name.
+
+The videos are not in this repository and are not ours. In the whole hood they play inside YouTube's own player, from the
 channels that posted them, and only after a visitor picks one. "No thanks" closes the list and nothing is asked
 from YouTube.
 
 - Yonkers Records, three official music videos: DMX, Mary J. Blige, The LOX. Their names are in the list
   because it's their video. Those names are nowhere else in the hood.
-- The Sailor Shop, six public clips with Michael Saylor in them. His name and his face are nowhere else in the hood.
+- The Sailor Shop, six public clips with Michael Saylor in them. His name and his face are nowhere else in the hood. A few
+  signs and lines in the whole hood play with things he said, like "no second best". The map version doesn't have them.
 
 Nobody in these videos has anything to do with this hood, and nobody asked them to.
 
+# Made for this hood
+
+Everything you hear and see in the map version was made for this hood, except three.js and the fonts above. No recordings, no samples.
+The talking records use the voices already on your phone or computer. The live numbers come from mempool.space.
+
+<!-- NEW: DJ Halving's own track in Yonkers Records. The helper who builds it checks this line and takes the comment marks off.
+- DJ Halving's own track in Yonkers Records: the beat, the words and the pictures were made for this hood.
+-->
+<!-- NEW: Captain Mike's four storms in the Sailor Shop. The helper who builds it checks this line and takes the comment marks off.
+- Captain Mike's four storms in the Sailor Shop: the highs, the lows and the dates are real Bitcoin history. The waves are drawn.
+-->
+
 # Names in the hood
 
-**Made up for the hood:** The Sailor Shop and Captain Mike Sailor, Yonkees Stadium and Yonkees hats, Coinrona, Aunt Miner, Avalong and Bitwhacks (the miners), Con Eddieson,
+**Made up for the hood:** The Sailor Shop and Captain Mike (Captain Mike Sailor in the whole hood), Yonkees Stadium and Yonkees hats, Coinrona, Aunt Miner, Avalong and Bitwhacks (the miners), Con Eddieson,
 Hodlneken, Juber, Timechains, CHUMP.FUN, Yonkers Records, the Hodltel, Satoshi Towing, Soft Fork ice cream, the
 Reward Riders and Wheelie Dee, Long Chain and his dogs Proof and Work, Laces and Stitch and their sneakers, and everybody you talk to on the street. Some
 are jokes about famous names. None of them are those companies, teams or people, and nobody approved them.
+
+**Only in the whole hood, not in the map version:** people call the Timechains boots Tims, a street blue drink is called Nemo, three
+miners carry real model numbers, and Professor Maybe's board hints at somebody famous without a name. The map version has its own words there.
 
 RR stands for Reward Riders. Their quads, dirt bikes and street bikes are our own shapes, and there is no brand on them.
 
 **Real, used as history or as plain facts:** Satoshi Nakamoto, Hal Finney, the pizza day, the halvings, and the dead coins
 on the corner with their real dates (BitConnect, Luna, the Squid coin, SafeMoon). XRP is there as a joke about a coin that isn't dead.
+Ethereum and Doge get one joke each. When a new block comes in, the name of whoever found it is read live from mempool.space.
 
 **Real places:** Yonkers, Manhattan, Central Park, the Hudson, the Brooklyn Bridge, Jersey, and a few faraway ones that people
 only talk about.

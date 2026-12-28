@@ -3,7 +3,17 @@
 **Every hood has a block.** A real 3D hood you walk around as a gold bull. An independent land for
 [Ooga Booga Land](https://oogabooga.land/), made by BitByBitBullish. Bitcoin only.
 
-**Play: https://bitbybitbullish.github.io/bitcoin-bull-hood/**
+There are two builds of it, made from the same source:
+
+| | The map version | The whole hood |
+|---|---|---|
+| Play | https://bitbybitbullish.github.io/bitcoin-bull-hood/ooga/ | https://bitbybitbullish.github.io/bitcoin-bull-hood/ |
+| What it's for | Ooga Booga Land's map | BitByBitBullish's own link |
+| Videos | None. Nothing in it can open YouTube | Lists of videos that play from YouTube, only after you pick one |
+| Real artists, celebrities, brands | None. Some made up names, like Yonkees Stadium, are jokes about famous ones. All of them are listed in `THIRD-PARTY.md` | The same jokes, plus the artists and the person in those videos |
+| Links to the other one | No | No |
+
+Every place, every game and every Bitcoin fact is in both. Where this page says something is only in one of them, it says so.
 
 ![The gold bull under the Welcome to The Bitcoin Block sign](preview.png)
 
@@ -58,7 +68,7 @@ Dead Coin Memorial, fire escape, and Jamie Shady Whiner.
 
 **Lou's blanket:** fake bags, fake movies, fake gold and Bitcoin number 21,000,001, all on one blanket on the sidewalk. No real brands. Ask about the coin and everybody's computer checks it, one by one, and says no. Then somebody yells cops, and the whole store is gone in two seconds. Jamie is the lookout.
 
-**The moon rocket:** it stands on a pad in the river, across from the pier. The way up is the whole history of Bitcoin: how high it is, is the block number, and it flies through four rings, one for every halving. The bottom half comes back and two big arms catch it. The top half puts the Bitcoin sign on the moon, and it stays up there. Professor Maybe has a theory about who Satoshi is and never says a name. Nobody knows who Satoshi is, and the fact card says so.
+**The moon rocket:** it stands on a pad in the river, across from the pier. The way up is the whole history of Bitcoin: how high it is, is the block number, and it flies through four rings, one for every halving. The bottom half comes back and two big arms catch it. The top half puts the Bitcoin sign on the moon, and it stays up there. Professor Maybe has a theory about who Satoshi is and never says a name. In the map version his theory is the cat from the bodega. Nobody knows who Satoshi is, and the fact card says so.
 
 **Fight night, Bull vs Bear:** the basement of the gym on Maybe Monday. Dodge, hit back, and do not listen to Jamie.
 
@@ -71,6 +81,14 @@ Dead Coin Memorial, fire escape, and Jamie Shady Whiner.
 **The Up Elevator:** every floor is a price, and the doors open on what one whole Bitcoin bought at that price: a nod, 1/61 of a gumball, eleven pairs of sneakers, a month in Manhattan, a motorcycle, a small new car, a tiny house, a down payment, almost a kilo of gold. TODAY is a real floor with the live price, counted in dollar slices. The roof has the river, the bridge and the fireworks.
 
 **The block records:** in the back of Yonkers Records every jacket is a real Bitcoin block: the first one, the pizza block, all four halvings, and the three newest, live from mempool.space. Each one plays its own beat, made from the 64 characters of its fingerprint. The zeros up front are the quiet part. Then the cover wakes up and raps its own story, with the words on the screen: a grumpy old block 0, two coins arguing on block 170, a block that only gets to finish half of every line, one that's on mute. The newest ones read off their own real age, payments and tips. You can try to scratch them, and they talk back. One of them is Jamie's, and it gets rejected.
+
+<!-- NEW: DJ Halving's own track. The helper who builds it fills this in and takes the comment marks off.
+**DJ Halving's own track:** (what you hear and see in Yonkers Records.) The beat, the words and the pictures were made for this hood.
+-->
+
+<!-- NEW: Captain Mike's four storms. The helper who builds it fills this in and takes the comment marks off.
+**Captain Mike's four storms:** (what you do in the Sailor Shop.) The highs, the lows and the dates are real. The waves are drawn.
+-->
 
 **Jamie does every job:** horse, bellboy, hotel security, room service, robot driver, pigeon salesman, dog walker, meme coin dev, fake customer support, lonely stranger online. Every time you catch him doing a new one it goes on his resume. They live in `src3d/jobs.js`.
 
@@ -86,23 +104,23 @@ Dead Coin Memorial, fire escape, and Jamie Shady Whiner.
 
 **Real numbers:** price, 24 hour change, difficulty, hashrate, fees and blocks on every screen come live from mempool.space. If they can't be read, the screens show no number instead of a made up one. The pizza is the one thing that always has a price: with the live number it's a real dollar in sats, and without it the sign and Slack both say it's a game price.
 
-**Around the block:** Showtime dancers on the subway who only take Bitcoin tips, the Sailor Shop (Captain Mike Sailor, a made up old sea captain with one product he never sells, and clips on the TVs), Fades by Sal the barber shop, an open hydrant, double dutch, dominoes, the Soft Fork ice cream truck, Jamie's car getting towed by Satoshi Towing, a shell game, miner heaters, a block party, robotaxis, window washers, a basket on a string from Grandma Carmela's window, cops, pigeons, a rat with a slice, a blimp, boats on the Hudson, Grandma Carmela's twelve word sauce, and 21 hidden gold coins. There will only ever be 21. Ring the exchange bell a few times and see what the market does.
+**Around the block:** Showtime dancers on the subway who only take Bitcoin tips, the Sailor Shop (Captain Mike, a made up old sea captain with one product he never sells), Fades by Sal the barber shop, an open hydrant, double dutch, dominoes, the Soft Fork ice cream truck, Jamie's car getting towed by Satoshi Towing, a shell game, miner heaters, a block party, robotaxis, window washers, a basket on a string from Grandma Carmela's window, cops, pigeons, a rat with a slice, a blimp, boats on the Hudson, Grandma Carmela's twelve word sauce, and 21 hidden gold coins. There will only ever be 21. Ring the exchange bell a few times and see what the market does.
 
 The bronze bull is an original sculpture made for this hood.
 
 ## Privacy
 
-No accounts, no cookies, no storage, no tracking, nothing collected. The page loads its own files. It talks to
-two other places and that is all:
+No accounts, no cookies, no storage, no tracking, nothing collected. The page loads its own files. The map version talks to
+one other place, mempool.space. The whole hood can talk to a second one, YouTube:
 
 - **mempool.space**, to hear when somebody finds a real Bitcoin block, to read the newest blocks, and to read the price, difficulty, hashrate and
   fees. It only listens. Nothing about you is sent beyond what any web request carries. Every number ages by itself: the price is hidden
   after 3 minutes without a good answer, fees after 11, difficulty after 25, hashrate after two and a half hours, and the newest block after 4
   minutes without hearing from the feed. It all comes back by itself with the next good answer.
-- **YouTube**, only after you pick a video on the TV in the record store or the Sailor Shop. Opening the TV shows a list that is drawn
+- **YouTube**, only in the whole hood, never in the map version, and only after you pick a video on the TV in the record store or the Sailor Shop. Opening the TV shows a list that is drawn
   on this page, and "No thanks" closes it, so nothing is asked from YouTube until you choose one. The pick loads that one player.
   "Other videos" after that loads the rest. YouTube's own rules apply to its players. Close the TV and they are gone, and the next time you
-  open it you get the list again.
+  open it you get the list again. The map version has no TV list, no player, and its page policy has no permission to open one.
 
 The records talk with the voices already on your phone or computer. Only voices that work on the device itself are used, so no words are
 sent anywhere. No voice on your device, or the sound is off? The words still show up on the screen.
@@ -120,8 +138,11 @@ To change the game, edit `src3d/`, then:
     npm install
     node build.mjs
 
-That bundles everything into `hood3d.js` and stamps `index.html` so visitors get the new one. Do not
-edit `hood3d.js` by hand.
+That makes both builds: the whole hood in this folder (`index.html`, `hood3d.js`) and the map version in `ooga/`. It stamps
+both pages so visitors get the new one. Do not edit `hood3d.js` or anything in `ooga/` by hand.
+
+In the source the name `__OOGA__` is true in the map version and false in the whole hood. Whatever belongs to the other build is
+left out of the file completely, it isn't only hidden. `tv.js` and `radar.js` are swapped for two empty files, `tv-none.js` and `radar-none.js`.
 
 | File | What it does |
 |---|---|
@@ -131,11 +152,12 @@ edit `hood3d.js` by hand.
 | `src3d/city.js`, `props.js`, `windows.js` | buildings, street, things on it |
 | `src3d/people.js`, `cast.js`, `cars.js`, `bull.js` | everybody and everything that moves |
 | `src3d/gfx.js`, `kit.js`, `fx.js`, `audio.js`, `bell.js` | light, materials, signs, smoke, sound, the exchange bell |
-| `src3d/tv.js` | the TVs with the YouTube players |
+| `src3d/tv.js`, `tv-none.js` | the TVs with the YouTube players, and the empty one the map version gets |
 | `src3d/chain.js`, `blocks.js` | the live block feed, and 21 St station |
 | `src3d/taxi.js` | the time Juber, the tunnel and the five years |
 | `src3d/train.js`, `shops.js`, `tow.js`, `block.js` | the subway show, the Sailor Shop and barber, the towing, the summer block |
-| `src3d/sauce.js`, `radar.js`, `blimp.js` | Grandma's kitchen, an app sign that is switched off, the blimp |
+| `src3d/sauce.js`, `blimp.js` | Grandma's kitchen, the blimp |
+| `src3d/radar.js`, `radar-none.js` | an app sign that is switched off, and the empty one the map version gets |
 | `src3d/parade.js`, `balloon.js`, `folk.js`, `march.js`, `drop.js` | the parade and its band, big crowds, the Bitcoin drop |
 | `src3d/fight.js`, `fightbear.js`, `fightset.js`, `front_gym.js`, `blob.js` | fight night |
 | `src3d/cypher.js`, `bars.js` | the rap circle and its rhyme book |
@@ -160,11 +182,12 @@ Python with `numpy` and `fast_simplification`, and a C compiler:
 **Straight to one place:** add `?go=tour`, `?go=cab` or `?go=elevator` to the link, or `?go=` and any spot's id from `story.js`.
 
 **Testing:** add `?quality=fast` for the light version older phones get by themselves. Add `?qa=1` to turn off the
-automatic quality changes, `?qa=tv` to open just the TV, `?qa=chain` to see just the block feed. `window.__hood` has hooks for walking, talking and stepping time in tests.
+automatic quality changes, `?qa=tv` to open just the TV (whole hood only), `?qa=chain` to see just the block feed. `window.__hood` has hooks for walking, talking and stepping time in tests.
 
 ## Connection record
 
-`cave-connection.json` is the directory entry written for the Ooga Booga Land map: separate
+`cave-connection.json` is the directory entry written for the Ooga Booga Land map. It points at the map version, the
+`ooga/` folder: separate
 origin, no player state, identity, cookies, chat, voice, inventory or balances cross over. Operator:
 BitByBitBullish. Hosted on GitHub Pages from this repository, branch `main`.
 

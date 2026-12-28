@@ -4,8 +4,9 @@
 //   ooga/index.html, ooga/...    the one for Ooga Booga Land: no videos, no YouTube, no real artist or celebrity. In the source it's the parts where __OOGA__ is true
 import { build } from "esbuild";
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-const noTv = { name: "no-tv", setup(b) { b.onResolve({ filter: /\/tv\.js$/ }, (a) => ({ path: new URL("./src3d/tv-none.js", import.meta.url).pathname })); } };
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+// two files get an empty stand in for Ooga Booga Land: the TVs, and the app sign that is switched off anyway
+const noTv = { name: "no-tv", setup(b) { b.onResolve({ filter: /\/(tv|radar)\.js$/ }, (a) => ({ path: new URL(`./src3d/${a.path.match(/(\w+)\.js$/)[1]}-none.js`, import.meta.url).pathname })); } };
 const make = (ooga, outfile) => build({ entryPoints: ["src3d/main.js"], bundle: true, minify: true, format: "iife", target: "es2020", outfile, legalComments: "none", define: { __OOGA__: String(ooga) }, plugins: ooga ? [noTv] : [], banner: { js: "/* The Bitcoin Block. Includes three.js (MIT). See THIRD-PARTY.md */" }, alias: { "three/addons": "./node_modules/three/examples/jsm" } });
 const stamp = (html, dir) => { for (const f of ["hood3d.js", "style.css"]) { const v = createHash("sha256").update(readFileSync(dir + f)).digest("hex").slice(0, 10); html = html.replace(new RegExp(`\\./${f.replace(".", "\\.")}(\\?v=\\w+)?`, "g"), `./${f}?v=${v}`); } writeFileSync(dir + "index.html", html); writeFileSync(dir + "version.txt", html.match(/hood3d\.js\?v=(\w+)/)[1] + "\n"); };
 mkdirSync("ooga", { recursive: true }); await Promise.all([make(false, "hood3d.js"), make(true, "ooga/hood3d.js")]);
@@ -14,5 +15,5 @@ const html = readFileSync("index.html", "utf8"); stamp(html, "");
 const css = readFileSync("style.css", "utf8"); writeFileSync("ooga/style.css", css);
 const must = (s, a, b) => { const r = s.replace(a, b); if (r === s) throw new Error("build.mjs: could not find " + a); return r; };
 let page = must(html, / frame-src [^;]*;/, ""); page = must(page, /<div id="tv" [\s\S]*?<div id="tv-hint"[^>]*><\/div>\s*<\/div>/, '<div id="tv" hidden><button type="button" id="tv-back"></button><button type="button" id="tv-close"></button></div>');
-page = must(page, 'content="https://bitbybitbullish.github.io/bitcoin-bull-hood/">', 'content="https://bitbybitbullish.github.io/bitcoin-bull-hood/ooga/">'); stamp(page, "ooga/");
+page = must(page, 'content="https://bitbybitbullish.github.io/bitcoin-bull-hood/">', 'content="https://bitbybitbullish.github.io/bitcoin-bull-hood/ooga/">'); page = must(page, "bitcoin-bull-hood/preview.png", "bitcoin-bull-hood/ooga/preview.png"); copyFileSync("preview.png", "ooga/preview.png"); stamp(page, "ooga/");
 if (/youtube/i.test(readFileSync("ooga/index.html", "utf8") + readFileSync("ooga/hood3d.js", "utf8"))) console.warn("build.mjs: the word YouTube is still in the Ooga build");
