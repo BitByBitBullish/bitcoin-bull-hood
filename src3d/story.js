@@ -14,6 +14,7 @@ import { lift } from "./lift.js";
 import { riverLook, dockY } from "./pier.js";
 import { rocket } from "./rocket.js";
 import { blanket } from "./blanket.js";
+import { riders } from "./crew.js";
 import { tour, stops } from "./tour.js";
 import { boots } from "./boots.js";
 import { blockRecords } from "./vinyl.js";
@@ -158,6 +159,7 @@ export const EXTRAS = [
   { id: "down", label: "🌊 Walk down to the river", at: [-28.3, 17.6], r: 3.6, face: [-60, 17.6], go: [-108.1, 36], soft: 1 },
   { id: "river", label: "🌊 Sit and watch the river", at: [-108.1, 36], r: 2.6, face: [-140, 36], fn: riverLook },
   { id: "blanket", label: "👜 Stuff on the blanket", at: [3.75, 22.5], r: 2.5, face: [6.1, 23.0], get cam() { return innerHeight > innerWidth ? [8.6, 2.5, 18.3, 6.0, .85, 23.0, 50] : [8.3, 2.35, 19.0, 5.75, .85, 23.0, 50]; }, fn: blanket },
+  { id: "riders", label: "🛞 The Reward Riders", at: [-16.9, 12.2], r: 2.5, face: [-19.15, 12.45], get cam() { return innerHeight > innerWidth ? [-14.2, 2.0, 18.3, -18.1, 1.15, 13.0, 50] : [-14.4, 1.75, 17.5, -17.9, 1.15, 13.0, 50]; }, fn: riders },
   { id: "rocket", label: "🚀 Watch the moon rocket", at: [-105.8, 31.4], r: 2.7, face: [-104.4, 28.9], get cam() { const y = dockY(-104.4); return innerHeight > innerWidth ? [-101.6, y + 2.1, 34.2, -105.0, y + 1.75, 29.0, 46] : [-100.7, y + 1.95, 33.2, -104.6, y + 1.55, 28.9, 50]; }, fn: rocket },
   { id: "radar", label: "🪧 The billboard", at: [16.6, -8.2], r: 1.4, face: [21.6, -14], cam: [23.4, 2.0, -.4, 21.7, 13.2, -14.2, 52], fn: radarLook },
   { id: "robotaxi", label: "🤖 Hail a robotaxi", at: [17.6, 12.3], r: 4.6, face: [17.6, 16], cam: [14.7, 2.4, 10.4, 18.0, 1.2, 14.8, 54], fn: robotaxi, soft: 1 },
