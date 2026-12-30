@@ -141,7 +141,7 @@ That makes both builds: the whole hood in this folder (`index.html`, `hood3d.js`
 both pages so visitors get the new one. Do not edit `hood3d.js` or anything in `ooga/` by hand.
 
 In the source the name `__OOGA__` is true in the map version and false in the whole hood. Whatever belongs to the other build is
-left out of the file completely, it isn't only hidden. `tv.js` and `radar.js` are swapped for two empty files, `tv-none.js` and `radar-none.js`.
+left out of the file completely, it isn't only hidden. `tv.js` is swapped for an empty file, `tv-none.js`.
 
 | File | What it does |
 |---|---|
@@ -159,7 +159,7 @@ left out of the file completely, it isn't only hidden. `tv.js` and `radar.js` ar
 | `src3d/train.js`, `shops.js`, `tow.js`, `block.js` | the subway show, the Sailor Shop and barber, the towing, the summer block |
 | `src3d/truck.js` | the ice cream truck: where it drives, where it stops, the kids in line, Frosty Frank (its song is in `audio.js`) |
 | `src3d/sauce.js`, `blimp.js` | Grandma's kitchen, the blimp |
-| `src3d/radar.js`, `radar-none.js` | an app sign that is switched off, and the empty one the map version gets |
+| `src3d/radar.js` | empty, a sign used to hang here |
 | `src3d/parade.js`, `balloon.js`, `folk.js`, `march.js`, `drop.js` | the parade and its band, big crowds, the Bitcoin drop |
 | `src3d/fight.js`, `fightbear.js`, `fightset.js`, `front_gym.js`, `blob.js` | fight night |
 | `src3d/cypher.js`, `bars.js` | the rap circle and its rhyme book |

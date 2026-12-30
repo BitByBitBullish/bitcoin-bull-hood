@@ -5,8 +5,8 @@
 import { build } from "esbuild";
 import { createHash } from "node:crypto";
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-// two files get an empty stand in for Ooga Booga Land: the TVs, and the app sign that is switched off anyway
-const noTv = { name: "no-tv", setup(b) { b.onResolve({ filter: /\/(tv|radar)\.js$/ }, (a) => ({ path: new URL(`./src3d/${a.path.match(/(\w+)\.js$/)[1]}-none.js`, import.meta.url).pathname })); } };
+// one file gets an empty stand in for Ooga Booga Land: the TVs
+const noTv = { name: "no-tv", setup(b) { b.onResolve({ filter: /\/tv\.js$/ }, () => ({ path: new URL('./src3d/tv-none.js', import.meta.url).pathname })); } };
 const make = (ooga, outfile) => build({ entryPoints: ["src3d/main.js"], bundle: true, minify: true, format: "iife", target: "es2020", outfile, legalComments: "none", define: { __OOGA__: String(ooga) }, plugins: ooga ? [noTv] : [], banner: { js: "/* The Bitcoin Block. Includes three.js (MIT). See THIRD-PARTY.md */" }, alias: { "three/addons": "./node_modules/three/examples/jsm" } });
 const stamp = (html, dir) => { for (const f of ["hood3d.js", "style.css"]) { const v = createHash("sha256").update(readFileSync(dir + f)).digest("hex").slice(0, 10); html = html.replace(new RegExp(`\\./${f.replace(".", "\\.")}(\\?v=\\w+)?`, "g"), `./${f}?v=${v}`); } writeFileSync(dir + "index.html", html); writeFileSync(dir + "version.txt", html.match(/hood3d\.js\?v=(\w+)/)[1] + "\n"); };
 mkdirSync("ooga/voice", { recursive: true }); for (const f of readdirSync("voice")) copyFileSync("voice/" + f, "ooga/voice/" + f); await Promise.all([make(false, "hood3d.js"), make(true, "ooga/hood3d.js")]);
