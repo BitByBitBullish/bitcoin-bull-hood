@@ -1,11 +1,12 @@
 // The bottom of the hill: the tunnel the cars drive into, the pier out on the water, the old brick fronts along the shore, and Mr. Rivera, fishing.
 import * as THREE from "three";
-import { G, say, ask, wait, pick, tween, lerp, clamp } from "./core.js";
+import { G, say, ask, wait, until, pick, tween, lerp, clamp } from "./core.js";
 import { F, fit, rnd, thing, drawBitcoin } from "./kit.js";
 import { solidRound, solidBox, lamps } from "./city.js";
 import { player, shot, view } from "./play.js";
 import { Npc, cast } from "./cast.js";
-import { barge, clearRiver, noShow, OPEN } from "./river.js";
+import { clearRiver, noShow } from "./river.js";
+import { bigShow, bigOn, SECS } from "./bigshow.js";
 import { dip, steep } from "./hill.js";
 import { sfx } from "./audio.js";
 const V = (x, y, z) => new THREE.Vector3(x, y, z), S = Math.sin, C = Math.cos, PI = Math.PI, BB = "Bitcoin Bull", RV = "Mr. Rivera";
@@ -76,13 +77,13 @@ export function buildPier(scene) {
   const n = new Npc("rivera", RV, { head: "head_long", skin: "#c98f66", hair: null, hat: "hat_bucket", hatC: "#5a6a4a", stache: 1, stacheC: "#d8d4cc", hairC: "#d8d4cc", glasses: 1, top: "top_puffer", topC: "#d8a01e", pantC: "#3a4048", shoeC: "#1c3a2a" }, -111.25, 42.35, -PI / 2, "pockets", [
     "Shh. You'll scare the dip.", "I caught one coin here in 2009. I threw it back. It was small.", "One bite every ten minutes. On average. Sometimes it's an hour. You don't yell at the river.", "The Brooklyn Bridge. On MY block. A guy named Jamie sold it to me. Twice.", "See that yacht? It says rented. The guy on it says something else.", "Jamie sinks a boat, swims in, rents another one. I bring a chair now.", "Everybody wants to buy the dip. Nobody wants to carry a chair down the hill.", "My wife says sell the rod. I said it's a LONG TERM rod."], { fixed: true }); scene.add(n.o);
 }
-let seen = 0, dips = 0;
+let seen = 0, dips = 0, twice = 0;
 const bridgeCam = () => { const y = dockY(-109.4); if (innerHeight > innerWidth) { shot(-104.4, y + 2.9, 37.7, -140, y + 7.0, 35.5, 58, true); view.shot.see = 1; } else shot(-103.9, y + 2.5, 39.2, -140, y + 8.0, 34, 54, true); };
 export async function riverLook() { // sit down, and the fireworks come to you. the bench looks where nothing is in the way
-  const y = dockY(SEAT[0]), sit = () => { const T = innerHeight > innerWidth; player.ride = { pos: V(SEAT[0], y - .16, SEAT[1]), ry: SEAT[2] }; player.pose = "sit"; T ? shot(-108.55, y + 2.75, 35.6, -115.0, y + 12.4, -1.0, 60, true) : shot(-107.9, y + 2.35, 34.9, -114.4, y + 11.6, -1.0, 52, true); view.shot.see = 0; clearRiver(true); }, show = async (s) => { barge(s, OPEN); await wait(s + 3.4); };
-  view.keep = false; sit(); await wait(.7); if (!seen++) await say(RV, "Best seat on the whole block. And it's free. Don't tell the landlord."); await show(13);
+  const y = dockY(SEAT[0]), sit = () => { const T = innerHeight > innerWidth; player.ride = { pos: V(SEAT[0], y - .16, SEAT[1]), ry: SEAT[2] }; player.pose = "sit"; T ? shot(-108.55, y + 2.75, 35.6, -115.0, y + 12.4, -1.0, 60, true) : shot(-107.9, y + 2.35, 34.9, -114.4, y + 11.6, -1.0, 52, true); view.shot.see = 0; clearRiver(true); }, show = async () => { await bigShow(); await until(() => !bigOn() || G.skip, SECS + 9); if (G.skip) noShow(); };
+  view.keep = false; sit(); await wait(.7); if (!seen++) await say(RV, "Best seat on the whole block. And it's free. Don't tell the landlord."); await show(); if (!twice++) await say(RV, "Twenty one in the big ending. I counted. There's never a twenty two.");
   for (;;) {
-    const w = await ask("", "The show's free. So is the river.", [["🎆 More fireworks", 1], ["🌉 Look at the bridge", 2], ["🐂 Get up", 0, true]]); if (!w) break; if (w === 1) { sit(); await show(12); continue; }
+    const w = await ask("", "The show's free. So is the river.", [["🎆 Watch it again", 1], ["🌉 Look at the bridge", 2], ["🐂 Get up", 0, true]]); if (!w) break; if (w === 1) { sit(); await show(); continue; }
     clearRiver(false); noShow(); player.ride = { pos: V(-109.35, dockY(-109.4) - .16, 36), ry: -PI / 2 }; bridgeCam(); await wait(1.6);
     if (!dips++) { await say(BB, "What are you fishing for?"); await say(RV, "The dip. Everybody says buy it. I'm trying to CATCH it.", true); } else await say(RV, pick(cast.rivera.lines), true); await wait(3.0);
   }

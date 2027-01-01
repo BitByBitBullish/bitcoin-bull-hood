@@ -96,6 +96,8 @@ Dead Coin Memorial, fire escape, and Jamie Shady Whiner.
 
 **The Dip Pier:** walk down the hill at the west end of the avenue to the Hudson. A park, a walk along the water, a pier with the whole bridge in front of you, Mr. Rivera fishing for the dip, and a bench that looks off the side at nothing but water and sky, where the fireworks come to you. Lit signs show you the bench and the rocket. The cars take the tunnel to Jersey. Jamie's yacht sinks for good, he swims in, and he drives by in the next rental.
 
+**The New Year's show:** sit on that bench and a show of about a minute goes up over the river, planned to the second. Bitcoin opens it, then the colors, then the year in the sky, a hello to Ooga Booga Land, and then the lights go out and a few hundred drones spell it out. Twenty one shells at the end, never twenty two. The year comes off the calendar on your own phone, so it changes by itself, and on New Year's Eve it already shows the next one.
+
 **Timechains:** the boot shop. Pick a pair, then walk half a block without creasing them. The mark on the box is our own: a Merkle tree, the way a Bitcoin block packs all of its payments into one fingerprint.
 
 **Real numbers:** price, 24 hour change, difficulty, hashrate, fees and blocks on every screen come live from mempool.space. If they can't be read, the screens show no number instead of a made up one. The pizza is the one thing that always has a price: with the live number it's a real dollar in sats, and without it the sign and Slack both say it's a game price.
@@ -165,6 +167,7 @@ left out of the file completely, it isn't only hidden. `tv.js` is swapped for an
 | `src3d/cypher.js`, `bars.js` | the rap circle and its rhyme book |
 | `src3d/park.js`, `park_set.js`, `park_kit.js`, `park_sound.js`, `pigeons.js`, `toys.js`, `hotel.js` | Central Park, the pigeons, the toy store, the hotel |
 | `src3d/lift.js`, `front_lift.js`, `river.js`, `hill.js` | the elevator, the roof, the Hudson, the boats and the fireworks |
+| `src3d/bigshow.js`, `sparks.js`, `skywrite.js` | the New Year's show off the pier: the plan, the stars and the smoke, the letters |
 | `src3d/crew.js`, `bikes.js`, `pierrun.js` | the Reward Riders, the quads, dirt bikes and street bikes they ride, and the road down to the pier |
 | `src3d/pit.js`, `pitbull.js` | Long Chain, Proof and Work, and how the dogs are made |
 | `src3d/kicks.js` | the sneakers on the wire, and Laces and Stitch who throw them |
