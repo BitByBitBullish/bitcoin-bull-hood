@@ -66,6 +66,6 @@ function plan() {
   q.sort((x, y) => x[0] - y[0]); return q;
 }
 export async function bigShow() { big.T = innerHeight > innerWidth; await barge(SECS + 1, OPEN); big.on = sky.show.plan = true; big.t0 = G.T + 1.0; big.q = plan(); big.i = 0; big.form = null; big.end = big.t0 + SECS; }
-export function stopBig() { if (!big.on && !big.form) return; big.on = sky.show.plan = false; big.form = null; drones.show(false); }
+export function stopBig() { if (!big.on && !big.form) return; big.on = sky.show.plan = false; big.form = null; drones.show(false); Object.assign(sky.show, { till: G.T, fin: true, next: G.T }); } // and the boat is out of shells
 export const bigOn = () => big.on;
 sky.step = () => { if (!big.on) return; if (G.busy !== "river") return stopBig(); while (big.i < big.q.length && G.T >= big.t0 + big.q[big.i][0]) big.q[big.i++][1](); stepDrones(); if (G.T > big.end + 1.5) stopBig(); }; sky.stop = stopBig;
