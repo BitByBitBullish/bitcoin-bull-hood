@@ -110,8 +110,8 @@ The bronze bull is an original sculpture made for this hood.
 
 ## Privacy
 
-No accounts, no cookies, no storage, no tracking, nothing collected. The page loads its own files. The map version talks to
-one other place, mempool.space. The whole hood can talk to a second one, YouTube:
+No accounts, no cookies, no storage, no ads. The page loads its own files. The map version (`/ooga/`) collects nothing and counts nobody. It talks to
+one other place, mempool.space. The whole hood can talk to two more, YouTube and a visit counter:
 
 - **mempool.space**, to hear when somebody finds a real Bitcoin block, to read the newest blocks, and to read the price, difficulty, hashrate and
   fees. It only listens. Nothing about you is sent beyond what any web request carries. Every number ages by itself: the price is hidden
@@ -122,6 +122,10 @@ one other place, mempool.space. The whole hood can talk to a second one, YouTube
   on this page, and "No thanks" closes it, so nothing is asked from YouTube until you choose one. The pick loads that one player.
   "Other videos" after that loads the rest. YouTube's own rules apply to its players. Close the TV and they are gone, and the next time you
   open it you get the list again. The map version has no TV list, no player, and its page policy has no permission to open one.
+- **abacus.jasoncameron.dev**, a small free counter, only in the whole hood, never in the map version. It counts visits: how many, phone or computer, which
+  side of the country or the world (from the clock on the device), if they came from X, GitHub, Google, Ooga Booga Land or a straight link, which places they
+  played and about how long they stayed. The hood only ever asks it to add one to a number. No names, no cookies, nothing saved on your phone or computer, and the
+  numbers aren't shown in the hood. If your browser asks not to be tracked you aren't counted, and neither is a link with `?me` at the end. It's all in `src3d/visits.js`.
 
 The voices in Yonkers Records are files in `voice/`, right next to the game. One loads only when somebody plays that record or the music video. Sound off? The words still
 show up on the screen.
